@@ -1,17 +1,21 @@
-## Purpose
+The overlay in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) exposes the derivations under `pkgs/`. Most package files repack upstream binaries with pinned versions and hashes; `claude-session-registry` and `translate-selection` are source-built local tools.
 
-The [`pkgs/`](https://github.com/NoSugarCoffee/dotnix/tree/main/pkgs) directory fills gaps in nixpkgs and adapts upstream applications to the supported systems. `flake.nix` exposes these derivations through `localPackagesOverlay`, after which `home/home.nix` refers to them as ordinary packages.
+| Package | Purpose | Platforms |
+|---|---|---|
+| `agent-access` | Bitwarden agent credential broker | Linux and macOS |
+| `apm` | Microsoft Agent Package Manager release binary | Linux and both macOS architectures |
+| `claude-desktop-darwin` | Claude Desktop DMG repack | macOS |
+| `clash-verge-rev-darwin` | Clash Meta GUI DMG repack | macOS |
+| `jetbrains-air-darwin` | JetBrains Air preview DMG repack | Apple Silicon macOS |
+| `obs-studio-darwin` | OBS Studio DMG repack | Intel and Apple Silicon macOS |
+| `ping-island-darwin` | Personal Ping Island release with zellij support | Apple Silicon macOS |
+| `pulsar-darwin` | Pulsar release zip repack with `PULSAR_PATH` wrapper | Apple Silicon macOS |
+| `albert-darwin` | Albert macOS package | macOS |
+| `claude-session-registry` | Records live Claude sessions and restores them into zellij tabs | Unix |
+| `translate-selection` | Translates stdin or clipboard between Chinese and English | Unix |
 
-## Repackaged Applications
+## Packaging Notes
 
-Darwin derivations unpack pinned upstream artifacts into `Applications`: Clash Verge Rev, Claude Desktop, JetBrains Air, OBS Studio, Ping Island, and Pulsar. Albert is built from the unstable nixpkgs source with Darwin-specific adjustments. Platform metadata prevents unsupported targets from being selected.
+The macOS app packages install bundles below `$out/Applications` for Home Manager to link. OBS is copied without re-signing, but its virtual camera extension cannot install from a store-linked app. Scroll Reverser is overridden in the overlay to delete `._*` AppleDouble files so Gatekeeper accepts the bundle.
 
-Some packages carry integration fixes: Pulsar receives a wrapper for its bundle path, Albert is wrapped and re-signed after bundling, and Scroll Reverser removes AppleDouble files that would invalidate its macOS seal. OBS is copied intact, but its virtual-camera system extension cannot install from a Home Manager store-linked app.
-
-## Command-Line Integrations
-
-- `apm` installs the official Microsoft Agent Package Manager release and uses `autoPatchelfHook` on Linux.
-- `translate-selection` reads stdin or the clipboard, normalizes terminal wrapping, detects CJK input, and translates between Chinese and English.
-- `claude-session-registry` provides hooks that record live Claude conversations and a restore command that reopens them as Claude resume sessions in zellij tabs and kitty windows.
-
-Upstream versions and content hashes live beside each derivation and should be updated together.
+`translate-selection` reads stdin first and falls back to the clipboard, joins hard-wrapped lines, detects CJK characters to choose English or Chinese output, and behaves as a filter when not attached to a terminal. The session registry uses Claude Code hooks and direct paths to Claude, kitty, and zellij.

@@ -1,15 +1,17 @@
-## Managed Package Groups
+[home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix) installs common CLI tools including Codex, Claude Code, session registry tools, APM, agent-access, Bitwarden CLI, asdf, Git clients, `just`, Python with pip/IPython, IntelliJ, Cursor, and translation support.
 
-The shared package set in [`home/home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix) includes developer tooling, terminals and shells, runtimes, editors, networking, clipboard utilities, and translation tools.
+## Package Groups
 
-- Linux adds CopyQ, Clash Verge Rev, and OBS.
-- macOS adds Chrome, Maccy, Claude Desktop, Macshot, Pulsar, Albert, Scroll Reverser, Ping Island, OBS, and JetBrains Air.
-- Go, Node, Java, and Maven are installed through asdf activation; Python comes from nixpkgs with pip and IPython.
+| Group | Examples | Platform behavior |
+|---|---|---|
+| AI and agents | Codex, Claude Code, APM, agent-access | Claude Desktop is selected per OS |
+| Shell and development | zsh completions, kitty, zellij, asdf, Git | Common tools with platform-specific additions |
+| Editors and browsers | IntelliJ, Cursor, Chrome, Pulsar, JetBrains Air | Chrome and several GUI apps are macOS-only |
+| Desktop utilities | Albert, Maccy, CopyQ, Scroll Reverser, Ping Island | Login agents are enabled on macOS |
+| Media and networking | OBS Studio, Clash Verge, macshot | Linux uses nixpkgs where available; macOS uses repacks |
 
-Codex configuration is written to `~/.codex/config.toml`, including `gpt-5-codex`, workspace-write, and Cursor as the file opener. Claude settings merge the declared portable subset while preserving machine-owned hooks and plugin settings.
+## Configuration Files
 
-## Local Packages
+The module force-writes `~/.codex/config.toml` with the configured model, workspace-write sandbox, Cursor opener, and network access. Claude settings are merged during activation: managed values are reset while hooks, plugins, and other machine-owned keys survive.
 
-Local derivations are added by the flake overlay and consumed like nixpkgs packages. GUI packages generally unpack upstream DMGs or release archives into `Applications`; command-line integrations are wrapped or symlinked into `bin`.
-
-The repository includes Darwin repackages for Clash Verge Rev, Claude Desktop, JetBrains Air, OBS, Ping Island, Pulsar, and Albert, plus cross-platform `apm`, `translate-selection`, and `claude-session-registry`. Versions and hashes are pinned in each package definition.
+See [[Local Packages]] for derivation details.

@@ -1,25 +1,36 @@
-## First Setup
+## Prerequisites
 
-On a new Mac, run:
+The configuration requires Nix with flakes enabled. A local clone is needed for commands using `.`; the macOS bootstrap path fetches the flake directly from GitHub.
+
+## New macOS Machine
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
 ```
 
-The script installs Nix with the Determinate installer when necessary, detects `arm64` or `x86_64`, reads the flake username, and applies the matching Darwin target. If Nix was just installed, open a new terminal and run the command again so `nix` is on `PATH`.
+The script accepts Apple Silicon and Intel Macs. If it installs Nix, open a new terminal and run the command again.
 
-With Nix already installed:
+## Existing Nix Installation
+
+From a checkout, select the matching target:
 
 ```sh
 # Linux
-nix run .#home-manager -- switch --flake .#liangliangdai
+nix run .#home-manager -- switch --flake .#liangliangdai-x86_64-linux
 
-# macOS
+# Apple Silicon macOS
 nix run .#home-manager -- switch --flake .#liangliangdai-aarch64-darwin
+
+# Intel macOS
+nix run .#home-manager -- switch --flake .#liangliangdai-x86_64-darwin
 ```
 
-After `just` is available, `just switch` is the normal update command. Move an existing handwritten `~/.zshrc` aside before the first switch because Home Manager manages it.
+After the first switch, use `just switch`. Move an existing hand-written `~/.zshrc` aside first because zsh is managed.
+
+## Forking
+
+Change `username` in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix), then update the git name and email in `home/home.nix`. Configuration names, home paths, CI values, and the bootstrap target derive from that username.
 
 ## Bootstrap Notes
 
-The macOS script configures binary-cache mirrors in `/etc/nix/nix.custom.conf`, keeps `cache.nixos.org` as fallback, adds the current user as trusted when needed, and restarts the daemon after a change. It is idempotent and refuses non-macOS systems or unsupported architectures. See [`scripts/bootstrap-macos.sh`](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh).
+[bootstrap-macos.sh](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) checks OS and CPU, evaluates `.#username`, and runs the architecture-specific target. It can add SJTU, TUNA, and USTC binary-cache mirrors while retaining `cache.nixos.org` as fallback.

@@ -1,17 +1,13 @@
-## Overview
-
-dotnix is a personal [Home Manager](https://github.com/nix-community/home-manager) flake for reproducible desktop environments on Linux and macOS. Packages, shell behavior, application configuration, and selected activation steps are declared in version-controlled Nix.
-
-The flake supports x86_64 Linux plus Apple Silicon and Intel macOS. A new Mac can bootstrap from GitHub with the supplied script; an existing Nix installation can invoke the Home Manager app directly. See [[Getting Started]] for installation and [[Operations]] for the daily workflow.
+dotnix is a declarative Home Manager flake for a personal Linux and macOS development environment. It manages packages, shell configuration, terminal tools, AI coding tools, application settings, and selected login agents.
 
 ## Quick Reference
 
-| Command | Purpose |
-| --- | --- |
-| `just switch` | Apply the current Home Manager configuration |
-| `just build` | Build an activation package without switching |
-| `just generations` | List Home Manager generations |
-| `just update` | Update flake inputs |
-| `just show` | Inspect flake outputs |
+The flake supports `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. The username is defined once in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) and is used to derive configuration names and home directories.
 
-The project keeps the username in one flake variable, so a fork can rebrand its generated targets by changing that value and the Git identity in `home/home.nix`.
+For a new Mac, run the [bootstrap script](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh). With Nix already installed, use `nix run .#home-manager -- switch --flake .#liangliangdai-aarch64-darwin` on Apple Silicon or the matching target. After `just` is available, `just switch` applies the current platform configuration.
+
+See [[Getting Started]] for installation and [[Operations]] for routine commands.
+
+## Managed Environment
+
+The [Home Manager module](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix) installs CLI and GUI tools, writes Codex configuration, merges portable Claude Code settings, configures zsh and session paths, and provisions macOS LaunchAgents. Python comes from nixpkgs; Go, Node, Java, and Maven are maintained by asdf. Git identity and machine-specific shell additions remain local.
