@@ -1,0 +1,18 @@
+You can serve this at `yoursite.com/llms.txt` or include it in your repository to help LLMs discover your documentation.
+
+```text
+# dotnix
+
+> Personal Home Manager dotfiles for Linux and macOS.
+
+## Wiki Pages
+
+- [Home](https://github.com/NoSugarCoffee/dotnix/wiki/Home): Project overview and quick reference
+- [Architecture](https://github.com/NoSugarCoffee/dotnix/wiki/Architecture): Flake and Home Manager design
+- [Getting Started](https://github.com/NoSugarCoffee/dotnix/wiki/Getting-Started): Setup and installation guide
+- [Packages](https://github.com/NoSugarCoffee/dotnix/wiki/Packages): Managed software and package categories
+- [Operations](https://github.com/NoSugarCoffee/dotnix/wiki/Operations): Routine operations and configuration boundaries
+- [For Agents](https://github.com/NoSugarCoffee/dotnix/wiki/For-Agents): Compact indexes for coding agents
+- [AGENTS.md](https://github.com/NoSugarCoffee/dotnix/wiki/AGENTS.md): Drop-in agent documentation index
+- [llms.txt](https://github.com/NoSugarCoffee/dotnix/wiki/llms.txt): LLM documentation sitemap
+```
