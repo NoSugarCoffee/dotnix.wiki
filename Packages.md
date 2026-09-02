@@ -1,11 +1,15 @@
-The package set is declared in [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix). Common tools include Codex, Claude Code, the session registry, asdf, Git, GitHub and GitLab CLIs, Python with pip/IPython, IDEs, Cursor, just, translation tooling, and terminal applications.
+## Managed Package Groups
 
-Linux-only additions include CopyQ, Clash Verge Rev, and OBS Studio. macOS-only additions include Chrome, Maccy, the Claude Desktop repack, MacShot, Pulsar, Albert, Scroll Reverser, Ping Island, OBS Studio, and JetBrains Air. Several packages are local repacks because the upstream application or platform build is unavailable in stable nixpkgs.
+The shared package set in [`home/home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix) includes developer tooling, terminals and shells, runtimes, editors, networking, clipboard utilities, and translation tools.
 
-The [flake overlay](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) also imports `macshot` and `code-cursor` from nixpkgs-unstable. See [[Local Packages|Packages#Local-Packages]] for derivations maintained in this repository.
+- Linux adds CopyQ, Clash Verge Rev, and OBS.
+- macOS adds Chrome, Maccy, Claude Desktop, Macshot, Pulsar, Albert, Scroll Reverser, Ping Island, OBS, and JetBrains Air.
+- Go, Node, Java, and Maven are installed through asdf activation; Python comes from nixpkgs with pip and IPython.
+
+Codex configuration is written to `~/.codex/config.toml`, including `gpt-5-codex`, workspace-write, and Cursor as the file opener. Claude settings merge the declared portable subset while preserving machine-owned hooks and plugin settings.
 
 ## Local Packages
 
-Local derivations are exposed through `localPackagesOverlay` and can then be referenced as normal `pkgs` attributes. They cover platform repacks and repository-specific utilities, including `clash-verge-rev-darwin`, `claude-desktop-darwin`, `jetbrains-air-darwin`, `pulsar-darwin`, `ping-island-darwin`, `obs-studio-darwin`, `albert-darwin`, `claude-session-registry`, `translate-selection`, and `apm`.
+Local derivations are added by the flake overlay and consumed like nixpkgs packages. GUI packages generally unpack upstream DMGs or release archives into `Applications`; command-line integrations are wrapped or symlinked into `bin`.
 
-Each package is defined under [pkgs/](https://github.com/NoSugarCoffee/dotnix/tree/main/pkgs).
+The repository includes Darwin repackages for Clash Verge Rev, Claude Desktop, JetBrains Air, OBS, Ping Island, Pulsar, and Albert, plus cross-platform `apm`, `translate-selection`, and `claude-session-registry`. Versions and hashes are pinned in each package definition.

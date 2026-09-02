@@ -1,21 +1,19 @@
-## Daily Commands
+## Routine Commands
 
-The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives the current user and platform, then selects the matching Home Manager target.
+The [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) provides the normal interface:
 
 | Command | Effect |
 | --- | --- |
-| `just switch` | Builds and applies the current configuration |
+| `just switch` | Runs Home Manager for the current user and detected system |
 | `just build` | Builds the activation package without applying it |
-| `just generations` | Shows available Home Manager generations |
+| `just generations` | Shows Home Manager generations |
 | `just update` | Updates all flake inputs |
-| `just show` | Displays the flake's outputs |
+| `just show` | Displays flake outputs |
 
-The direct equivalent of `switch` is `nix run .#home-manager -- switch --flake .#<user>-<system>`.
+The direct equivalent is `nix run .#home-manager -- switch --flake .#<user>-<system>`. `nix flake show` is useful when checking available targets.
 
 ## Configuration Boundaries
 
-Most packages and files are managed declaratively by [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix). The generated zsh configuration sources an optional untracked `~/.zshrc-local) last, allowing machine-specific shell settings without changing the repository.
+The generated zsh configuration is managed by Home Manager; machine-specific additions belong in the untracked `~/.zshrc-local`. Git itself is installed but `~/.gitconfig` remains hand-maintained so `includeIf` can select identities per checkout.
 
-Codex configuration is written to `~/.codex/config.toml), including the model, approval policy, workspace-write sandbox, and Cursor file opener. Claude settings are merged during activation: declared environment, permissions, model, theme, TUI, and remote-control values are reset, while hooks, plugins, and other machine-owned keys are preserved.
-
-Git itself is installed but `~/.gitconfig` is intentionally unmanaged so identities and conditional includes can vary by checkout. asdf installs latest Go and Node versions and pinned Temurin Java components on activation; project-specific versions remain controlled by `.tool-versions).
+Codex configuration is declaratively written to `~/.codex/config.toml`. Claude Code settings are merged during activation: declared proxy, permissions, model, theme, TUI, and remote-control keys are reset, while hooks, plugins, and `/config` changes remain machine-owned. Go, Node, Java, and Maven are installed through an activation step using asdf; Python is supplied by nixpkgs. Switching can continue after best-effort asdf download failures.

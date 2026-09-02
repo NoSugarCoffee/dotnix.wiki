@@ -1,17 +1,17 @@
-This repository is a declarative Home Manager flake for a personal desktop environment on Linux and macOS. It manages packages, shell configuration, tool settings, launch agents, and local package overlays from one version-controlled configuration.
+## Overview
+
+dotnix is a personal [Home Manager](https://github.com/nix-community/home-manager) flake for reproducible desktop environments on Linux and macOS. Packages, shell behavior, application configuration, and selected activation steps are declared in version-controlled Nix.
+
+The flake supports x86_64 Linux plus Apple Silicon and Intel macOS. A new Mac can bootstrap from GitHub with the supplied script; an existing Nix installation can invoke the Home Manager app directly. See [[Getting Started]] for installation and [[Operations]] for the daily workflow.
 
 ## Quick Reference
 
-The flake pins nixpkgs and Home Manager to the 26.05 release line, while selectively using nixpkgs-unstable for newer packages. Supported targets include x86_64 Linux, Apple Silicon macOS, and Intel macOS.
-
-Routine commands are provided by [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile):
-
 | Command | Purpose |
 | --- | --- |
-| `just switch` | Apply the Home Manager activation |
-| `just build` | Build the activation package without switching |
+| `just switch` | Apply the current Home Manager configuration |
+| `just build` | Build an activation package without switching |
 | `just generations` | List Home Manager generations |
 | `just update` | Update flake inputs |
-| `just show` | Display flake outputs |
+| `just show` | Inspect flake outputs |
 
-The username is declared once in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) as `username`; configuration attribute names, home paths, CI, and bootstrap targets derive from it. See [[Getting Started]] and [[Operations]] for workflows.
+The project keeps the username in one flake variable, so a fork can rebrand its generated targets by changing that value and the Git identity in `home/home.nix`.

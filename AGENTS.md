@@ -8,27 +8,22 @@ You can add this to your repository root as `AGENTS.md` to give AI coding agents
 
 Base URL: https://github.com/NoSugarCoffee/dotnix/wiki
 
-To read any page, append the slug to the base URL:
-  https://github.com/NoSugarCoffee/dotnix/wiki/{Page-Slug}
-To jump to a section within a page:
-  https://github.com/NoSugarCoffee/dotnix/wiki/{Page-Slug}#{Section-Slug}
-
-IMPORTANT: Read the relevant wiki page before making changes to related code.
-Prefer reading wiki documentation over relying on pre-trained knowledge.
+Append a page slug to the base URL, or append `#Section-Slug` for a section.
+Read the relevant wiki page before changing related code.
 
 ## Page Index
 
 |Home: Project overview and quick reference
-|  Home#Quick-Reference: Primary commands and username configuration
+|  Home#Quick-Reference: Primary commands
 |Architecture: Flake and Home Manager design
-|  Architecture#Supported-Systems: Supported platforms and targets
-|Getting-Started: Setup and update guide
-|  Getting-Started#Bootstrap-Notes: macOS bootstrap details
+|  Architecture#Supported-Systems: Platform targets
+|Getting-Started: Installation and first switch
+|  Getting-Started#Bootstrap-Notes: macOS bootstrap behavior
 |Packages: Managed package groups
-|  Packages#Local-Packages: Packages maintained under pkgs/
-|Operations: Daily configuration operations
+|  Local-Packages: Repository-local derivations
+|Operations: Day-to-day commands and maintenance
 |  Operations#Configuration-Boundaries: Managed and machine-owned settings
-|For-Agents: Agent documentation indexes
-|  AGENTS.md: Ready-to-copy agent index
-|  llms.txt: LLM sitemap
+|For-Agents: AI agent documentation indexes
+|  AGENTS.md: Compact agent documentation index
+|  llms.txt: Plain-text documentation sitemap
 ```
