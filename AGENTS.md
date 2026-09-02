@@ -1,9 +1,8 @@
 You can add this to your repository root as `AGENTS.md` to give AI coding agents quick access to project documentation.
 
-```markdown
+```text
 # dotnix
-
-> Personal Home Manager dotfiles for Linux and macOS.
+> Personal Home Manager dotfiles for Linux and macOS — reproducible, declarative, zero drift.
 
 ## Wiki Documentation
 
@@ -20,16 +19,16 @@ Prefer reading wiki documentation over relying on pre-trained knowledge.
 ## Page Index
 
 |Home: Project overview and quick reference
-|  Home#Quick-Reference: Primary commands
+|  Home#Quick-Reference: Primary commands and username configuration
 |Architecture: Flake and Home Manager design
-|  Architecture#Supported-Systems: Supported systems and targets
-|Getting-Started: Setup and installation guide
-|  Getting-Started#Bootstrap-Notes: macOS bootstrap behavior
-|Packages: Managed software and package categories
-|  Packages#Local-Packages: Repository-local derivations
-|Operations: Routine operations and configuration boundaries
-|  Operations#Configuration-Boundaries: Managed versus machine-local settings
-|For-Agents: Compact indexes for coding agents
-|  AGENTS.md: Drop-in agent documentation index
-|  llms.txt: LLM documentation sitemap
+|  Architecture#Supported-Systems: Supported platforms and targets
+|Getting-Started: Setup and update guide
+|  Getting-Started#Bootstrap-Notes: macOS bootstrap details
+|Packages: Managed package groups
+|  Packages#Local-Packages: Packages maintained under pkgs/
+|Operations: Daily configuration operations
+|  Operations#Configuration-Boundaries: Managed and machine-owned settings
+|For-Agents: Agent documentation indexes
+|  AGENTS.md: Ready-to-copy agent index
+|  llms.txt: LLM sitemap
 ```

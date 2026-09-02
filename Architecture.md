@@ -1,27 +1,19 @@
-The flake composes pinned Nix inputs, a local package overlay, and one Home Manager module. [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) creates package sets per supported system, then passes the selected package set and derived home arguments into [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix).
+The configuration is assembled by [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix). It imports pinned nixpkgs and Home Manager, overlays local packages from `pkgs/`, and constructs one Home Manager configuration per supported system. [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix) contains the user environment and receives the username, home directory, and platform package context as arguments.
 
-The stable nixpkgs and Home Manager release are pinned to 26.05. An unstable nixpkgs input is used selectively for packages that need newer versions. Local derivations under [pkgs/](https://github.com/NoSugarCoffee/dotnix/tree/main/pkgs) are exposed through an overlay, while the Linux Claude Desktop flake retains its own compatible nixpkgs input.
+The package overlay combines local derivations with selected unstable packages. Home Manager then installs the resulting package set, writes portable configuration files, and runs activation steps for settings that must remain writable.
 
-The resulting Home Manager configuration manages common user packages and settings, with platform conditionals for Darwin-only applications and Linux behavior.
-
-The main evaluation path is:
+The main data flow is:
 
 ```mermaid
 flowchart LR
-  Inputs["Pinned flake inputs"] --> PackageSet["System package set"]
-  PackageSet --> Overlay["Local package overlay"]
-  Overlay --> Home["Home Manager module"]
-  Home --> Activation["Platform activation package"]
+  Inputs["Pinned flake inputs"] --> Overlay["Package overlay"]
+  Overlay --> Config["Home Manager configuration"]
+  Config --> Activation["Activation package"]
+  Activation --> Environment["User environment"]
 ```
 
 ## Supported Systems
 
-The flake generates outputs for:
+The flake exposes `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. The Linux Home Manager target is `liangliangdai-x86_64-linux` (with the shorter username target also available). macOS targets are `liangliangdai-aarch64-darwin` and `liangliangdai-x86_64-darwin`.
 
-| System | Home Manager target |
-| --- | --- |
-| x86_64 Linux | `liangliangdai-x86_64-linux` |
-| Apple Silicon macOS | `liangliangdai-aarch64-darwin` |
-| Intel macOS | `liangliangdai-x86_64-darwin` |
-
-The unqualified username target aliases the x86_64 Linux configuration. The exported `username` value is also consumed by CI and the bootstrap script.
+Platform conditionals in [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix) add Linux or macOS applications as appropriate. The Claude Desktop flake package is selected only where that input exposes a matching Linux package; macOS uses the local repackaged derivation.

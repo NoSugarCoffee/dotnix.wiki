@@ -1,16 +1,11 @@
-The package set is declared in [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix). It covers AI tools, terminals and shells, editors, version control, language runtimes, browsers, launchers, clipboard tools, screenshots, input utilities, networking, and translation.
+The package set is declared in [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix). Common tools include Codex, Claude Code, the session registry, asdf, Git, GitHub and GitLab CLIs, Python with pip/IPython, IDEs, Cursor, just, translation tooling, and terminal applications.
 
-Most packages are cross-platform. Darwin-only entries include desktop applications such as Claude Desktop, JetBrains Air, Pulsar, Ping Island, Google Chrome, Albert, Maccy, MacShot, Scroll Reverser, and the local Clash Verge Rev build. Linux-specific alternatives include CopyQ and the Linux Claude Desktop package when available.
+Linux-only additions include CopyQ, Clash Verge Rev, and OBS Studio. macOS-only additions include Chrome, Maccy, the Claude Desktop repack, MacShot, Pulsar, Albert, Scroll Reverser, Ping Island, OBS Studio, and JetBrains Air. Several packages are local repacks because the upstream application or platform build is unavailable in stable nixpkgs.
+
+The [flake overlay](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) also imports `macshot` and `code-cursor` from nixpkgs-unstable. See [[Local Packages|Packages#Local-Packages]] for derivations maintained in this repository.
 
 ## Local Packages
 
-[flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) adds local derivations through `localPackagesOverlay`. Definitions live under [pkgs/](https://github.com/NoSugarCoffee/dotnix/tree/main/pkgs), including:
+Local derivations are exposed through `localPackagesOverlay` and can then be referenced as normal `pkgs` attributes. They cover platform repacks and repository-specific utilities, including `clash-verge-rev-darwin`, `claude-desktop-darwin`, `jetbrains-air-darwin`, `pulsar-darwin`, `ping-island-darwin`, `obs-studio-darwin`, `albert-darwin`, `claude-session-registry`, `translate-selection`, and `apm`.
 
-| Definition | Role |
-| --- | --- |
-| `claude-session-registry` | Records and restores Claude Code sessions |
-| `translate-selection` | Translates selected text through a kitty shortcut |
-| `apm` | Packages the agent package manager |
-| Darwin application packages | Supplies or patches applications absent or outdated in stable nixpkgs |
-
-The overlay also imports selected packages from nixpkgs-unstable, including Cursor and MacShot, and patches Scroll Reverser to remove AppleDouble sidecars that can invalidate macOS code signatures.
+Each package is defined under [pkgs/](https://github.com/NoSugarCoffee/dotnix/tree/main/pkgs).

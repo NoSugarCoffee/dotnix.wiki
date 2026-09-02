@@ -1,21 +1,21 @@
-Routine operations are exposed by the [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile):
+## Daily Commands
+
+The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives the current user and platform, then selects the matching Home Manager target.
 
 | Command | Effect |
 | --- | --- |
-| `just switch` | Apply the Home Manager configuration for the current user and platform |
-| `just build` | Build the activation package without switching |
-| `just generations` | Show existing Home Manager generations |
-| `just update` | Update all flake inputs |
-| `just show` | Display available flake outputs |
+| `just switch` | Builds and applies the current configuration |
+| `just build` | Builds the activation package without applying it |
+| `just generations` | Shows available Home Manager generations |
+| `just update` | Updates all flake inputs |
+| `just show` | Displays the flake's outputs |
 
-The underlying commands use `nix run .#home-manager` and the platform-derived `homeConfigurations` target.
+The direct equivalent of `switch` is `nix run .#home-manager -- switch --flake .#<user>-<system>`.
 
 ## Configuration Boundaries
 
-[zsh](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix) is managed so the generated shell receives the configured session path, including `~/.asdf/shims`. A pre-existing `~/.zshrc` must be moved aside before the first switch; machine-specific additions belong in the untracked `~/.zshrc-local`.
+Most packages and files are managed declaratively by [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix). The generated zsh configuration sources an optional untracked `~/.zshrc-local) last, allowing machine-specific shell settings without changing the repository.
 
-Git is installed but its configuration is deliberately unmanaged. Identity varies by checkout and is maintained through local `includeIf` files rather than a generated store symlink.
+Codex configuration is written to `~/.codex/config.toml), including the model, approval policy, workspace-write sandbox, and Cursor file opener. Claude settings are merged during activation: declared environment, permissions, model, theme, TUI, and remote-control values are reset, while hooks, plugins, and other machine-owned keys are preserved.
 
-asdf manages Go, Node, Java, and Maven and attempts to track current versions on each switch; project-specific versions remain in `.tool-versions`. Python comes from nixpkgs. Other machine-local permissions and application state remain outside this repository.
-
-Future changes should preserve the single username source in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) and keep the README package inventory synchronized with [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix).
+Git itself is installed but `~/.gitconfig` is intentionally unmanaged so identities and conditional includes can vary by checkout. asdf installs latest Go and Node versions and pinned Temurin Java components on activation; project-specific versions remain controlled by `.tool-versions).
