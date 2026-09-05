@@ -1,25 +1,18 @@
-## Daily Commands
+The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives `USER`, the host system, and the Home Manager configuration name. Run commands from the repository root.
 
-The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives `CONFIG` from the current OS, architecture, and username.
-
-| Command | Effect |
-|---|---|
-| `just switch` | Build and apply the current Home Manager configuration |
+| Recipe | Purpose |
+| --- | --- |
+| `just switch` | Apply the current Home Manager configuration |
 | `just build` | Build the activation package without switching |
 | `just generations` | List Home Manager generations |
-| `just show` | Display flake outputs |
-| `just update` | Update locked flake inputs |
+| `just show` | Show flake outputs |
+| `just update` | Update all flake inputs |
+| `just` | List available recipes |
 
-The underlying first switch is `nix run .#home-manager -- switch --flake .#<username>-<system>`. `just` is available from the development shell and is installed by the home module.
+The normal workflow is to update inputs when needed, run `just build` to validate evaluation and compilation, then run `just switch`. Use `just generations` to inspect prior activations.
 
 ## Configuration Boundaries
 
-The declarative module manages packages, zsh, `home.sessionPath`, Codex settings, selected Claude Code settings, translation keybindings, and macOS LaunchAgents.
+Declarative settings include the Home Manager package set, zsh, the Codex TOML file, selected Claude Code settings, kitty and zellij behavior, and macOS launch agents. Claude Code's managed settings are merged into a writable `~/.claude/settings.json`; hooks, plugins, and other machine-written keys are preserved.
 
-Git itself is installed but `~/.gitconfig` remains hand-managed so `includeIf` can select identities per checkout. Machine-specific shell settings belong in an untracked `~/.zshrc-local`, which the generated zsh configuration sources last.
-
-Go and Node track asdf's latest versions; Java uses explicit Temurin builds and Maven is also installed through asdf activation. Python is selected from nixpkgs with pip and IPython rather than built by asdf. Claude hooks, plugins, and `/config` changes remain machine-owned while the activation merge resets only the portable managed keys.
-
-## Translation Shortcut
-
-The configured kitty binding runs `translate-selection` in an overlay: `Cmd+Shift+T` on macOS and `Ctrl+Shift+Alt+T` on Linux. Kitty selection or the system clipboard supplies the text, and the command chooses Chinese or English based on whether the input contains CJK characters.
+Git is installed but its configuration and identity remain machine-local. A final untracked `~/.zshrc-local` is sourced for private shell settings. asdf manages Go, Node, Java, and Maven during activation on a best-effort basis, while Python comes prebuilt from nixpkgs. macOS launch agents start Albert, Scroll Reverser, and Ping Island at login. Proxy values and other environment behavior are declared in [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix).

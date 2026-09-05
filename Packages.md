@@ -1,17 +1,7 @@
-[home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix) installs common CLI tools including Codex, Claude Code, session registry tools, APM, agent-access, Bitwarden CLI, asdf, Git clients, `just`, Python with pip/IPython, IntelliJ, Cursor, and translation support.
+Home Manager installs a cross-platform base set of AI, shell, editor, version-control, runtime, and utility tools. The package list is declared in [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix).
 
-## Package Groups
+Cross-platform tools include Codex, Claude Code, Claude session registry, ccstatusline, APM, agent-access, Bitwarden CLI, asdf, Git, GitHub CLI, GitLab CLI, just, zsh completions, Python with pip and IPython, IntelliJ IDEA, Cursor, and translate-selection.
 
-| Group | Examples | Platform behavior |
-|---|---|---|
-| AI and agents | Codex, Claude Code, APM, agent-access | Claude Desktop is selected per OS |
-| Shell and development | zsh completions, kitty, zellij, asdf, Git | Common tools with platform-specific additions |
-| Editors and browsers | IntelliJ, Cursor, Chrome, Pulsar, JetBrains Air | Chrome and several GUI apps are macOS-only |
-| Desktop utilities | Albert, Maccy, CopyQ, Scroll Reverser, Ping Island | Login agents are enabled on macOS |
-| Media and networking | OBS Studio, Clash Verge, macshot | Linux uses nixpkgs where available; macOS uses repacks |
+Linux-only additions include CopyQ, Clash Verge Rev, and OBS Studio; the Linux Claude Desktop package comes from its flake input. macOS adds Chrome, Clash Verge Rev, Maccy, Claude Desktop, macshot, Pulsar, Albert, Scroll Reverser, Ping Island, OBS Studio, and JetBrains Air.
 
-## Configuration Files
-
-The module force-writes `~/.codex/config.toml` with the configured model, workspace-write sandbox, Cursor opener, and network access. Claude settings are merged during activation: managed values are reset while hooks, plugins, and other machine-owned keys survive.
-
-See [[Local Packages]] for derivation details.
+Local overlay packages are documented in [[Local Packages]].

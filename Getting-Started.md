@@ -1,22 +1,20 @@
-## Prerequisites
+## New macOS machine
 
-The configuration requires Nix with flakes enabled. A local clone is needed for commands using `.`; the macOS bootstrap path fetches the flake directly from GitHub.
-
-## New macOS Machine
+Run the bootstrap command from the repository README:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
 ```
 
-The script accepts Apple Silicon and Intel Macs. If it installs Nix, open a new terminal and run the command again.
+The script installs Determinate Nix if needed, evaluates the configured username, and applies the matching Apple Silicon or Intel Home Manager target. If Nix was newly installed, open a new terminal and run the command again.
 
-## Existing Nix Installation
+## Existing Nix installation
 
-From a checkout, select the matching target:
+Clone the repository, enter it, and run the target matching the host:
 
 ```sh
 # Linux
-nix run .#home-manager -- switch --flake .#liangliangdai-x86_64-linux
+nix run .#home-manager -- switch --flake .#liangliangdai
 
 # Apple Silicon macOS
 nix run .#home-manager -- switch --flake .#liangliangdai-aarch64-darwin
@@ -25,12 +23,8 @@ nix run .#home-manager -- switch --flake .#liangliangdai-aarch64-darwin
 nix run .#home-manager -- switch --flake .#liangliangdai-x86_64-darwin
 ```
 
-After the first switch, use `just switch`. Move an existing hand-written `~/.zshrc` aside first because zsh is managed.
-
-## Forking
-
-Change `username` in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix), then update the git name and email in `home/home.nix`. Configuration names, home paths, CI values, and the bootstrap target derive from that username.
+After the first activation, use `just switch` for normal updates. The checkout must be clean enough for the flake and its local package sources to be visible to Nix.
 
 ## Bootstrap Notes
 
-[bootstrap-macos.sh](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) checks OS and CPU, evaluates `.#username`, and runs the architecture-specific target. It can add SJTU, TUNA, and USTC binary-cache mirrors while retaining `cache.nixos.org` as fallback.
+[bootstrap-macos.sh](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) is macOS-only and exits on unsupported architectures. It installs Determinate Nix when `nix` is absent, configures optional mainland-China substituters and trusted users, restarts the Nix daemon when necessary, reads `.#username` with `nix eval --raw`, derives the Darwin architecture, and runs the corresponding Home Manager app target.

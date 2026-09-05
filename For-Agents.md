@@ -1,4 +1,3 @@
-These pages provide compact documentation indexes for AI coding agents. Read the relevant page before changing related flake, Home Manager, package, bootstrap, or operational code.
+These pages provide compact documentation indexes for AI coding agents.
 
-- [[AGENTS.md]] provides a drop-in repository index.
-- [[llms.txt]] provides a plain-text sitemap for documentation discovery.
+See [[AGENTS.md]] for a ready-to-use repository index and [[llms.txt]] for a plain-text sitemap.

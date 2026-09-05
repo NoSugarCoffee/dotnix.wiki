@@ -1,21 +1,18 @@
-The overlay in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) exposes the derivations under `pkgs/`. Most package files repack upstream binaries with pinned versions and hashes; `claude-session-registry` and `translate-selection` are source-built local tools.
+Local packages are exposed through the overlay in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix). Most are pinned repacks of upstream binaries; the session registry and translation utility are built from local source.
 
-| Package | Purpose | Platforms |
-|---|---|---|
-| `agent-access` | Bitwarden agent credential broker | Linux and macOS |
-| `apm` | Microsoft Agent Package Manager release binary | Linux and both macOS architectures |
-| `claude-desktop-darwin` | Claude Desktop DMG repack | macOS |
-| `clash-verge-rev-darwin` | Clash Meta GUI DMG repack | macOS |
-| `jetbrains-air-darwin` | JetBrains Air preview DMG repack | Apple Silicon macOS |
-| `obs-studio-darwin` | OBS Studio DMG repack | Intel and Apple Silicon macOS |
-| `ping-island-darwin` | Personal Ping Island release with zellij support | Apple Silicon macOS |
-| `pulsar-darwin` | Pulsar release zip repack with `PULSAR_PATH` wrapper | Apple Silicon macOS |
-| `albert-darwin` | Albert macOS package | macOS |
-| `claude-session-registry` | Records live Claude sessions and restores them into zellij tabs | Unix |
-| `translate-selection` | Translates stdin or clipboard between Chinese and English | Unix |
+| Package | Platforms | Purpose |
+| --- | --- | --- |
+| agent-access | Linux, macOS | Bitwarden Agent Access CLI, official release binary |
+| apm | Linux, macOS | Microsoft Agent Package Manager, official release binary |
+| ccstatusline | Unix | Claude Code status-line formatter, npm bundle wrapped with Node |
+| claude-session-registry | Unix | Records live Claude sessions and restores them in zellij and kitty |
+| translate-selection | Unix | Chinese/English translation filter with clipboard fallback |
+| albert-darwin | Apple Silicon macOS | Albert built from nixpkgs-unstable sources with macOS fixes |
+| clash-verge-rev-darwin | Intel/Apple Silicon macOS | Official Clash Meta GUI DMG |
+| claude-desktop-darwin | Intel/Apple Silicon macOS | Official Claude Desktop DMG |
+| jetbrains-air-darwin | Apple Silicon macOS | Official JetBrains Air preview DMG |
+| obs-studio-darwin | Intel/Apple Silicon macOS | Official OBS Studio DMG |
+| ping-island-darwin | Apple Silicon macOS | Personal Ping Island release with zellij support |
+| pulsar-darwin | Apple Silicon macOS | Official Pulsar release zip with a wrapped launcher |
 
-## Packaging Notes
-
-The macOS app packages install bundles below `$out/Applications` for Home Manager to link. OBS is copied without re-signing, but its virtual camera extension cannot install from a store-linked app. Scroll Reverser is overridden in the overlay to delete `._*` AppleDouble files so Gatekeeper accepts the bundle.
-
-`translate-selection` reads stdin first and falls back to the clipboard, joins hard-wrapped lines, detects CJK characters to choose English or Chinese output, and behaves as a filter when not attached to a terminal. The session registry uses Claude Code hooks and direct paths to Claude, kitty, and zellij.
+Binary packages pin versions and hashes in their derivations. Linux binaries use `autoPatchelfHook` and runtime libraries where required. macOS app repacks preserve or repair app layout and signing as needed; OBS's virtual-camera extension cannot install from a Home Manager-linked store app. See the individual [package sources](https://github.com/NoSugarCoffee/dotnix/tree/main/pkgs).
