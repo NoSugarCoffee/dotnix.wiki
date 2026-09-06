@@ -1,22 +1,23 @@
-The flake pins stable nixpkgs and Home Manager to the 26.05 release, imports nixpkgs-unstable selectively for packages that need newer versions, and exposes Home Manager configurations, apps, a development shell, and the configured username.
+The flake constructs a nixpkgs package set with a local overlay, then passes it to Home Manager with the username, home directory, and optional Linux Claude Desktop package. Separate system attributes select the package set and Home Manager target.
 
-A single local overlay calls packages under [pkgs/](https://github.com/NoSugarCoffee/dotnix/tree/main/pkgs), adds selected unstable packages, and patches platform-specific behavior such as Scroll Reverser's macOS bundle. Each Home Manager target imports [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix) with the selected package set and derived username/home directory.
-
-The configuration flow is:
+## Design Flow
 
 ```mermaid
 flowchart LR
-  Inputs["Pinned flake inputs"] --> Overlay["Local package overlay"]
-  Overlay --> Packages["Platform package set"]
+  Inputs["Pinned flake inputs"] --> Packages["nixpkgs plus local overlay"]
   Packages --> Home["Home Manager module"]
-  Home --> Targets["Linux and macOS targets"]
-  Targets --> Activation["Home Manager activation"]
+  Home --> Targets["Platform homeConfigurations"]
+  Targets --> Switch["home-manager switch"]
 ```
+
+`home/home.nix` manages the shared environment, platform packages, activation hooks, shell integration, and selected configuration files. The overlay imports selected packages from nixpkgs-unstable when stable is insufficient.
 
 ## Supported Systems
 
-The exported systems are `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. The Home Manager module also recognizes aarch64 Linux when calculating platform behavior.
+| Target | Home path | Platform behavior |
+| --- | --- | --- |
+| `liangliangdai-x86_64-linux` | `/home/liangliangdai` | Linux packages and Linux Claude Desktop input |
+| `liangliangdai-aarch64-darwin` | `/Users/liangliangdai` | Apple Silicon macOS repacks and launch agents |
+| `liangliangdai-x86_64-darwin` | `/Users/liangliangdai` | Intel macOS package variants where provided |
 
-Linux receives nixpkgs packages such as CopyQ, Clash Verge Rev, and OBS Studio, plus the Linux Claude Desktop flake package when available. macOS receives official-app repacks and macOS-specific packages including Chrome, Maccy, Claude Desktop, Ping Island, OBS Studio, JetBrains Air, and Scroll Reverser.
-
-The platform matrix and conditional package lists are in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) and [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix).
+The unqualified `liangliangdai` output aliases Linux. See [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix).

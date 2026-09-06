@@ -1,16 +1,11 @@
-dotnix is a reproducible Home Manager configuration for a personal Linux and macOS desktop. The flake keeps packages, dotfiles, shell behavior, and tool configuration version-controlled and applies the result with Home Manager.
+dotnix is a Home Manager flake for a reproducible desktop environment on Linux and macOS. It pins nixpkgs and Home Manager 26.05, manages packages and shell/tool configuration, and exposes platform-specific configurations. Local packages fill gaps in nixpkgs with pinned upstream binaries or small wrappers.
 
-The configuration targets x86_64 Linux, aarch64 macOS, and x86_64 macOS. It provides AI tooling, terminals, editors, runtimes, clipboard and translation utilities, and platform-specific GUI applications.
-
-See [[Getting Started]] for installation and [[Operations]] for routine commands.
+See [[Getting Started]] for installation and [[Operations]] for maintenance.
 
 ## Quick Reference
 
-- First switch on Linux: `nix run .#home-manager -- switch --flake .#liangliangdai`
-- First switch on Apple Silicon: `nix run .#home-manager -- switch --flake .#liangliangdai-aarch64-darwin`
-- First switch on Intel macOS: `nix run .#home-manager -- switch --flake .#liangliangdai-x86_64-darwin`
-- Daily apply: `just switch`
-- Inspect outputs: `just show`
-- Build without activation: `just build`
+- First macOS setup: `curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash`
+- Existing Nix: `nix run .#home-manager -- switch --flake .#liangliangdai-aarch64-darwin` on Apple Silicon macOS.
+- Apply: `just switch`; build: `just build`; inspect: `just show`; update inputs: `just update`.
 
-The package overview is maintained in [README.md](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md), while target selection is defined in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix).
+The username is defined once in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix), driving configuration names, home paths, CI, and bootstrap selection. Commands are defined in [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile).

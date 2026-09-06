@@ -1,18 +1,18 @@
-Local packages are exposed through the overlay in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix). Most are pinned repacks of upstream binaries; the session registry and translation utility are built from local source.
+Local derivations are exposed through the overlay in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix). Most use fixed hashes and official release assets; they are installed as normal Home Manager packages.
 
-| Package | Platforms | Purpose |
+| Package | Platform | Purpose and caveat |
 | --- | --- | --- |
-| agent-access | Linux, macOS | Bitwarden Agent Access CLI, official release binary |
-| apm | Linux, macOS | Microsoft Agent Package Manager, official release binary |
-| ccstatusline | Unix | Claude Code status-line formatter, npm bundle wrapped with Node |
-| claude-session-registry | Unix | Records live Claude sessions and restores them in zellij and kitty |
-| translate-selection | Unix | Chinese/English translation filter with clipboard fallback |
-| albert-darwin | Apple Silicon macOS | Albert built from nixpkgs-unstable sources with macOS fixes |
-| clash-verge-rev-darwin | Intel/Apple Silicon macOS | Official Clash Meta GUI DMG |
-| claude-desktop-darwin | Intel/Apple Silicon macOS | Official Claude Desktop DMG |
-| jetbrains-air-darwin | Apple Silicon macOS | Official JetBrains Air preview DMG |
-| obs-studio-darwin | Intel/Apple Silicon macOS | Official OBS Studio DMG |
-| ping-island-darwin | Apple Silicon macOS | Personal Ping Island release with zellij support |
-| pulsar-darwin | Apple Silicon macOS | Official Pulsar release zip with a wrapped launcher |
+| `agent-access` | Linux, macOS | Bitwarden’s prebuilt `aac` credential broker; Linux binaries receive ELF patching. |
+| `apm` | Linux, macOS | Microsoft Agent Package Manager prebuilt release. |
+| `ccstatusline` | Unix | Node wrapper around the dependency-free npm bundle; its writable settings stay machine-local. |
+| `claude-session-registry` | Unix | SessionStart/SessionEnd record and restore commands for Claude, zellij, and kitty. |
+| `translate-selection` | Unix | Shell filter using translate-shell; reads stdin or clipboard and detects CJK direction. |
+| `albert-darwin` | Apple Silicon macOS | Builds Albert from nixpkgs-unstable against Qt6 and signs the app bundle. |
+| `clash-verge-rev-darwin` | macOS | Repackages the official architecture-specific DMG. |
+| `claude-desktop-darwin` | macOS | Repackages Anthropic’s universal DMG; the upstream URL is unversioned but hash-pinned. |
+| `jetbrains-air-darwin` | Apple Silicon macOS | Repackages the preview DMG; versions are short-lived upstream releases. |
+| `obs-studio-darwin` | macOS | Copies the official DMG; the virtual camera extension cannot install from a store-linked app. |
+| `ping-island-darwin` | Apple Silicon macOS | Repackages the project’s zellij-aware personal fork. |
+| `pulsar-darwin` | Apple Silicon macOS | Repackages the official ARM zip and sets `PULSAR_PATH` for Home Manager’s app location. |
 
-Binary packages pin versions and hashes in their derivations. Linux binaries use `autoPatchelfHook` and runtime libraries where required. macOS app repacks preserve or repair app layout and signing as needed; OBS's virtual-camera extension cannot install from a Home Manager-linked store app. See the individual [package sources](https://github.com/NoSugarCoffee/dotnix/tree/main/pkgs).
+The derivations live under [pkgs/](https://github.com/NoSugarCoffee/dotnix/tree/main/pkgs). Version bumps generally require updating both the upstream URL and its fixed hash.

@@ -1,7 +1,12 @@
-Home Manager installs a cross-platform base set of AI, shell, editor, version-control, runtime, and utility tools. The package list is declared in [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix).
+The package set is declared in `home/home.nix`. Most CLI tools are shared; GUI applications and platform-specific software are selected conditionally.
 
-Cross-platform tools include Codex, Claude Code, Claude session registry, ccstatusline, APM, agent-access, Bitwarden CLI, asdf, Git, GitHub CLI, GitLab CLI, just, zsh completions, Python with pip and IPython, IntelliJ IDEA, Cursor, and translate-selection.
+## Package Groups
 
-Linux-only additions include CopyQ, Clash Verge Rev, and OBS Studio; the Linux Claude Desktop package comes from its flake input. macOS adds Chrome, Clash Verge Rev, Maccy, Claude Desktop, macshot, Pulsar, Albert, Scroll Reverser, Ping Island, OBS Studio, and JetBrains Air.
+- **Agent tooling:** Codex, Claude Code, Claude session registry, ccstatusline, APM, agent-access, Bitwarden CLI, and Python with pip/IPython.
+- **Shell and terminal:** asdf, zsh completions, kitty, zellij, zoxide, and just.
+- **Development:** git, GitHub CLI, GitLab CLI, IntelliJ IDEA Ultimate, and Cursor.
+- **Runtimes:** asdf-managed Go, Node.js, Maven, and pinned Temurin Java; Python comes from nixpkgs.
+- **Linux:** CopyQ, Clash Verge Rev, OBS Studio, and Linux Claude Desktop when available.
+- **macOS:** Chrome, Clash Verge Rev, Maccy, Claude Desktop, Macshot, Pulsar, Albert, Scroll Reverser, Ping Island, OBS Studio, and JetBrains Air.
 
-Local overlay packages are documented in [[Local Packages]].
+macOS applications are generally repacked from official DMGs or release archives. See [[Local Packages]] for derivations and caveats. The source list is in [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix).
