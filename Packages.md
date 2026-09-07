@@ -1,12 +1,15 @@
-The package set is declared in `home/home.nix`. Most CLI tools are shared; GUI applications and platform-specific software are selected conditionally.
+The common package set is declared in [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix). It includes coding-agent tools, Git and hosting CLIs, `just`, zsh completions, Python with pip and IPython, JetBrains IDEA, Cursor, asdf, and translation/session utilities.
 
-## Package Groups
+| Category | Examples | Platform |
+| --- | --- | --- |
+| Agent tooling | codex, claude-code, pi-coding-agent, apm, agent-access, bitwarden-cli | Common |
+| Development | git, gh, glab, asdf, Python, IDEA, Cursor | Common |
+| Terminal | kitty, zellij, zoxide, just, completions | Common/configured |
+| Linux desktop | copyq, clash-verge-rev, obs-studio, Claude Desktop | Linux |
+| macOS desktop | Chrome, Maccy, Claude Desktop, Pulsar, Albert, OBS, Air | macOS |
 
-- **Agent tooling:** Codex, Claude Code, Claude session registry, ccstatusline, APM, agent-access, Bitwarden CLI, and Python with pip/IPython.
-- **Shell and terminal:** asdf, zsh completions, kitty, zellij, zoxide, and just.
-- **Development:** git, GitHub CLI, GitLab CLI, IntelliJ IDEA Ultimate, and Cursor.
-- **Runtimes:** asdf-managed Go, Node.js, Maven, and pinned Temurin Java; Python comes from nixpkgs.
-- **Linux:** CopyQ, Clash Verge Rev, OBS Studio, and Linux Claude Desktop when available.
-- **macOS:** Chrome, Clash Verge Rev, Maccy, Claude Desktop, Macshot, Pulsar, Albert, Scroll Reverser, Ping Island, OBS Studio, and JetBrains Air.
+## Local Packages
 
-macOS applications are generally repacked from official DMGs or release archives. See [[Local Packages]] for derivations and caveats. The source list is in [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix).
+The overlay in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) makes local derivations available by name. Platform-specific packages are selected in the Home Manager module; common local tools are available across Unix targets. See [[Local Packages]] for the complete inventory and packaging caveats.
+
+The `pi-coding-agent` package is a prebuilt npm release of the minimal coding-agent harness. It is now included in the common Home Manager package list and exposes the `pi` executable.

@@ -1,16 +1,18 @@
 ## Prerequisites
 
-Use a supported Linux or macOS system and a working Nix installation. Home Manager is supplied by the flake. On macOS, the bootstrap path installs Determinate Nix when needed.
+The configuration targets Linux and macOS. A macOS bootstrap requires network access and a supported Apple architecture. Existing Nix installations can use the flake directly; Home Manager is invoked through the flake app, so a separate global Home Manager installation is not required.
 
-## Installation
+## First Switch
 
-For a new macOS machine:
+For a new macOS machine, run:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
 ```
 
-If Nix was installed, open a new terminal and run it again. With existing Nix, use the matching target:
+If the installer added Nix during that command, open a new terminal and run the command again. The script evaluates the username from the flake and selects the matching Darwin target.
+
+With Nix already available, use the target for the current platform:
 
 ```sh
 # Linux
@@ -23,8 +25,8 @@ nix run .#home-manager -- switch --flake .#liangliangdai-aarch64-darwin
 nix run .#home-manager -- switch --flake .#liangliangdai-x86_64-darwin
 ```
 
-Move aside a hand-written `~/.zshrc` before the first macOS switch; keep machine-only settings in `~/.zshrc-local`.
-
 ## Bootstrap Notes
 
-The [bootstrap script](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) rejects non-macOS systems, maps `arm64` or `x86_64` to a Darwin target, reads the username from the remote flake, configures cache mirrors and trusted-user settings, and invokes Home Manager. System changes require interactive sudo access.
+The [bootstrap script](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) validates that it is running on macOS, installs Determinate Nix when needed, configures the project’s optional mainland-China substituters, evaluates `.#username`, and invokes the corresponding Home Manager app. The repository is fetched by the Nix command, so a local clone is not required for the bootstrap path.
+
+On subsequent days, enter a checkout and run `just switch`. Move an existing hand-written `~/.zshrc` aside before the first switch because Home Manager manages zsh.

@@ -1,23 +1,33 @@
 You can add this to your repository root as `AGENTS.md` to give AI coding agents quick access to project documentation.
 
-```
+```text
 # dotnix
-> Personal Home Manager dotfiles for Linux and macOS.
-Base URL: https://github.com/NoSugarCoffee/dotnix/wiki
-Append a page slug to the base URL, for example `/Home` or `/Operations#Configuration-Boundaries`.
-Read the relevant wiki page before changing related code.
 
-|Home: overview and quick reference
-|  Home#Quick-Reference: essential commands
-|Architecture: flake and Home Manager design
-|  Architecture#Supported-Systems: platform targets
-|Getting-Started: installation and first switch
+> Personal Home Manager dotfiles for Linux and macOS.
+
+## Wiki Documentation
+
+Base URL: https://github.com/NoSugarCoffee/dotnix/wiki
+
+Append a page slug to the base URL, or append #Section-Slug for a section:
+  https://github.com/NoSugarCoffee/dotnix/wiki/{Page-Slug}
+  https://github.com/NoSugarCoffee/dotnix/wiki/{Page-Slug}#{Section-Slug}
+
+IMPORTANT: Read the relevant wiki page before changing related code.
+
+## Page Index
+
+|Home: Project overview and quick reference
+|  Home#Quick-Reference: Essential commands
+|Architecture: Flake and Home Manager design
+|  Architecture#Supported-Systems: Platform targets
+|Getting-Started: Installation and first switch
 |  Getting-Started#Bootstrap-Notes: macOS bootstrap behavior
-|Packages: managed package categories
-|  Local-Packages: overlay package implementations
-|Operations: routine commands and boundaries
-|  Operations#Configuration-Boundaries: managed and local settings
-|For-Agents: agent indexes
-|  AGENTS.md: ready-to-use agent index
-|  llms.txt: documentation sitemap
+|Packages: Managed package categories
+|  Local-Packages: Overlay package implementations
+|Operations: Routine configuration commands
+|  Operations#Configuration-Boundaries: Managed and local settings
+|For-Agents: Agent documentation indexes
+|  AGENTS.md: Ready-to-use agent index
+|  llms.txt: Plain-text documentation sitemap
 ```

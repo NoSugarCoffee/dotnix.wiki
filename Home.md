@@ -1,11 +1,21 @@
-dotnix is a Home Manager flake for a reproducible desktop environment on Linux and macOS. It pins nixpkgs and Home Manager 26.05, manages packages and shell/tool configuration, and exposes platform-specific configurations. Local packages fill gaps in nixpkgs with pinned upstream binaries or small wrappers.
-
-See [[Getting Started]] for installation and [[Operations]] for maintenance.
+dotnix is a reproducible Home Manager flake for a personal desktop environment on Linux and macOS. It declares packages, shell configuration, application settings, and platform-specific integrations in one repository.
 
 ## Quick Reference
 
-- First macOS setup: `curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash`
-- Existing Nix: `nix run .#home-manager -- switch --flake .#liangliangdai-aarch64-darwin` on Apple Silicon macOS.
-- Apply: `just switch`; build: `just build`; inspect: `just show`; update inputs: `just update`.
+The supported targets are x86_64-linux, aarch64-darwin, and x86_64-darwin. The username is declared once in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) and feeds the Home Manager target, home directory, bootstrap script, and CI.
 
-The username is defined once in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix), driving configuration names, home paths, CI, and bootstrap selection. Commands are defined in [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile).
+For a new Mac, run the [bootstrap script](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh). With Nix already installed, run:
+
+```sh
+nix run .#home-manager -- switch --flake .#liangliangdai       # Linux
+nix run .#home-manager -- switch --flake .#liangliangdai-aarch64-darwin
+just switch
+```
+
+See [[Getting Started]] for installation and [[Operations]] for the regular workflow. The managed package set includes development runtimes, terminal tools, desktop applications, and coding-agent tools including pi.
+
+## Project Links
+
+- [README](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md)
+- [Home Manager module](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix)
+- [Package overlay](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix)

@@ -1,23 +1,22 @@
-The flake constructs a nixpkgs package set with a local overlay, then passes it to Home Manager with the username, home directory, and optional Linux Claude Desktop package. Separate system attributes select the package set and Home Manager target.
+The flake combines pinned nixpkgs and Home Manager inputs with a local overlay. The overlay exposes packages from `pkgs/`, imports selected unstable packages, and applies platform-specific fixes before the Home Manager module consumes the resulting package set.
 
-## Design Flow
+The configuration flow is:
 
 ```mermaid
 flowchart LR
-  Inputs["Pinned flake inputs"] --> Packages["nixpkgs plus local overlay"]
-  Packages --> Home["Home Manager module"]
-  Home --> Targets["Platform homeConfigurations"]
-  Targets --> Switch["home-manager switch"]
+  Inputs["Pinned flake inputs"] --> Overlay["Local package overlay"]
+  Overlay --> Pkgs["Platform package set"]
+  Pkgs --> Module["home/home.nix"]
+  Module --> Targets["Home Manager targets"]
+  Targets --> Switch["Activation package"]
 ```
-
-`home/home.nix` manages the shared environment, platform packages, activation hooks, shell integration, and selected configuration files. The overlay imports selected packages from nixpkgs-unstable when stable is insufficient.
 
 ## Supported Systems
 
-| Target | Home path | Platform behavior |
-| --- | --- | --- |
-| `liangliangdai-x86_64-linux` | `/home/liangliangdai` | Linux packages and Linux Claude Desktop input |
-| `liangliangdai-aarch64-darwin` | `/Users/liangliangdai` | Apple Silicon macOS repacks and launch agents |
-| `liangliangdai-x86_64-darwin` | `/Users/liangliangdai` | Intel macOS package variants where provided |
+[flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) generates outputs for x86_64-linux, aarch64-darwin, and x86_64-darwin. The Home Manager helper also recognizes aarch64-linux when deciding Linux behavior. Darwin uses a macOS home directory and adds GUI applications; Linux uses a Linux home directory and adds Linux-native packages.
 
-The unqualified `liangliangdai` output aliases Linux. See [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix).
+Home Manager receives the selected package set plus `username`, `homeDirectory`, and the optional Linux Claude Desktop package. The module then selects common and platform-specific packages with `lib.optionals` and defines activation steps and launch agents.
+
+## Inputs and Overlay
+
+nixpkgs is pinned to the 26.05 release and Home Manager follows it. An unstable nixpkgs input supplies packages that have not landed in stable. The overlay also repacks upstream macOS artifacts and provides local tools such as [pi-coding-agent](https://github.com/NoSugarCoffee/dotnix/tree/main/pkgs/pi-coding-agent), claude-session-registry, translate-selection, apm, agent-access, and ccstatusline.

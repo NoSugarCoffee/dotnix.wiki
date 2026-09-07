@@ -1,18 +1,21 @@
-Local derivations are exposed through the overlay in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix). Most use fixed hashes and official release assets; they are installed as normal Home Manager packages.
+The local overlay packages are defined under [pkgs/](https://github.com/NoSugarCoffee/dotnix/tree/main/pkgs) and exposed from [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix).
 
-| Package | Platform | Purpose and caveat |
+| Package | Purpose and provenance | Platform |
 | --- | --- | --- |
-| `agent-access` | Linux, macOS | Bitwarden’s prebuilt `aac` credential broker; Linux binaries receive ELF patching. |
-| `apm` | Linux, macOS | Microsoft Agent Package Manager prebuilt release. |
-| `ccstatusline` | Unix | Node wrapper around the dependency-free npm bundle; its writable settings stay machine-local. |
-| `claude-session-registry` | Unix | SessionStart/SessionEnd record and restore commands for Claude, zellij, and kitty. |
-| `translate-selection` | Unix | Shell filter using translate-shell; reads stdin or clipboard and detects CJK direction. |
-| `albert-darwin` | Apple Silicon macOS | Builds Albert from nixpkgs-unstable against Qt6 and signs the app bundle. |
-| `clash-verge-rev-darwin` | macOS | Repackages the official architecture-specific DMG. |
-| `claude-desktop-darwin` | macOS | Repackages Anthropic’s universal DMG; the upstream URL is unversioned but hash-pinned. |
-| `jetbrains-air-darwin` | Apple Silicon macOS | Repackages the preview DMG; versions are short-lived upstream releases. |
-| `obs-studio-darwin` | macOS | Copies the official DMG; the virtual camera extension cannot install from a store-linked app. |
-| `ping-island-darwin` | Apple Silicon macOS | Repackages the project’s zellij-aware personal fork. |
-| `pulsar-darwin` | Apple Silicon macOS | Repackages the official ARM zip and sets `PULSAR_PATH` for Home Manager’s app location. |
+| agent-access | Bitwarden credential broker; official prebuilt release | Unix |
+| apm | Agent package manager; official prebuilt release | Unix |
+| ccstatusline | Prebuilt npm status-line formatter | Unix |
+| claude-session-registry | Records and restores Claude Code sessions in zellij and kitty | Unix |
+| translate-selection | Shell translation helper integrated with kitty hotkeys | Unix |
+| albert-darwin | Albert app repack from upstream artifact | macOS |
+| clash-verge-rev-darwin | Clash Verge repack from the official DMG | macOS |
+| claude-desktop-darwin | Claude Desktop repack from the official DMG | macOS |
+| jetbrains-air-darwin | JetBrains Air preview DMG repack | macOS |
+| obs-studio-darwin | OBS DMG repack; its virtual-camera extension needs special handling | macOS |
+| ping-island-darwin | Personal Ping Island fork with zellij support | macOS |
+| pulsar-darwin | Pulsar prebuilt archive repack | macOS |
+| pi-coding-agent | Version 0.85.1 prebuilt npm package with repaired dependency integrity metadata | Unix |
 
-The derivations live under [pkgs/](https://github.com/NoSugarCoffee/dotnix/tree/main/pkgs). Version bumps generally require updating both the upstream URL and its fixed hash.
+The pi derivation keeps the published `dist/` files, installs runtime dependencies with `buildNpmPackage`, and patches the published shrinkwrap so Nix can fetch sibling workspace tarballs. The package is not compiled from a GitHub checkout and exposes `pi` as its main program.
+
+Most Darwin packages repack upstream GUI artifacts because an equivalent stable nixpkgs package is unavailable or unsuitable. The overlay also takes selected packages from nixpkgs-unstable and fixes Scroll Reverser’s AppleDouble files during post-fixup.

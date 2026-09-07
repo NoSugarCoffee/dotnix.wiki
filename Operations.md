@@ -1,21 +1,23 @@
 ## Daily Commands
 
-The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives the current `USER`, architecture, operating system, and Home Manager configuration name.
+The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives the username, system, and Home Manager configuration name, then provides these recipes:
 
 | Command | Effect |
 | --- | --- |
-| `just switch` | Build and activate the current Home Manager configuration |
+| `just switch` | Build and activate the current platform configuration |
 | `just build` | Build the activation package without switching |
 | `just generations` | List Home Manager generations |
 | `just show` | Display flake outputs |
-| `just update` | Update all flake inputs |
+| `just update` | Update flake inputs |
 
-The direct equivalent is `nix run .#home-manager -- switch --flake .#<user>-<system>`.
+The direct equivalent of `just switch` is `nix run .#home-manager -- switch --flake .#<user>-<system>`. The default Linux target is also exposed as `.#<user>`.
 
 ## Configuration Boundaries
 
-Declarative configuration includes packages, zsh, kitty, zellij, session variables, Codex settings, the portable subset of Claude settings, launch agents, and weekly Nix garbage collection. Go and Node track asdf’s latest versions; Maven does too, while default Java and the Java 21 tool are pinned. Activation is best-effort for these downloads.
+The Home Manager module manages packages, zsh, session paths, proxy variables, kitty and zellij configuration, Codex settings, the portable subset of Claude settings, and macOS launch agents. Claude settings are merged during activation so hooks, plugins, and other machine-owned keys survive.
 
-Git is installed but `~/.gitconfig` and identity remain unmanaged so `includeIf` can select personal or employer identities. A local `~/.zshrc-local` is sourced after managed shell content. Claude hooks, plugins, and `/config` changes remain in the writable machine-owned settings file; Home Manager merges only its declared keys. `ccstatusline` likewise owns its live settings file because its TUI migrates it.
+Git is installed but `~/.gitconfig` remains hand-maintained because identity selection uses machine-local `includeIf` paths. An untracked `~/.zshrc-local` is sourced after the generated zsh configuration for machine-specific shell settings.
 
-On macOS, launch agents start Albert, Scroll Reverser, and Ping Island. Proxy variables and the user-level Nix substituter order are managed, while bootstrap supplies the system-level trusted-user prerequisite.
+asdf installs Go and Node at its latest version and Java at explicit Temurin versions during activation. Python comes from nixpkgs. These activation installs are best-effort and do not prevent the Home Manager generation from linking when a download fails.
+
+On macOS, launchd starts Albert, Scroll Reverser, and Ping Island. Linux and macOS receive different desktop packages through platform predicates in [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix).
