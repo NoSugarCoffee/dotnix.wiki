@@ -1,4 +1,4 @@
-You can serve this at `yoursite.com/llms.txt` or include it in the repository to help LLMs discover the documentation.
+You can serve this at `yoursite.com/llms.txt` or include it in your repository to help LLMs discover your documentation.
 
 ```text
 # dotnix

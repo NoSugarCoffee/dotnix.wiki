@@ -1,15 +1,22 @@
-The common package set is declared in [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix). It includes coding-agent tools, Git and hosting CLIs, `just`, zsh completions, Python with pip and IPython, JetBrains IDEA, Cursor, asdf, and translation/session utilities.
+`home/home.nix` defines one cross-platform package set and appends Linux- or Darwin-specific packages with `lib.optionals`. The local overlay in [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) supplies packages that are not in the selected nixpkgs release or need a local patch.
 
-| Category | Examples | Platform |
-| --- | --- | --- |
-| Agent tooling | codex, claude-code, pi-coding-agent, apm, agent-access, bitwarden-cli | Common |
-| Development | git, gh, glab, asdf, Python, IDEA, Cursor | Common |
-| Terminal | kitty, zellij, zoxide, just, completions | Common/configured |
-| Linux desktop | copyq, clash-verge-rev, obs-studio, Claude Desktop | Linux |
-| macOS desktop | Chrome, Maccy, Claude Desktop, Pulsar, Albert, OBS, Air | macOS |
+## Cross-platform tools
 
-## Local Packages
+The common set includes Codex, Claude Code, the Claude session registry, ccstatusline, Pi, APM, Agent Access, Bitwarden CLI, asdf, Git, GitHub CLI, GitLab CLI, Just, zsh completions, translate-selection, Python with pip and IPython, IntelliJ IDEA, and Cursor. The Codex configuration is written to `~/.codex/config.toml` with `gpt-5-codex`, workspace-write sandboxing, and Cursor as the file opener.
 
-The overlay in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) makes local derivations available by name. Platform-specific packages are selected in the Home Manager module; common local tools are available across Unix targets. See [[Local Packages]] for the complete inventory and packaging caveats.
+Pi extensions are user-level installations rather than ordinary PATH packages. Activation checks `pi list` and installs `pi-computer-use`, `pi-agent-browser-native`, `remote-pi`, and `pi-a2a-adaptor` when absent.
 
-The `pi-coding-agent` package is a prebuilt npm release of the minimal coding-agent harness. It is now included in the common Home Manager package list and exposes the `pi` executable.
+## Platform packages
+
+| Platform | Packages and behavior |
+| --- | --- |
+| Linux | CopyQ, Clash Verge Rev, OBS Studio, and the Linux Claude Desktop input when available |
+| macOS | Chrome, Clash Verge Rev, Maccy, Claude Desktop, macshot, Pulsar, Albert, Scroll Reverser, Ping Island, OBS Studio, JetBrains Air, and ego-lite |
+
+Several macOS applications are repacked from pinned official DMGs or ZIPs. Their version and hash are intentionally reviewed together when upstream releases change.
+
+## Runtime and activation behavior
+
+asdf activation tracks latest Go, Node, and Maven versions, pins a Temurin Java runtime, and installs a Java 21 toolchain alongside it. Python comes from nixpkgs. The activation is best-effort for network-dependent language installs, so a failed download warns without preventing the rest of the switch.
+
+Claude settings merge managed proxy, permission, model, theme, TUI, remote-control, and status-line keys into the writable machine-local settings file while preserving hooks, plugins, and `/config` changes. Git identity and `~/.gitconfig` remain unmanaged. See [[Operations#Configuration-Boundaries]].

@@ -1,23 +1,25 @@
-## Daily Commands
+## Apply and inspect
 
-The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives the username, system, and Home Manager configuration name, then provides these recipes:
+The [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives `CONFIG` from the current username, CPU architecture, and operating system. The default target lists available recipes.
 
 | Command | Effect |
 | --- | --- |
-| `just switch` | Build and activate the current platform configuration |
-| `just build` | Build the activation package without switching |
-| `just generations` | List Home Manager generations |
-| `just show` | Display flake outputs |
-| `just update` | Update flake inputs |
+| `just switch` | Runs Home Manager and applies the current platform configuration. |
+| `just build` | Builds the Home Manager activation package without switching. |
+| `just generations` | Lists Home Manager generations. |
+| `just show` | Displays flake outputs. |
+| `just update` | Updates locked flake inputs. |
 
-The direct equivalent of `just switch` is `nix run .#home-manager -- switch --flake .#<user>-<system>`. The default Linux target is also exposed as `.#<user>`.
+The underlying switch target is `nix run .#home-manager -- switch --flake .#<username>-<system>`. The bare username output is the Linux configuration for compatibility; Darwin targets include their architecture suffix.
 
 ## Configuration Boundaries
 
-The Home Manager module manages packages, zsh, session paths, proxy variables, kitty and zellij configuration, Codex settings, the portable subset of Claude settings, and macOS launch agents. Claude settings are merged during activation so hooks, plugins, and other machine-owned keys survive.
+Home Manager owns packages, the generated zsh setup, session variables, the Codex config, Claude's managed settings subset, selected launch agents, and activation hooks. It places `~/.asdf/shims` and `~/.local/bin` on the managed session PATH.
 
-Git is installed but `~/.gitconfig` remains hand-maintained because identity selection uses machine-local `includeIf` paths. An untracked `~/.zshrc-local` is sourced after the generated zsh configuration for machine-specific shell settings.
+Git is installed as a package, but `~/.gitconfig` is deliberately machine-local because identity changes by checkout and `includeIf` requires a local path. A conditional untracked `~/.gitconfig-local` supplies work-specific identity without entering the repository.
 
-asdf installs Go and Node at its latest version and Java at explicit Temurin versions during activation. Python comes from nixpkgs. These activation installs are best-effort and do not prevent the Home Manager generation from linking when a download fails.
+Claude Code settings remain a writable file: activation merges proxy, permission, model, theme, TUI, remote-control, and status-line keys while preserving hooks, plugins, and `/config` changes. ccstatusline owns its own widget layout.
 
-On macOS, launchd starts Albert, Scroll Reverser, and Ping Island. Linux and macOS receive different desktop packages through platform predicates in [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix).
+The managed zsh sources `~/.zshrc-local` last, allowing machine-specific shell settings and private environment values. asdf manages Go, Node, Maven, and Java installations during activation; Python is provided by nixpkgs. The language installation step is best-effort and warns on network or build failures.
+
+On macOS, launch agents start Albert, Scroll Reverser, and Ping Island at login. The bootstrap script manages Nix substituters separately from Home Manager and may require a daemon restart and a new terminal.

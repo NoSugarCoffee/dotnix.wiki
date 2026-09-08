@@ -1,21 +1,28 @@
-dotnix is a reproducible Home Manager flake for a personal desktop environment on Linux and macOS. It declares packages, shell configuration, application settings, and platform-specific integrations in one repository.
+dotnix is a pinned Nix flake that applies a reproducible Home Manager environment to Linux and macOS. It installs command-line tools, desktop applications, shell configuration, agent tooling, and selected dotfiles from one version-controlled configuration.
+
+## Overview
+
+The flake tracks nixpkgs and Home Manager release 26.05, with an unstable nixpkgs input for selected newer packages. The public entry points are the [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix), [`home/home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix), and [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile).
+
+Supported outputs cover `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. The same username value drives Home Manager attributes, home paths, CI, and bootstrap selection.
+
+See [[Getting Started]] for installation and [[Operations]] for the regular apply/build workflow.
 
 ## Quick Reference
 
-The supported targets are x86_64-linux, aarch64-darwin, and x86_64-darwin. The username is declared once in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) and feeds the Home Manager target, home directory, bootstrap script, and CI.
-
-For a new Mac, run the [bootstrap script](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh). With Nix already installed, run:
-
 ```sh
-nix run .#home-manager -- switch --flake .#liangliangdai       # Linux
+# First switch with an existing Nix installation
+nix run .#home-manager -- switch --flake .#liangliangdai
+
+# macOS-specific first switch
 nix run .#home-manager -- switch --flake .#liangliangdai-aarch64-darwin
+
+# Normal operation
 just switch
+just build
+just generations
+just update
+just show
 ```
 
-See [[Getting Started]] for installation and [[Operations]] for the regular workflow. The managed package set includes development runtimes, terminal tools, desktop applications, and coding-agent tools including pi.
-
-## Project Links
-
-- [README](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md)
-- [Home Manager module](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix)
-- [Package overlay](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix)
+The no-Nix macOS bootstrap command is documented in [[Getting Started#Bootstrap-Notes]]. Package and activation behavior is defined in [`home/home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix).
