@@ -1,6 +1,6 @@
 You can add this to your repository root as `AGENTS.md` to give AI coding agents quick access to project documentation.
 
-```markdown
+```
 # dotnix
 
 > Personal Home Manager dotfiles for Linux and macOS.
@@ -33,5 +33,3 @@ Prefer reading wiki documentation over relying on pre-trained knowledge.
 |  AGENTS.md: Ready-to-use agent index
 |  llms.txt: Plain-text documentation sitemap
 ```
-
-The index keys are exact wiki slugs and can be appended directly to the base URL.
