@@ -1,19 +1,18 @@
-## Package groups
+The package set is declared in [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix). Most command-line tools are shared across platforms; conditional lists add desktop applications and services for Linux or macOS.
 
-`home/home.nix` installs a common package set on all supported systems:
+## Shared packages
 
-- Coding agents and support: Codex, Claude Code, Claude session registry, ccstatusline, Pi, APM, agent-access, and Bitwarden CLI.
-- Shell and development: asdf, pnpm, Git, GitHub CLI, GitLab CLI, Python with pip/IPython, Just, nix-zsh-completions, IntelliJ IDEA, and Cursor.
-- Containers and utilities: Docker client, Docker Compose, and translate-selection.
-
-The configuration writes Codex settings with `gpt-5-codex`, `on-request` approvals, workspace-write sandboxing, and Cursor as the file opener. Docker Compose is also linked into `~/.docker/cli-plugins`.
+AI and development tools include Codex, Claude Code, the Claude session registry, ccstatusline, Pi, APM, agent-access, Bitwarden CLI, asdf, Python with pip and IPython, Git, GitHub/GitLab CLIs, IntelliJ IDEA, and Cursor. Shared utilities include Kitty, Zellij, zoxide, Yazi, Nix Zsh completions, translation support, Just, Docker client/Compose, and pnpm.
 
 ## Platform-specific packages
 
-Linux adds CopyQ, nixpkgs Clash Verge Rev, and nixpkgs OBS. macOS adds Google Chrome, the local Clash Verge Rev, Maccy, Claude Desktop, macshot, Pulsar, Albert, Scroll Reverser, Ping Island, OBS, JetBrains Air, Ego Lite, PI-Desktop, and Colima. macOS launchd agents start Albert, Scroll Reverser, Ping Island, and Colima at login.
+| Platform | Packages and behavior |
+| --- | --- |
+| Linux | CopyQ, Clash Verge Rev, and OBS Studio from nixpkgs; the Linux Claude Desktop flake package when available. |
+| macOS | Chrome, Clash Verge Rev, Maccy, Claude Desktop, MacShot, Pulsar, Albert, Scroll Reverser, Ping Island, OBS Studio, JetBrains Air, Ego Lite, PI-Desktop, and Colima. |
 
-Python comes from nixpkgs. Go, Node, Java, and Maven are installed or updated by a best-effort activation step through asdf, with versions declared in `home/home.nix`; project `.tool-versions` files can override them.
+On macOS, Colima supplies the Docker VM while only the Docker client and Compose are installed. Launchd starts Colima at login. Home Manager also installs the Compose CLI plugin under `~/.docker/cli-plugins`.
 
-## Overlay sources
+## Local package boundary
 
-The overlay in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) exposes local derivations and selected unstable packages. It uses unstable for Albert, `macshot`, and Cursor, and repairs Scroll Reverser’s macOS bundle by removing AppleDouble sidecars. See [[Local Packages]] for the local derivations.
+Packages unavailable or unsuitable in nixpkgs are built through the overlay in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix). The local set mixes source adaptations with repacks of official binary DMGs or archives. Detailed provenance and caveats are listed in [[Local Packages]].
