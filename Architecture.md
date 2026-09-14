@@ -1,23 +1,17 @@
-The flake is the composition root: it pins stable nixpkgs and Home Manager, imports unstable selectively, registers local derivations in an overlay, and exposes Home Manager configurations for each supported target.
+## Flake inputs and outputs
+
+`flake.nix` pins nixpkgs and Home Manager to 26.05, imports unstable selectively, and exposes Home Manager apps, named configurations, development shells, the username attribute, and a local package overlay.
 
 ```mermaid
 flowchart LR
-  Inputs["Flake inputs"] --> Pkgs["Platform package set"]
-  Local["pkgs local derivations"] --> Overlay["Local overlay"]
-  Pkgs --> Overlay
-  Overlay --> Home["home/home.nix"]
-  Home --> Config["Home Manager configuration"]
-  Config --> Linux["x86_64-linux"]
-  Config --> Intel["x86_64-darwin"]
-  Config --> Arm["aarch64-darwin"]
+  Inputs["Pinned inputs"] --> Overlay["Package sets and overlay"]
+  Overlay --> Module["Home Manager module"]
+  Module --> Targets["Platform configurations"]
+  Targets --> Apply["Activation and switch"]
 ```
 
-`mkPkgs` enables unfree packages and applies the local overlay. `mkHomeConfiguration` derives the home directory and platform flags, then passes the selected packages and the username into [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix). The same username drives the flake output names and bootstrap target.
+`mkPkgs` enables unfree packages and attaches local derivations. `mkHomeConfiguration` derives `/home/<username>` on Linux or `/Users/<username>` on Darwin, then passes the optional Linux Claude Desktop package and identity values to `home/home.nix`.
 
-The flake also exports a Home Manager app, a `devShell` containing `just`, the username, and an overlay suitable for the local package set. The separate `claude-desktop` input retains its own older nixpkgs because its build still depends on `nodePackages.asar`.
+## Supported systems
 
-## Platform behavior
-
-Linux uses the `x86_64-linux` configuration. macOS has separate Intel and Apple Silicon outputs. Platform conditionals in Home Manager select Linux packages such as CopyQ and the nixpkgs OBS build, or macOS bundles such as Chrome, Colima, Ego Lite, PI-Desktop, and the repacked desktop applications.
-
-The local overlay also imports `albert-darwin`, `macshot`, and `code-cursor` from nixpkgs-unstable where the stable branch is too old or does not provide the needed package. See [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) for the complete input and output definitions.
+The targets are `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. The unnamed configuration is x86_64 Linux; explicit attributes cover both Darwin architectures. The Home Manager module selects Linux packages such as CopyQ, Clash Verge Rev, and OBS, while macOS uses application repacks, Google Chrome, Colima, and macOS utilities. macOS launchd agents start GUI helpers and Colima at login.

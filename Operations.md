@@ -1,30 +1,23 @@
-## Applying and inspecting the configuration
+## Daily commands
 
-The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives the current `USER`, architecture, operating system, and Home Manager configuration name automatically.
+The `justfile` derives the current user, architecture, OS-specific system name, and Home Manager configuration attribute.
 
 | Command | Effect |
-| --- | --- |
-| `just switch` | Build and activate the current Home Manager configuration. |
-| `just build` | Build the activation package without changing the home environment. |
+|---|---|
+| `just switch` | Apply Home Manager for the current platform. |
+| `just build` | Build the activation package without switching. |
 | `just generations` | List Home Manager generations. |
 | `just show` | Display flake outputs. |
-| `just update` | Update all flake inputs. |
+| `just update` | Update flake inputs. |
 
-Equivalent direct commands use `nix run .#home-manager -- switch --flake .#<user>-<system>`. The available systems are `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`.
+The direct first-switch form is `nix run .#home-manager -- switch --flake .#<username>-<system>`.
 
-## Activation behavior
+## Applying changes
 
-Home Manager writes the Codex configuration, Docker Compose plugin link, session paths, proxy variables, shell configuration, and macOS launchd agents. Activation also merges the managed subset of Claude settings into the writable `~/.claude/settings.json`, preserving hooks, plugins, and `/config` changes. Pi extensions are installed into the user Pi directory after switching.
+Edit `flake.nix`, `home/home.nix`, `home/zellij/config.kdl`, or a package derivation; run `just build`, then `just switch`. Inspect generations with `just generations`. Activation runs after generation linking and may download asdf runtimes, install the Lark CLI, and install missing Pi extensions; optional failures produce warnings.
 
-The asdf activation installs or selects the configured Go, Node, Java, and Maven versions on a best-effort basis. It runs after generation links are created, so a slow download does not delay the initial creation of managed files.
+## Configuration boundaries
 
-## Managed versus machine-local settings
+Declarative state includes Codex, zsh, kitty/zellij, proxy variables, package links, macOS launchd agents, and Nix garbage collection. Claude settings merge managed keys into writable `~/.claude/settings.json`, preserving hooks, plugins, and `/config` changes. Git is installed but unmanaged so checkout-specific `includeIf` identity remains local. `~/.zshrc-local` provides a private shell escape hatch, and ccstatusline’s live settings remain writable.
 
-- Home Manager manages packages, shell options, proxy defaults, launchd agents, Codex settings, and shared tool paths.
-- Git is installed but `~/.gitconfig` and identity remain machine-owned so `includeIf` can select personal or employer identities.
-- `~/.zshrc-local` is intentionally untracked and is sourced after the generated zsh configuration for private shell settings.
-- Claude plugins and `/config` values remain machine-owned while declared environment, permissions, model, theme, TUI, remote-control, and status-line keys are reapplied on each switch.
-- asdf owns runtime installations and project `.tool-versions` files can override the user defaults.
-- macOS desktop bundles and Colima state live outside the Nix store after activation; Linux Docker daemon setup is outside this repository.
-
-The practical daily workflow is to change the Nix expressions, run `just build` to validate evaluation and construction, then use `just switch` to activate the result.
+On macOS, Colima starts at login and supplies the Docker daemon in a user-space VM; Linux daemon configuration is outside this Home Manager module. The macOS bootstrap also configures system-level Nix mirrors and trusted-user settings.
