@@ -1,23 +1,23 @@
-## Overlay package inventory
+## Inventory
 
-| Package | Platform | Purpose |
+All local derivations live under `pkgs/` and are exposed through the flake overlay.
+
+| Package | Platforms | Purpose and notable behavior |
 |---|---|---|
-| `agent-access` | All | Official prebuilt Bitwarden credential broker. |
-| `albert-darwin` | macOS | Albert launcher with unstable-compatible local patches. |
-| `apm` | All | Official prebuilt Agent Package Manager. |
-| `ccstatusline` | All | Prebuilt npm Claude Code status line. |
-| `clash-verge-rev-darwin` | macOS | Official Clash Verge Rev DMG repack. |
-| `claude-desktop-darwin` | macOS | Official Claude Desktop DMG repack. |
-| `claude-session-registry` | All | Python session recorder/replay helper for zellij and kitty. |
-| `ego-lite-darwin` | macOS | Official DMG repack, arm64 `0.5.0.32` and x64 `0.5.0.33`. |
-| `jetbrains-air-darwin` | macOS | Official preview DMG repack. |
-| `obs-studio-darwin` | macOS | Official OBS DMG repack preserving virtual-camera requirements. |
-| `pi-coding-agent` | All | Prebuilt Pi npm bundle. |
-| `pi-desktop-darwin` | macOS | Official PI-Desktop DMG copied without fixup. |
-| `ping-island-darwin` | macOS | Personal Ping Island fork for session integration. |
-| `pulsar-darwin` | macOS | Official prebuilt Pulsar archive repack. |
-| `translate-selection` | All | Local translate-shell selection wrapper. |
+| `agent-access` | Linux, macOS | Bitwarden Agent Access CLI from official prebuilt releases. |
+| `albert-darwin` | Apple Silicon macOS | Darwin adaptation of Albert with source-layout and Qt dependency fixes. |
+| `apm` | Linux, Intel/Apple Silicon macOS | Microsoft Agent Package Manager 0.31.0 from official prebuilt tarballs; Linux uses `autoPatchelfHook` and runtime libraries. |
+| `ccstatusline` | Unix | Claude Code status-line formatter from a prebuilt npm release. |
+| `clash-verge-rev-darwin` | Intel/Apple Silicon macOS | Official Clash Meta GUI DMG repack. |
+| `claude-desktop-darwin` | Intel/Apple Silicon macOS | Official Claude Desktop DMG repack. |
+| `claude-session-registry` | Unix | Records live Claude Code conversations and replays them into zellij tabs. |
+| `ego-lite-darwin` | Intel/Apple Silicon macOS | Official Ego Lite DMG repack; exposes `ego-browser` and prefers writable installed bundles for updater compatibility. |
+| `jetbrains-air-darwin` | Apple Silicon macOS | JetBrains Air preview DMG repack. |
+| `obs-studio-darwin` | Intel/Apple Silicon macOS | Official OBS Studio DMG repack. |
+| `pi-coding-agent` | Unix | Prebuilt npm bundle for the `pi` coding-agent harness. |
+| `pi-desktop-darwin` | Intel/Apple Silicon macOS | PI-Desktop 0.14.8 official DMG repack; copies the unsigned app bundle verbatim without patching or fixup. |
+| `ping-island-darwin` | Apple Silicon macOS | Personal Ping Island build with zellij session support. |
+| `pulsar-darwin` | Apple Silicon macOS | Official Pulsar application repack. |
+| `translate-selection` | Unix | Translates stdin or clipboard text between Chinese and English. |
 
-## Ego Lite runtime behavior
-
-The `ego-browser` helper is embedded in the notarized app. The package copies the bundle and installs a wrapper that searches writable Home Manager and system app locations before the store fallback. EgoUpdater can therefore update the app the helper drives while the derivation retains a declarative fallback.
+Most binary application packages preserve upstream artifacts and record binary-native source provenance. Architecture-specific assets are selected from the host system and verified with fixed hashes.
