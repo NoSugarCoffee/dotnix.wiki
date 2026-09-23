@@ -1,21 +1,24 @@
-## Design
+The flake builds Home Manager configurations from pinned nixpkgs and Home Manager inputs, with selected packages sourced from nixpkgs-unstable or local derivations.
 
-The flake defines shared inputs, a single username, supported systems, a local package overlay, and Home Manager outputs. Each system imports stable nixpkgs with the overlay; selected packages come from nixpkgs-unstable when the stable branch is unsuitable.
-
-~~~mermaid
+```mermaid
 flowchart LR
-  I["Flake inputs"] --> O["Local package overlay"]
-  O --> P["System package set"]
-  P --> H["Home Manager configuration"]
-  H --> U["User environment"]
-~~~
+  A["flake inputs"] --> B["package sets and overlay"]
+  B --> C["Home Manager module"]
+  C --> D["platform configuration"]
+  D --> E["activation package"]
+  F["local packages"] --> B
+```
 
-`nixpkgs` and Home Manager track the 26.05 release lines. `nixpkgs-unstable` supplies selected packages such as `albert-darwin`, `macshot`, `code-cursor`, `claude-code`, and `codex`. The Claude Desktop Linux input keeps its own older nixpkgs because its build still requires the removed `nodePackages.asar`.
+`flake.nix` defines the username once, supports `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`, and derives home directories from the target platform. The overlay combines stable nixpkgs, an unstable package set for selected tools, and packages under [pkgs/](https://github.com/NoSugarCoffee/dotnix/tree/main/pkgs).
 
-The `username` value is the single source for configuration attribute names, home directories, bootstrap evaluation, and CI-facing configuration selection. The overlay calls local derivations from `pkgs/`, then adds platform-specific overrides and packages imported from unstable.
+Home Manager receives `username`, `homeDirectory`, and the Linux Claude Desktop package when available. It imports [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix), which declares shared packages and files, then adds platform-specific packages and launchd agents.
 
 ## Supported Systems
 
-The flake exposes `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. Home Manager creates matching configurations for Linux and both Intel and Apple Silicon macOS. Linux receives the Linux-only desktop applications available in nixpkgs; macOS receives the Darwin repacks and launchd agents defined by `home/home.nix`.
+| Target | Home directory | Platform behavior |
+|---|---|---|
+| `x86_64-linux` | `/home/liangliangdai` | Linux packages, including CopyQ, Clash Verge, and OBS |
+| `aarch64-darwin` | `/Users/liangliangdai` | macOS repacks, Colima, and launchd agents |
+| `x86_64-darwin` | `/Users/liangliangdai` | Darwin module with Intel package sources |
 
-The default Home Manager configuration targets `x86_64-linux`; platform-specific attributes should be selected explicitly for macOS.
+The default Home Manager attribute is the Linux configuration; explicit attributes append the target system.

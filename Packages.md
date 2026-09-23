@@ -1,13 +1,7 @@
-## Package Sources
+The package set is declared in [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix). Most CLI tools are shared; conditional lists add platform-native applications.
 
-`home/home.nix` installs a common CLI set on every supported platform, including Claude Code, Codex, the Pi coding agent, APM, agent-access, `ccstatusline`, Git tooling, Python, `just`, and `code-cursor`. Conditional lists add Linux desktop applications or macOS application repacks.
+Common packages cover coding agents and supporting tools, terminals and shells, Git hosting CLIs, Docker client tooling, runtimes, browsers, editors, and translation utilities. Python comes from nixpkgs with pip and IPython; Go, Node, Java, and Maven are handled by activation-time asdf setup.
 
-The flake overlay makes local derivations available as normal `pkgs` attributes. It also imports selected unstable packages where the stable channel lacks a suitable version or source layout. See [[Local Packages]] for the complete derivation inventory.
+Linux adds CopyQ, Clash Verge, and OBS from nixpkgs, plus Linux Claude Desktop when available. macOS adds Chrome, Maccy, Darwin application repacks, MacShot, Pulsar, Albert, Scroll Reverser, Ping Island, Ego Lite, PI-Desktop, and Colima.
 
-## Platform Selection
-
-- **Cross-platform:** CLI tools, coding-agent tooling, translation, session registry, shell support, and development utilities.
-- **Linux:** `copyq`, nixpkgs Clash Verge Rev, and nixpkgs OBS Studio, plus the Linux Claude Desktop input when available.
-- **macOS:** Chrome, the Darwin Clash Verge Rev repack, Claude Desktop, MacShot, Pulsar, Albert, Scroll Reverser, Ping Island, OBS Studio, JetBrains Air, Ego Lite, PI-Desktop, Colima, and other Darwin-specific applications.
-
-Platform checks use `pkgs.stdenv.isLinux` and `pkgs.stdenv.isDarwin`, so a Home Manager switch selects only packages valid for the target host.
+The overlay in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) exposes local packages and selected unstable packages. See [[Local Packages]] for the complete local derivation inventory.
