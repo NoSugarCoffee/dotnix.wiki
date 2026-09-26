@@ -1,23 +1,26 @@
 ## Prerequisites
 
-Use Linux or macOS with Nix. The macOS bootstrap can install Determinate Nix automatically. A first activation downloads packages and requires network access.
+An existing Nix installation is sufficient. The configuration uses the `nix` command with flakes enabled and targets the username declared in `flake.nix`. On macOS, move aside an existing hand-written `~/.zshrc` before the first switch because Home Manager manages it.
 
-## Installation
+## Existing Nix Installation
 
-For a new Mac, run the bootstrap command from [[Home]]. It verifies macOS, detects Apple Silicon or Intel, evaluates the flake username, and selects the matching Darwin target.
-
-For an existing Nix installation:
+From a clone of the repository, run the matching target:
 
 ```sh
+# Linux
 nix run .#home-manager -- switch --flake .#liangliangdai
+
+# Apple Silicon macOS
 nix run .#home-manager -- switch --flake .#liangliangdai-aarch64-darwin
+
+# Intel macOS
 nix run .#home-manager -- switch --flake .#liangliangdai-x86_64-darwin
 ```
 
-After activation, `just switch` is the normal update command. Move an existing hand-written `~/.zshrc` aside before the first switch because Home Manager manages zsh.
+After the first activation, use `just switch` for normal updates.
 
 ## Bootstrap Notes
 
-The [bootstrap script](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) is macOS-only. It rejects non-Darwin systems and unsupported architectures, installs Nix when `nix` is absent, and asks for a new terminal before rerunning after installation.
+[`scripts/bootstrap-macos.sh`](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) is the no-clone macOS path. It validates that it is running on macOS, installs Determinate Nix when `nix` is absent, optionally configures mainland-China substituters and trusted-user settings, evaluates `.#username`, derives the host architecture, and invokes the matching Home Manager app target.
 
-When Nix is present, it configures SJTU, TUNA, and USTC binary-cache mirrors in `/etc/nix/nix.custom.conf`, adds the invoking user to `extra-trusted-users`, restarts the daemon when settings change, and runs the architecture-specific Home Manager target. These settings are idempotent.
+If the Nix installer finishes during the same shell session, open a new terminal and run the bootstrap command again so the newly installed command is on `PATH`.

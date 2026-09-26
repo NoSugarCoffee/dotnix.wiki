@@ -1,38 +1,24 @@
-## Overview
+## Local Derivations
 
-The flake exposes the packages in this directory through its `localPackagesOverlay`. Each derivation is then available to Home Manager as `pkgs.<name>`. Most macOS-only entries repack upstream DMGs or archives with pinned hashes; CLI entries either wrap a prebuilt release or build a small local utility.
+The overlay in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) exposes these derivations under the package names consumed by Home Manager. Most desktop applications are repacked from official upstream archives without rebuilding their contents.
 
-```mermaid
-flowchart LR
-  A["pkgs derivation"] --> B["localPackagesOverlay"]
-  B --> C["nixpkgs package set"]
-  C --> D["home-manager packages"]
-```
+| Package | Platform | Purpose and implementation |
+|---|---|---|
+| `agent-access` | Linux, macOS | Bitwarden Agent Access CLI from an official prebuilt release. |
+| `albert-darwin` | macOS | Albert launcher, built from source against nixpkgs Qt 6. |
+| `apm` | Linux, macOS | Microsoft Agent Package Manager 0.31.0 from official tarballs; Linux uses `autoPatchelfHook`. |
+| `ccstatusline` | Linux, macOS | Claude Code status-line formatter from the published npm bundle. |
+| `cida-darwin` | macOS | CIDA text translation and polishing app from its official notarized release zip. |
+| `clash-verge-rev-darwin` | macOS | Clash Meta GUI 2.5.6 from official architecture-specific DMGs. |
+| `claude-desktop-darwin` | macOS | Claude Desktop repacked from the official DMG. |
+| `claude-session-registry` | Linux, macOS | Local Python utilities that record and restore Claude Code sessions into zellij and kitty. |
+| `ego-lite-darwin` | macOS | Ego Lite from the official DMG; its browser wrapper prefers a writable installed app so EgoUpdater can replace it. |
+| `jetbrains-air-darwin` | macOS | JetBrains Air repacked from the official preview DMG. |
+| `obs-studio-darwin` | macOS | OBS Studio repacked from the official DMG; its virtual-camera extension cannot be installed from a store-linked app. |
+| `orca-darwin` | macOS | Orca 1.4.212, an ADE for parallel coding agents, from the official arm64/x64 DMGs. |
+| `pi-coding-agent` | Linux, macOS | Pi coding-agent npm tarball, built with `buildNpmPackage` and repaired workspace metadata. |
+| `pi-desktop-darwin` | macOS | PI-Desktop from official arm64/x64 DMGs, copied without patching or fixup. |
+| `ping-island-darwin` | macOS | Personal Ping Island fork with zellij support. |
+| `pulsar-darwin` | macOS | Pulsar editor repacked from the official prebuilt archive. |
 
-## Package Catalog
-
-| Package | Version | Platforms | Purpose and implementation |
-|---|---:|---|---|
-| [agent-access](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/agent-access/default.nix) | 0.11.0 | Linux x86_64; macOS arm64/x86_64 | Bitwarden Agent Access `aac`; official prebuilt release, with Linux ELF patching. |
-| [albert-darwin](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/albert-darwin/default.nix) | nixpkgs | macOS arm64 | Builds nixpkgs Albert from source with Darwin Qt/CMake fixes and app signing. |
-| [apm](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/apm/default.nix) | 0.31.0 | Linux x86_64; macOS arm64/x86_64 | Microsoft Agent Package Manager; official prebuilt tarball. |
-| [ccstatusline](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/ccstatusline/default.nix) | 2.2.29 | Unix | Wraps the dependency-free npm bundle with Node. |
-| [clash-verge-rev-darwin](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/clash-verge-rev-darwin/default.nix) | 2.5.5 | macOS arm64/x86_64 | Repackages the official Clash Meta GUI DMG. |
-| [claude-desktop-darwin](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/claude-desktop-darwin/default.nix) | 0.14.10 | macOS arm64/x86_64 | Repackages Anthropic’s universal desktop app DMG. |
-| [claude-session-registry](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/claude-session-registry/default.nix) | — | Unix | Provides Claude Code session record/restore commands for zellij. |
-| [ego-lite-darwin](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/ego-lite-darwin/default.nix) | 0.5.1.13 | macOS arm64/x86_64 | Repackages Ego Lite and exposes its bundled `ego-browser` helper. |
-| [jetbrains-air-darwin](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/jetbrains-air-darwin/default.nix) | 262.579.44 | macOS arm64 | Repackages the JetBrains Air preview DMG. |
-| [obs-studio-darwin](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/obs-studio-darwin/default.nix) | 32.2.2 | macOS arm64/x86_64 | Repackages the OBS app; the virtual-camera system extension is unavailable through Home Manager’s app link. |
-| [pi-coding-agent](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/pi-coding-agent/default.nix) | 0.85.1 | Unix | Packages the prebuilt npm release and exposes `pi`. |
-| [pi-desktop-darwin](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/pi-desktop-darwin/default.nix) | 0.14.8 | macOS arm64/x86_64 | Repackages the official PI-Desktop DMG. |
-| [ping-island-darwin](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/ping-island-darwin/default.nix) | 0.28.2-zellij2 | macOS arm64 | Repackages the personal Ping Island fork with zellij support. |
-| [pulsar-darwin](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/pulsar-darwin/default.nix) | 1.132.1 | macOS arm64 | Repackages Pulsar’s Apple Silicon zip and sets `PULSAR_PATH` for Home Manager app locations. |
-| [translate-selection](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/translate-selection/default.nix) | — | Unix | Translates stdin or clipboard text between Chinese and English; uses `pbpaste` on macOS and `xclip` on Linux. |
-
-## Update and Runtime Notes
-
-Pinned binary packages use `fetchurl` hashes, so upstream updates are detected as build failures until the version, URL, and hash are changed together. DMG and app packages generally copy bundles into `$out/Applications`.
-
-Ego Lite is special: its updater modifies the installed app, so the `ego-browser` wrapper checks writable Home Manager and system app paths before the immutable store copy. This keeps the CLI aligned with the app that LaunchServices opens.
-
-Local package definitions are registered in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix#L48-L76); package selection for each platform is handled in [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix#L100-L140).
+The package files under [`pkgs/`](https://github.com/NoSugarCoffee/dotnix/tree/main/pkgs) pin upstream versions and hashes. DMG and archive repacks use `undmg` or archive extraction and preserve upstream application bundles; binary-native packages are marked with their source provenance. `orca` is installed only on Darwin through the `pkgs.orca-darwin` entry in `home/home.nix`.

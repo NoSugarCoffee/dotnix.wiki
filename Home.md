@@ -1,20 +1,17 @@
-dotnix is a reproducible Home Manager configuration for Linux and macOS. It manages packages, shell behavior, application configuration, and desktop integrations from a single flake.
+This repository is a reproducible Home Manager configuration for a personal development environment on Linux and macOS. The flake pins nixpkgs and Home Manager, installs CLI and desktop tools, manages shell and editor configuration, and builds local packages for software unavailable in nixpkgs.
+
+The main entry points are [[Getting Started|Getting-Started]] for installation, [[Operations]] for daily commands, and [[Packages]] for the managed environment.
 
 ## Quick Reference
 
-New Mac bootstrap:
+Run these from a checkout with Nix available:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
+just switch       # apply the current platform configuration
+just build        # build without activating
+just generations  # list Home Manager generations
+just show         # inspect flake outputs
+just update       # update flake.lock
 ```
 
-With Nix already installed:
-
-```sh
-nix run .#home-manager -- switch --flake .#liangliangdai
-nix run .#home-manager -- switch --flake .#liangliangdai-aarch64-darwin
-```
-
-Once `just` is available, `just switch` selects the current user and platform. See [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) and [README.md](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md) for commands, packages, and machine-behavior notes.
-
-Other recipes are `just build`, `just generations`, `just show`, and `just update`. Git identity and other authentication-sensitive files remain machine-local; see [[Operations]].
+The command definitions live in [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile). Platform-specific configuration and package selection are in [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix).

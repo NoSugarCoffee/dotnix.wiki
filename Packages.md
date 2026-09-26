@@ -1,7 +1,11 @@
-The package set is declared in [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix). Most CLI tools are shared; conditional lists add platform-native applications.
+## Managed Categories
 
-Common packages cover coding agents and supporting tools, terminals and shells, Git hosting CLIs, Docker client tooling, runtimes, browsers, editors, and translation utilities. Python comes from nixpkgs with pip and IPython; Go, Node, Java, and Maven are handled by activation-time asdf setup.
+`home/home.nix` installs cross-platform development and agent tools, terminals and shells, version-control clients, Docker client tooling, runtimes, Python with `pip` and `ipython`, and JetBrains IDEA. It also configures Codex, Claude Code, zsh, kitty, zellij, yazi, proxy variables, and asdf activation.
 
-Linux adds CopyQ, Clash Verge, and OBS from nixpkgs, plus Linux Claude Desktop when available. macOS adds Chrome, Maccy, Darwin application repacks, MacShot, Pulsar, Albert, Scroll Reverser, Ping Island, Ego Lite, PI-Desktop, and Colima.
+Linux adds CopyQ, Clash Verge Rev, and OBS Studio from nixpkgs. macOS adds Chrome, the local desktop-app repacks, launchers, input utilities, Colima, and the macOS package overrides. The flake overlay supplies local packages and selected unstable packages such as Cursor, Claude Code, Codex, MacShot, and Albert.
 
-The overlay in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) exposes local packages and selected unstable packages. See [[Local Packages]] for the complete local derivation inventory.
+## Package Sources
+
+Packages from nixpkgs are selected directly in [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix). Local derivations and overlay wiring are documented in [[Local Packages]] and implemented under [`pkgs/`](https://github.com/NoSugarCoffee/dotnix/tree/main/pkgs). Version pins for the flake inputs are recorded in [`flake.lock`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock).
+
+The configuration separates reproducible package installation from machine-owned state: git identity, live ccstatusline settings, and selected Claude Code settings remain editable outside the store.

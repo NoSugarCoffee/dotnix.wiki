@@ -1,27 +1,21 @@
-## Daily Commands
+## Just Recipes
 
-The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives `USER`, `SYSTEM`, and `CONFIG` from the environment and host platform.
+The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives `USER`, the current `SYSTEM`, and the Home Manager configuration attribute:
 
-| Command | Effect |
+| Recipe | Effect |
 |---|---|
-| `just switch` | Run Home Manager for the current target |
-| `just build` | Build the activation package without switching |
-| `just generations` | List Home Manager generations |
-| `just show` | Display flake outputs |
-| `just update` | Update flake inputs |
+| `just switch` | Build and activate the current platform configuration. |
+| `just build` | Build the activation package without switching. |
+| `just generations` | List Home Manager generations. |
+| `just show` | Display flake outputs. |
+| `just update` | Update all locked flake inputs in `flake.lock`. |
 
-The equivalent low-level command is `nix run .#home-manager -- switch --flake .#<user>-<system>`. Use `nix build .#homeConfigurations.<config>.activationPackage` when validating an activation without applying it.
+For a first activation, use the explicit `nix run .#home-manager -- switch --flake ...` commands in [[Getting Started]]. Inspect the target with `just show` before applying a fork or a different architecture.
 
 ## Configuration Boundaries
 
-The Home Manager module owns packages, zsh, session paths, proxy environment, Codex configuration, shared application files, and macOS login agents. Claude Code settings are merged on each switch: declared environment, permissions, model, theme, TUI, remote-control, and status-line keys are reset while hooks, plugins, and other user keys remain writable.
+Home Manager declaratively owns packages, the managed zsh configuration, kitty and zellij configuration, Codex config, session variables, proxy settings, launch agents, automatic Nix garbage collection, and the activation hooks for asdf runtimes and Pi extensions.
 
-Several values intentionally remain machine-local:
+Some state intentionally remains machine-local. Git is installed as a package but `~/.gitconfig` and identity are unmanaged so `includeIf` can select personal or employer identity. `~/.zshrc-local` is sourced after the generated shell configuration for private or machine-specific settings. Claude Code settings are merged: declared environment, permissions, model, theme, TUI, remote-control, and status-line keys are managed while plugin and `/config` state remains writable. `~/.config/ccstatusline/settings.json` is also unmanaged because ccstatusline updates it itself.
 
-- Git is installed, but `~/.gitconfig` and identity files are unmanaged so `includeIf` can select different identities per checkout.
-- An optional `~/.zshrc-local` is sourced after the generated zsh configuration for private or host-specific shell settings.
-- Claude plugins and `/config` settings are preserved by the activation merge.
-- ccstatusline writes its own widget configuration.
-- asdf installs Go, Node, Java, and Maven outside the Nix store; versions are declared in the module and projects may add `.tool-versions`.
-
-On macOS, Colima supplies the Docker daemon in a user-space VM; Home Manager installs the Docker client and starts Colima through a launchd agent. Linux daemon configuration is outside this repository.
+On macOS, launchd starts Colima and selected desktop applications. On Linux, Docker's daemon is outside this Home Manager configuration. asdf installs Go, Node, Java, and Maven during activation on a best-effort basis; Python comes from nixpkgs instead of asdf.
