@@ -1,21 +1,28 @@
-The flake constructs Home Manager configurations from a shared module and a platform-aware package set. Stable nixpkgs supplies the base package universe; a separate unstable import supplies selected newer packages. Local derivations are added through an overlay, so `home/home.nix` can consume them like any other package.
+## System Design
 
-The flow from inputs to an activated environment is:
+`flake.nix` is the composition root. It pins `nixpkgs` and Home Manager, imports selected unstable packages, adds the `pi.nix` overlay, and exposes local package definitions through one overlay. Each supported system receives a Home Manager configuration from the same `home/home.nix` module.
 
 ```mermaid
 flowchart LR
-  I["Flake inputs"] --> P["Platform package set"]
-  P --> O["Local package overlay"]
-  O --> H["Home Manager module"]
-  H --> A["Activation package"]
+  Inputs["Pinned flake inputs"] --> Overlay["Package overlays"]
+  Overlay --> Config["Home Manager configuration"]
+  Config --> Home["Packages and dotfiles"]
+  Config --> Activation["Activation scripts"]
+  Activation --> Local["Machine-local state"]
 ```
 
-The username is defined once in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix). The same value determines Home Manager attribute names, the home directory, bootstrap target, and CI-facing flake output.
+`mkHomeConfiguration` selects the target system, derives the home directory, and passes optional Linux-only Claude Desktop and platform-compatible Paperclip packages as module arguments. `home/home.nix` then declares packages, files, shell integration, launchd agents, and activation-time setup. The resulting configuration is exposed under `homeConfigurations`, while `apps` and `devShells` provide the Home Manager runner and a minimal `just` development shell.
+
+Source: [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) and [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix).
 
 ## Supported Systems
 
-The flake exposes `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. It also provides the default Home Manager app and a `just`-only development shell for each system.
+The flake defines three targets:
 
-Linux uses the native nixpkgs versions of packages such as Clash Verge Rev, OBS Studio, and CopyQ, and can use the Linux Claude Desktop flake package. macOS selects local DMG repacks for applications unavailable or unsuitable in nixpkgs, including Clash Verge Rev, Claude Desktop, Pulsar, OBS Studio, JetBrains Air, Ego Lite, PI-Desktop, CIDA, and Orca. macOS also enables Colima through a launchd agent for the Docker client.
+| System | Home directory | Platform-specific behavior |
+|---|---|---|
+| `x86_64-linux` | `/home/liangliangdai` | Linux packages such as CopyQ, Clash Verge Rev, and OBS; Claude Desktop is available when its input provides the target package. |
+| `aarch64-darwin` | `/Users/liangliangdai` | macOS repacks and GUI integrations, including Colima, Chrome, Cida, Orca, and platform launch agents. |
+| `x86_64-darwin` | `/Users/liangliangdai` | The same macOS module with architecture-compatible package availability; Paperclip is omitted when its input has no package for this system. |
 
-Platform selection and package branching are implemented in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) and [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix).
+The module branches on `pkgs.stdenv.isLinux` and `pkgs.stdenv.isDarwin`. The username is defined once in `flake.nix`; configuration attribute names, home paths, CI usage, and bootstrap evaluation derive from it.

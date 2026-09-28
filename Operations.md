@@ -1,21 +1,38 @@
-## Just Recipes
+## Daily Commands
 
-The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives `USER`, the current `SYSTEM`, and the Home Manager configuration attribute:
+The `justfile` derives `SYSTEM` from the host architecture and operating system, then combines it with the configured username to select the matching Home Manager output.
 
-| Recipe | Effect |
+| Command | Purpose |
 |---|---|
-| `just switch` | Build and activate the current platform configuration. |
-| `just build` | Build the activation package without switching. |
+| `just switch` | Apply the current platform configuration with `home-manager switch`. |
+| `just build` | Build the activation package without changing the active generation. |
 | `just generations` | List Home Manager generations. |
-| `just show` | Display flake outputs. |
-| `just update` | Update all locked flake inputs in `flake.lock`. |
+| `just show` | Inspect the flake outputs. |
+| `just update` | Update all flake inputs. |
+| `just` | Show the available recipes. |
 
-For a first activation, use the explicit `nix run .#home-manager -- switch --flake ...` commands in [[Getting Started]]. Inspect the target with `just show` before applying a fork or a different architecture.
+The direct first switch uses the same runner, for example:
+
+```sh
+nix run .#home-manager -- switch --flake .#liangliangdai-aarch64-darwin
+```
+
+## Applying Changes
+
+Edit `flake.nix` for inputs, system targets, overlays, and the single username; edit `home/home.nix` for packages, files, shell configuration, launch agents, and activation behavior. Use `just build` to validate an activation package before `just switch`. `nix flake show` helps confirm output names, and `just generations` provides rollback points.
+
+Pi extensions and asdf runtimes are reconciled during activation. Runtime downloads and extension installs are best effort and report warnings without aborting the full switch; Pi cleanup waits until every desired extension is installed.
 
 ## Configuration Boundaries
 
-Home Manager declaratively owns packages, the managed zsh configuration, kitty and zellij configuration, Codex config, session variables, proxy settings, launch agents, automatic Nix garbage collection, and the activation hooks for asdf runtimes and Pi extensions.
+The repository owns declarative Home Manager state, including the Codex config, shell setup, session variables, package links, and platform launch agents. The Claude settings activation merges managed keys into a writable `~/.claude/settings.json`, preserving hooks, plugins, and `/config` changes made locally. The Pi extension list is declarative in the module, while Pi stores its installed state under the user profile.
 
-Some state intentionally remains machine-local. Git is installed as a package but `~/.gitconfig` and identity are unmanaged so `includeIf` can select personal or employer identity. `~/.zshrc-local` is sourced after the generated shell configuration for private or machine-specific settings. Claude Code settings are merged: declared environment, permissions, model, theme, TUI, remote-control, and status-line keys are managed while plugin and `/config` state remains writable. `~/.config/ccstatusline/settings.json` is also unmanaged because ccstatusline updates it itself.
+Machine-local state remains intentional:
 
-On macOS, launchd starts Colima and selected desktop applications. On Linux, Docker's daemon is outside this Home Manager configuration. asdf installs Go, Node, Java, and Maven during activation on a best-effort basis; Python comes from nixpkgs instead of asdf.
+- `~/.zshrc-local` is sourced last for private or host-specific shell settings.
+- Git configuration and identity are unmanaged so `includeIf` can select per-checkout identities.
+- `ccstatusline` writes its own widget layout.
+- asdf installs and selects runtime versions under `~/.asdf`; project `.tool-versions` files can override selections.
+- macOS GUI permissions and activation-time app behavior remain outside the Nix store.
+
+See [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) and [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix).
