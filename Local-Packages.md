@@ -1,24 +1,19 @@
-## Local Derivations
+The [local package definitions](https://github.com/NoSugarCoffee/dotnix/tree/main/pkgs) fill gaps in nixpkgs or adapt upstream applications for this configuration. Versions and hashes are pinned in each derivation; updates generally change both together.
 
-The overlay in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) exposes these derivations under the package names consumed by Home Manager. Most desktop applications are repacked from official upstream archives without rebuilding their contents.
+| Derivation | Source and behavior |
+| --- | --- |
+| `agent-access` | Official Bitwarden binary for Linux and Darwin; Linux receives ELF patching and OpenSSL libraries. |
+| `apm` | Official Microsoft tarball for Linux and Darwin; Linux receives runtime libraries and `autoPatchelfHook`. |
+| `ccstatusline` | Dependency-free npm bundle wrapped with Node. |
+| `claude-session-registry` | Python hook commands that record live sessions and launch `claude --resume` in zellij tabs. |
+| `albert-darwin` | Builds from nixpkgs-unstable sources, removes Linux-only inputs, bundles Qt, wraps the app, and re-signs Darwin binaries. |
+| `cida-darwin` | Copies the official notarized Cida 1.0.0 build 124 application from a zip. |
+| `clash-verge-rev-darwin` | Copies the official 2.5.6 arm64/x64 DMG application without patching. |
+| `claude-desktop-darwin` | Copies Anthropic’s universal macOS DMG; the upstream URL is unversioned and the hash pins its content. |
+| `ego-lite-darwin` | Copies the official DMG and supplies an `ego-browser` wrapper that prefers writable Home Manager or system app bundles so EgoUpdater can update them. |
+| `jetbrains-air-darwin` | Copies the arm64 JetBrains Air preview DMG. |
+| `obs-studio-darwin` | Copies OBS 32.2.2 DMGs; the bundled virtual-camera system extension needs an app in `/Applications`. |
+| `orca-darwin` | Copies Orca 1.4.216 arm64/x64 DMGs with MIT metadata and upstream release links. |
+| `pulsar-darwin` | Copies the arm64 Pulsar 1.132.1 zip and sets `PULSAR_PATH` for its launcher. |
 
-| Package | Platform | Purpose and implementation |
-|---|---|---|
-| `agent-access` | Linux, macOS | Bitwarden Agent Access CLI from an official prebuilt release. |
-| `albert-darwin` | macOS | Albert launcher, built from source against nixpkgs Qt 6. |
-| `apm` | Linux, macOS | Microsoft Agent Package Manager 0.31.0 from official tarballs; Linux uses `autoPatchelfHook`. |
-| `ccstatusline` | Linux, macOS | Claude Code status-line formatter from the published npm bundle. |
-| `cida-darwin` | macOS | CIDA text translation and polishing app from its official notarized release zip. |
-| `clash-verge-rev-darwin` | macOS | Clash Meta GUI 2.5.6 from official architecture-specific DMGs. |
-| `claude-desktop-darwin` | macOS | Claude Desktop repacked from the official DMG. |
-| `claude-session-registry` | Linux, macOS | Local Python utilities that record and restore Claude Code sessions into zellij and kitty. |
-| `ego-lite-darwin` | macOS | Ego Lite from the official DMG; its browser wrapper prefers a writable installed app so EgoUpdater can replace it. |
-| `jetbrains-air-darwin` | macOS | JetBrains Air repacked from the official preview DMG. |
-| `obs-studio-darwin` | macOS | OBS Studio repacked from the official DMG; its virtual-camera extension cannot be installed from a store-linked app. |
-| `orca-darwin` | macOS | Orca 1.4.212, an ADE for parallel coding agents, from the official arm64/x64 DMGs. |
-| `pi-coding-agent` | Linux, macOS | Pi coding-agent npm tarball, built with `buildNpmPackage` and repaired workspace metadata. |
-| `pi-desktop-darwin` | macOS | PI-Desktop from official arm64/x64 DMGs, copied without patching or fixup. |
-| `ping-island-darwin` | macOS | Personal Ping Island fork with zellij support. |
-| `pulsar-darwin` | macOS | Pulsar editor repacked from the official prebuilt archive. |
-
-The package files under [`pkgs/`](https://github.com/NoSugarCoffee/dotnix/tree/main/pkgs) pin upstream versions and hashes. DMG and archive repacks use `undmg` or archive extraction and preserve upstream application bundles; binary-native packages are marked with their source provenance. `orca` is installed only on Darwin through the `pkgs.orca-darwin` entry in `home/home.nix`.
+The overlay also imports selected unstable `macshot`, Cursor, Claude Code, Codex, and Albert dependencies. See [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) for the complete overlay wiring.

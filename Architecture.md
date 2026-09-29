@@ -1,28 +1,24 @@
-## System Design
-
-`flake.nix` is the composition root. It pins `nixpkgs` and Home Manager, imports selected unstable packages, adds the `pi.nix` overlay, and exposes local package definitions through one overlay. Each supported system receives a Home Manager configuration from the same `home/home.nix` module.
+The flake builds a Home Manager configuration for each supported system. Nixpkgs supplies the base package set, overlays add local derivations and selected unstable packages, and Home Manager applies the shared module with platform-specific branches.
 
 ```mermaid
 flowchart LR
-  Inputs["Pinned flake inputs"] --> Overlay["Package overlays"]
-  Overlay --> Config["Home Manager configuration"]
-  Config --> Home["Packages and dotfiles"]
-  Config --> Activation["Activation scripts"]
-  Activation --> Local["Machine-local state"]
+  Inputs["nixpkgs and Home Manager"] --> PackageSet["System package set"]
+  Unstable["nixpkgs unstable"] --> Overlay["Local overlay"]
+  PackageSet --> Overlay
+  Overlay --> Home["home/home.nix"]
+  Pi["pi.nix overlay"] --> Home
+  Home --> Target["Home Manager target"]
+  Target --> Linux["x86_64-linux"]
+  Target --> MacArm["aarch64-darwin"]
+  Target --> MacIntel["x86_64-darwin"]
 ```
 
-`mkHomeConfiguration` selects the target system, derives the home directory, and passes optional Linux-only Claude Desktop and platform-compatible Paperclip packages as module arguments. `home/home.nix` then declares packages, files, shell integration, launchd agents, and activation-time setup. The resulting configuration is exposed under `homeConfigurations`, while `apps` and `devShells` provide the Home Manager runner and a minimal `just` development shell.
-
-Source: [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) and [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix).
+`flake.nix` defines the username, system list, overlay, Home Manager inputs, and target attributes. The username is exported as `.#username`, so bootstrap and CI can derive the target without duplicating it.
 
 ## Supported Systems
 
-The flake defines three targets:
+Linux uses the shared CLI and desktop packages plus Linux-only `copyq`, Clash Verge Rev, and OBS. macOS adds Chrome, Maccy, Claude Desktop, Pulsar, Albert, Scroll Reverser, OBS, JetBrains Air, Ego Lite, Cida, Orca, and Colima. Platform checks are made with `pkgs.stdenv.isLinux` and `pkgs.stdenv.isDarwin`.
 
-| System | Home directory | Platform-specific behavior |
-|---|---|---|
-| `x86_64-linux` | `/home/liangliangdai` | Linux packages such as CopyQ, Clash Verge Rev, and OBS; Claude Desktop is available when its input provides the target package. |
-| `aarch64-darwin` | `/Users/liangliangdai` | macOS repacks and GUI integrations, including Colima, Chrome, Cida, Orca, and platform launch agents. |
-| `x86_64-darwin` | `/Users/liangliangdai` | The same macOS module with architecture-compatible package availability; Paperclip is omitted when its input has no package for this system. |
+Paperclip is included only when the `llm-agents.nix` input exposes a package for the target; x86_64-darwin therefore safely omits it. The Claude Desktop flake input is used on Linux, while the local macOS repack supplies the Darwin application.
 
-The module branches on `pkgs.stdenv.isLinux` and `pkgs.stdenv.isDarwin`. The username is defined once in `flake.nix`; configuration attribute names, home paths, CI usage, and bootstrap evaluation derive from it.
+The [Home Manager module](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix) also configures Darwin launchd agents for Albert, Scroll Reverser, Colima, and Nix garbage collection. Linux receives the corresponding declarative user configuration where applicable.

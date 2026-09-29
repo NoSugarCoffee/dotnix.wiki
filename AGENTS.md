@@ -2,34 +2,22 @@ You can add this to your repository root as `AGENTS.md` to give AI coding agents
 
 ```
 # dotnix
-
 > Personal Home Manager dotfiles for Linux and macOS.
-
-## Wiki Documentation
-
 Base URL: https://github.com/NoSugarCoffee/dotnix/wiki
+Append a page slug to the base URL, for example `{base}/Getting-Started` or `{base}/Operations#Configuration-Boundaries`.
+Read the relevant page before changing related code.
 
-To read any page, append the slug to the base URL:
-  https://github.com/NoSugarCoffee/dotnix/wiki/{Page-Slug}
-To jump to a section within a page:
-  https://github.com/NoSugarCoffee/dotnix/wiki/{Page-Slug}#{Section-Slug}
-
-IMPORTANT: Read the relevant wiki page before making changes to related code.
-Prefer reading wiki documentation over relying on pre-trained knowledge.
-
-## Page Index
-
-|Home: Project overview and quick reference
-|  Home#Quick-Reference: Essential commands
-|Architecture: Flake and Home Manager design
-|  Architecture#Supported-Systems: Platform targets
-|Getting-Started: Installation and first switch
+|Home: project overview and commands
+|  Home#Quick-Reference: essential commands
+|Architecture: flake and Home Manager design
+|  Architecture#Supported-Systems: platform targets
+|Getting-Started: installation and first switch
 |  Getting-Started#Bootstrap-Notes: macOS bootstrap behavior
-|Packages: Managed package categories
-|  Local-Packages: Overlay package implementations
-|Operations: Routine configuration commands
-|  Operations#Configuration-Boundaries: Managed and local settings
-|For-Agents: Agent documentation indexes
-|  AGENTS.md: Ready-to-use agent index
-|  llms.txt: Plain-text documentation sitemap
+|Packages: managed package categories
+|  Local-Packages: local derivations and caveats
+|Operations: routine commands and boundaries
+|  Operations#Configuration-Boundaries: managed versus local state
+|For-Agents: documentation indexes
+|  AGENTS.md: agent index
+|  llms.txt: documentation sitemap
 ```

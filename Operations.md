@@ -1,38 +1,27 @@
-## Daily Commands
+## Commands
 
-The `justfile` derives `SYSTEM` from the host architecture and operating system, then combines it with the configured username to select the matching Home Manager output.
+The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives the current user, system, and flake path, then provides:
 
-| Command | Purpose |
-|---|---|
-| `just switch` | Apply the current platform configuration with `home-manager switch`. |
-| `just build` | Build the activation package without changing the active generation. |
-| `just generations` | List Home Manager generations. |
-| `just show` | Inspect the flake outputs. |
-| `just update` | Update all flake inputs. |
-| `just` | Show the available recipes. |
+| Recipe | Action |
+| --- | --- |
+| `just switch` | `home-manager switch --flake` for the current target. |
+| `just build` | Build the target without activation. |
+| `just generations` | Show Home Manager generations. |
+| `just show` | Run `nix flake show`. |
+| `just update` | Run `nix flake update`. |
 
-The direct first switch uses the same runner, for example:
-
-```sh
-nix run .#home-manager -- switch --flake .#liangliangdai-aarch64-darwin
-```
-
-## Applying Changes
-
-Edit `flake.nix` for inputs, system targets, overlays, and the single username; edit `home/home.nix` for packages, files, shell configuration, launch agents, and activation behavior. Use `just build` to validate an activation package before `just switch`. `nix flake show` helps confirm output names, and `just generations` provides rollback points.
-
-Pi extensions and asdf runtimes are reconciled during activation. Runtime downloads and extension installs are best effort and report warnings without aborting the full switch; Pi cleanup waits until every desired extension is installed.
+Use `just build` to validate a change before activation. The flake must see new package files in the git tree, so stage new files before building. Rollback remains available through Home Manager generations; automatic garbage collection removes generations older than 14 days.
 
 ## Configuration Boundaries
 
-The repository owns declarative Home Manager state, including the Codex config, shell setup, session variables, package links, and platform launch agents. The Claude settings activation merges managed keys into a writable `~/.claude/settings.json`, preserving hooks, plugins, and `/config` changes made locally. The Pi extension list is declarative in the module, while Pi stores its installed state under the user profile.
+Declarative state includes packages, Home Manager files, Codex settings, zsh integration, zellij and kitty configuration, proxy variables, launchd agents, Nix substituters, and activation-time Pi extensions and asdf runtimes. Claude settings are merged: managed keys are refreshed while hooks, plugins, and `/config` values remain machine-owned.
 
-Machine-local state remains intentional:
+The following remain intentionally local:
 
-- `~/.zshrc-local` is sourced last for private or host-specific shell settings.
-- Git configuration and identity are unmanaged so `includeIf` can select per-checkout identities.
-- `ccstatusline` writes its own widget layout.
-- asdf installs and selects runtime versions under `~/.asdf`; project `.tool-versions` files can override selections.
-- macOS GUI permissions and activation-time app behavior remain outside the Nix store.
+- `~/.gitconfig` and git identity, because `includeIf` paths vary by checkout and identity may differ by employer.
+- `~/.zshrc-local`, sourced last for private or machine-specific shell settings.
+- `~/.config/ccstatusline/settings.json`, which the status line updates itself.
+- Claude authentication, plugins, and other keys outside the managed settings subset.
+- asdf-installed language versions and project `.tool-versions`; activation installs the declared global versions best-effort.
 
-See [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) and [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix).
+On macOS, Colima owns its VM state outside the Nix store and starts at login. On Linux, Docker’s daemon is outside this repository; the configuration installs the client and Compose integration.
