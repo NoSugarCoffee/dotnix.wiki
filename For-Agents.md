@@ -1,5 +1,3 @@
-These pages provide compact documentation indexes for AI coding agents. Read the relevant page before changing flake, Home Manager, package, or bootstrap code.
+These pages provide compact indexes for agents working on dotnix. Read the relevant page before changing the flake, Home Manager module, packages, bootstrap behavior, or operational commands.
 
-## Documentation Map
-
-See [[AGENTS.md]] for a drop-in agent index and [[llms.txt]] for a plain-text sitemap. The main topics are [[Home]], [[Architecture]], [[Getting Started]], [[Packages]], and [[Operations]].
+The repository's root [AGENTS.md](https://github.com/NoSugarCoffee/dotnix/blob/main/AGENTS.md) points to repository conventions; the wiki pages provide the implementation context.

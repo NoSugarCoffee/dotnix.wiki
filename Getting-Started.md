@@ -1,30 +1,29 @@
 ## Prerequisites
 
-Use a supported Linux or macOS system and a checkout of this repository. The configuration targets the username declared in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix). On macOS, move an existing hand-written `~/.zshrc` aside before the first switch because Home Manager manages it.
+The repository supports Linux and macOS on the systems listed in [[Supported Systems|Architecture#Supported-Systems]]. A working network connection is needed to fetch the flake and packages. On macOS, the bootstrap path uses the Determinate Systems installer and requires interactive `sudo` for system Nix configuration.
 
 ## Installation
 
-On a new macOS machine, run:
+For a new macOS machine, run:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
 ```
 
-If the Determinate installer was just installed, open a new terminal and run the command again. With Nix already installed, use the matching target:
+The script validates that it is running on macOS, maps `arm64` or `x86_64` to the matching Darwin target, installs Nix when absent, and evaluates the flake's exported username before invoking Home Manager. If Nix was newly installed, open a new terminal and run the command again.
+
+With Nix already installed, run the first switch from a checkout:
 
 ```sh
-# Linux
 nix run .#home-manager -- switch --flake .#liangliangdai
-
-# Apple Silicon macOS
+# or
 nix run .#home-manager -- switch --flake .#liangliangdai-aarch64-darwin
-
-# Intel macOS
-nix run .#home-manager -- switch --flake .#liangliangdai-x86_64-darwin
 ```
 
-After the first activation, install or expose `just` and use `just switch` for normal updates.
+Use the target matching the machine. After the first activation, `just switch` derives the username and architecture automatically.
 
 ## Bootstrap Notes
 
-The [bootstrap script](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) accepts only Darwin arm64 or x86_64, installs Determinate Nix when `nix` is absent, and reads the username with `nix eval --raw .#username`. It writes optional SJTU, TUNA, and USTC substituters to `/etc/nix/nix.custom.conf`, ensures the user is trusted, restarts the daemon when needed, and invokes the matching Home Manager target. A nonzero switch exits with its failure status.
+The [bootstrap script](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) fetches the flake directly from GitHub, so a local clone and git executable are not required. It optionally adds SJTU, TUNA, and USTC binary-cache mirrors to Determinate Nix's `/etc/nix/nix.custom.conf`, adds the invoking user to `extra-trusted-users`, restarts the daemon when those settings change, and runs the matching Home Manager app.
+
+The script is macOS-only and exits for unsupported architectures. Future updates can be applied with `just switch` or the equivalent `nix run` command shown above.

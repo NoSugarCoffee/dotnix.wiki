@@ -1,17 +1,20 @@
-dotnix is a reproducible Home Manager configuration for the `liangliangdai` environment on Linux and macOS. It declares packages, shell behavior, application configuration, launch agents, proxy settings, and Nix maintenance in one flake.
-
-The supported systems are `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. The flake follows nixpkgs and Home Manager 26.05, with selected packages from nixpkgs-unstable and local overlays for software not available in nixpkgs.
-
-See [[Getting Started]] for installation and [[Operations]] for routine commands. The package inventory is in [[Packages]].
+dotnix is a reproducible Home Manager configuration for a personal Linux and macOS workstation. It pins nixpkgs and Home Manager 26.05, exposes platform-specific configurations, and installs packages, shell behavior, application settings, and local tools from one flake.
 
 ## Quick Reference
 
-| Command | Purpose |
-| --- | --- |
-| `just switch` | Build and activate the Home Manager configuration. |
-| `just build` | Build without activating. |
-| `just generations` | List Home Manager generations. |
-| `just show` | Inspect flake outputs. |
-| `just update` | Update flake inputs. |
+Bootstrap a new Mac without a local clone:
 
-For a machine without Nix, run the [macOS bootstrap script](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh). The main declarations are in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) and [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix).
+```sh
+curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
+```
+
+For an existing Nix installation, run the matching first switch:
+
+```sh
+nix run .#home-manager -- switch --flake .#liangliangdai
+nix run .#home-manager -- switch --flake .#liangliangdai-aarch64-darwin
+```
+
+After installation, `just switch` applies the current platform configuration. The [README quick start](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md#-quick-start) and [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) provide the operational commands.
+
+The flake also exposes `build`, `generations`, `show`, and `update` recipes. The [managed package list](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md#-managed-packages) is grouped by function and platform.
