@@ -1,13 +1,16 @@
-The shared package set in [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix) covers agent tooling, terminals, version control, containers, runtimes, editors, browsers, and desktop utilities. It includes Codex, Claude Code, Pi, APM, agent-access, Bitwarden CLI, asdf, Git, GitHub CLI, Docker client/Compose, Just, Python with pip and IPython, IntelliJ IDEA, and Cursor.
+## Managed Package Categories
 
-Platform selection adds Linux or macOS applications conditionally:
+[home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix) declares a shared package set for command-line tools, agent tooling, runtimes, shells, editors, and utilities. Platform conditionals add operating-system-specific applications:
 
-| Category | Linux | macOS |
-| --- | --- | --- |
-| Desktop and agent apps | CopyQ, Linux Claude Desktop, Linux package variants | Claude Desktop, Albert, Pulsar, OBS, JetBrains Air, Ego Lite |
-| Networking and media | nixpkgs packages | Clash Verge Rev, OBS |
-| AI and utilities | Shared agent tools | Cida and Orca on Darwin |
+- Linux adds CopyQ, nixpkgs Clash Verge Rev, and OBS.
+- macOS adds Chrome, the local Clash Verge Rev, Maccy, Claude Desktop, MacShot, Pulsar, Albert, Scroll Reverser, OBS, JetBrains Air, Ego Lite, Cida, Orca, and Colima.
+- Apple Silicon macOS additionally receives ChatGPT desktop.
+- Paperclip and Linux Claude Desktop are included only when their flake inputs expose a package for the current system.
 
-The overlay also exposes local packages and selected unstable packages. Paperclip is included only on systems supported by `llm-agents.nix`; the Linux Claude Desktop flake is included only when it provides the current system.
+The flake overlay supplies local packages and selected unstable packages. Codex and Claude settings are seeded or merged through activation so writable machine-owned settings can retain trust decisions and other local values.
 
-Codex and Claude settings use a deliberate boundary: declared model, approval, sandbox, proxy, and selected UI settings are synchronized, while trust decisions, plugins, hooks, and other writable settings remain machine-owned. Go, Node, Java, and Maven are installed through asdf activation; Python comes from nixpkgs.
+## Local Packages
+
+See [[Local Packages]] for every derivation under pkgs/, including source provenance, platform support, and repackaging caveats.
+
+Source: [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix).

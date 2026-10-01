@@ -1,3 +1,5 @@
-These pages provide compact indexes for agents working on dotnix. Read the relevant page before changing the flake, Home Manager module, packages, bootstrap behavior, or operational commands.
+## Agent Documentation
 
-The repository's root [AGENTS.md](https://github.com/NoSugarCoffee/dotnix/blob/main/AGENTS.md) points to repository conventions; the wiki pages provide the implementation context.
+These pages provide compact indexes for coding agents working on dotnix. Read the relevant page before changing the flake, Home Manager module, package derivations, or operational scripts.
+
+The repository’s primary documentation pages are [[Home]], [[Architecture]], [[Getting Started]], [[Packages]], and [[Operations]]. The ready-to-copy indexes are [[AGENTS.md]] and [[llms.txt]].
