@@ -1,28 +1,35 @@
-## System Design
+## Overview
 
-The flake imports nixpkgs, Home Manager, flake-utils, the Pi overlay, and optional package sources. It builds a system-specific nixpkgs set, applies the local package overlay, and passes platform-aware arguments into the shared Home Manager module.
+`flake.nix` is the composition root. It pins stable `nixpkgs` and Home Manager, imports additional flakes, and exposes Home Manager configurations, a Home Manager app, and a development shell for each supported system. `flake.lock` records the exact revisions used by those inputs.
 
-~~~mermaid
+The configuration is assembled in this order:
+
+```mermaid
 flowchart LR
-  I["Flake inputs"] --> P["System package set"]
-  L["Local packages"] --> P
-  P --> H["Home Manager module"]
-  H --> T["Platform target"]
-  T --> O["Packages and activation"]
-~~~
+  Inputs["Pinned flake inputs"] --> Packages["nixpkgs plus overlays"]
+  Packages --> Home["Home Manager module"]
+  Home --> Config["System-specific home configuration"]
+  Config --> Switch["Activation or build"]
+```
 
-The local overlay exposes Darwin repacks and custom tools, while selected unstable packages provide newer tools such as Cursor, Codex, Claude Code, ChatGPT, macshot, and Albert. The Home Manager module selects Linux or Darwin packages and configures activation scripts, files, launchd agents, and package-specific runtime setup.
+## Flake inputs and overlays
 
-The username is declared once in flake.nix; configuration names, home paths, CI values, and bootstrap target names derive from it.
+The stable `nixpkgs` input follows the `nixos-26.05` branch, while `nixpkgs-unstable` supplies packages that need newer releases. Home Manager follows the matching `release-26.05` branch and reuses the stable `nixpkgs`. The `pi` input contributes its overlay, and `llm-agents.nix` supplies `paperclip` where that input publishes a package. The Claude Desktop Linux flake keeps its own compatible nixpkgs pin because its build still uses the removed `nodePackages.asar` interface.
+
+`localPackagesOverlay` adds packages under `pkgs/`, including Darwin application repacks and cross-platform prebuilt tools. It also imports selected packages from unstable (`albert-darwin`, `macshot`, `code-cursor`, `claude-code`, `codex`, and `chatgpt`) and applies a fixup to `scroll-reverser` to remove AppleDouble files from the app bundle.
+
+## Configuration selection
+
+The username is declared once as `liangliangdai`. The flake derives the Home Manager username, home directory, configuration attribute names, and bootstrap target from it. `mkHomeConfiguration` selects the platform package set, computes `/Users/<username>` for Darwin or `/home/<username>` for Linux, and passes optional Claude Desktop and Paperclip packages only when the current system provides them.
+
+The outputs expose the default Linux configuration plus explicit `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin` configurations. The `justfile` and bootstrap script select the matching attribute for the current machine.
 
 ## Supported Systems
 
-| System | Home target | Notable behavior |
-|---|---|---|
-| x86_64-linux | liangliangdai-x86_64-linux | Linux packages, Linux Claude Desktop, CopyQ, native OBS and Clash Verge |
-| aarch64-darwin | liangliangdai-aarch64-darwin | Apple Silicon macOS packages and ChatGPT desktop |
-| x86_64-darwin | liangliangdai-x86_64-darwin | Intel macOS packages; no ChatGPT desktop output |
+| System | Home directory | Platform-specific behavior |
+| --- | --- | --- |
+| `x86_64-linux` | `/home/liangliangdai` | Uses Linux packages such as CopyQ, Clash Verge Rev, OBS Studio, and the Linux Claude Desktop package when available. |
+| `aarch64-darwin` | `/Users/liangliangdai` | Uses Darwin application repacks and additionally installs the ChatGPT desktop app. |
+| `x86_64-darwin` | `/Users/liangliangdai` | Uses the same Darwin package set, without the Apple Silicon-only ChatGPT package. |
 
-The bare liangliangdai Home Manager configuration aliases x86_64-linux. Darwin-only applications are supplied by local repacks; Linux-only packages are guarded by platform conditionals.
-
-Sources: [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix), [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix).
+Linux-only and Darwin-only packages are selected with `lib.optionals`, so one configuration does not attempt to install artifacts for another platform.
