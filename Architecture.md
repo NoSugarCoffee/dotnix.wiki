@@ -1,35 +1,23 @@
-## Overview
+## How the configuration fits together
 
-`flake.nix` is the composition root. It pins stable `nixpkgs` and Home Manager, imports additional flakes, and exposes Home Manager configurations, a Home Manager app, and a development shell for each supported system. `flake.lock` records the exact revisions used by those inputs.
-
-The configuration is assembled in this order:
+The flake pins stable nixpkgs and Home Manager to the 26.05 release, while selectively importing unstable packages and separate inputs for Claude Desktop, Pi, and `llm-agents.nix`. A local overlay adds packages defined under [`pkgs/`](https://github.com/NoSugarCoffee/dotnix/tree/main/pkgs) and exposes selected unstable packages.
 
 ```mermaid
 flowchart LR
-  Inputs["Pinned flake inputs"] --> Packages["nixpkgs plus overlays"]
-  Packages --> Home["Home Manager module"]
-  Home --> Config["System-specific home configuration"]
-  Config --> Switch["Activation or build"]
+  Inputs["Pinned flake inputs"] --> Packages["nixpkgs plus local overlay"]
+  Packages --> Home["Home Manager configuration"]
+  Home --> Targets["Linux and macOS targets"]
+  Packages --> Shell["Development shells"]
 ```
 
-## Flake inputs and overlays
+`mkPkgs` imports nixpkgs with unfree packages enabled, then applies the local overlay and Pi overlay. `mkHomeConfiguration` derives the home directory and optional Claude Desktop and Paperclip packages from the target system before loading [`home/home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix).
 
-The stable `nixpkgs` input follows the `nixos-26.05` branch, while `nixpkgs-unstable` supplies packages that need newer releases. Home Manager follows the matching `release-26.05` branch and reuses the stable `nixpkgs`. The `pi` input contributes its overlay, and `llm-agents.nix` supplies `paperclip` where that input publishes a package. The Claude Desktop Linux flake keeps its own compatible nixpkgs pin because its build still uses the removed `nodePackages.asar` interface.
+The flake exports Home Manager configurations, a default Home Manager app, per-system development shells, and the single `username` value used by targets and bootstrap tooling.
 
-`localPackagesOverlay` adds packages under `pkgs/`, including Darwin application repacks and cross-platform prebuilt tools. It also imports selected packages from unstable (`albert-darwin`, `macshot`, `code-cursor`, `claude-code`, `codex`, and `chatgpt`) and applies a fixup to `scroll-reverser` to remove AppleDouble files from the app bundle.
+## Inputs and package sources
 
-## Configuration selection
-
-The username is declared once as `liangliangdai`. The flake derives the Home Manager username, home directory, configuration attribute names, and bootstrap target from it. `mkHomeConfiguration` selects the platform package set, computes `/Users/<username>` for Darwin or `/home/<username>` for Linux, and passes optional Claude Desktop and Paperclip packages only when the current system provides them.
-
-The outputs expose the default Linux configuration plus explicit `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin` configurations. The `justfile` and bootstrap script select the matching attribute for the current machine.
-
-## Supported Systems
-
-| System | Home directory | Platform-specific behavior |
-| --- | --- | --- |
-| `x86_64-linux` | `/home/liangliangdai` | Uses Linux packages such as CopyQ, Clash Verge Rev, OBS Studio, and the Linux Claude Desktop package when available. |
-| `aarch64-darwin` | `/Users/liangliangdai` | Uses Darwin application repacks and additionally installs the ChatGPT desktop app. |
-| `x86_64-darwin` | `/Users/liangliangdai` | Uses the same Darwin package set, without the Apple Silicon-only ChatGPT package. |
-
-Linux-only and Darwin-only packages are selected with `lib.optionals`, so one configuration does not attempt to install artifacts for another platform.
+- **nixpkgs 26.05:** primary package set for all supported systems.
+- **nixpkgs-unstable:** selectively supplies packages whose stable versions are unsuitable or unavailable.
+- **Home Manager 26.05:** evaluates the shared user configuration.
+- **Claude Desktop, Pi, and llm-agents.nix:** provide external application packages and overlays; Paperclip is enabled only when the input publishes it for the target system.
+- **Local overlay:** packages official binaries, DMGs, and small utilities that are absent from or need a newer version than nixpkgs.

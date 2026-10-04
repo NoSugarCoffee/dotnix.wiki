@@ -1,23 +1,25 @@
-## Package Inventory
+## Package families
 
-Local derivations are exposed through the flake overlay and are primarily used by the Home Manager module. Binary repacks preserve upstream application bundles; they generally disable patching, building, and fixup.
+The local package set is exposed through the flake overlay and consumed by [`home/home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix). Most entries are repackaged upstream binaries; Linux packages use native patching where needed, while macOS application bundles are copied without patching or fixup to preserve their upstream signing.
 
-| Package | Version | Platforms | Purpose |
-|---|---:|---|---|
-| agent-access | 0.11.0 | Linux, Darwin | Bitwarden credential broker from official releases |
-| albert-darwin | unstable source | Apple Silicon macOS | Albert launcher with Darwin-specific source adjustments |
-| apm | 0.31.0 | Linux, Darwin | Microsoft Agent Package Manager binary |
-| ccstatusline | 2.2.29 | Unix | Claude Code status-line formatter from npm |
-| cida | 1.4.0 | Apple Silicon macOS | Notarized text translation and polishing app |
-| clash-verge-rev-darwin | 2.5.6 | Intel/Apple Silicon macOS | Official Clash Meta GUI DMG repack |
-| claude-desktop-darwin | 0.14.10 | Intel/Apple Silicon macOS | Official Claude desktop DMG |
-| claude-session-registry | local | Unix | Records Claude sessions and replays them into zellij tabs |
-| ego-lite-darwin | 0.5.1.13 / 0.5.1.14 | Intel/Apple Silicon macOS | Ego Lite browser and ego-browser CLI |
-| jetbrains-air-darwin | 262.579.44 | Apple Silicon macOS | JetBrains Air preview application |
-| obs-studio-darwin | 32.2.2 | Intel/Apple Silicon macOS | Official OBS application DMG |
-| orca-darwin | 1.4.218 | Intel/Apple Silicon macOS | Official Orca app for parallel coding agents |
-| pulsar-darwin | 1.132.1 | Apple Silicon macOS | Official Pulsar editor archive |
+| Package | Purpose and platform |
+| --- | --- |
+| `agent-access` | Bitwarden Agent Access CLI/SDK; Linux and macOS. |
+| `apm` | Microsoft Agent Package Manager; Linux and macOS. |
+| `ccstatusline` | Claude Code status-line formatter from npm; Unix. |
+| `claude-session-registry` | Records and replays Claude Code sessions in zellij; Unix. |
+| `albert-darwin` | Albert launcher adapted from the unstable package; Apple Silicon macOS. |
+| `cida-darwin` | Cida text translation and polishing app; Apple Silicon macOS. |
+| `clash-verge-rev-darwin` | Clash Meta GUI; Intel and Apple Silicon macOS. |
+| `claude-desktop-darwin` | Official Claude Desktop app; Intel and Apple Silicon macOS. |
+| `ego-lite-darwin` | Ego Lite browser and `ego-browser` helper; Intel and Apple Silicon macOS. |
+| `jetbrains-air-darwin` | JetBrains Air; Apple Silicon macOS. |
+| `obs-studio-darwin` | OBS Studio; Intel and Apple Silicon macOS. |
+| `orca-darwin` | Orca ADE for parallel coding agents, version 1.4.220; Intel and Apple Silicon macOS. |
+| `pulsar-darwin` | Pulsar editor; Apple Silicon macOS. |
 
-Most packages fetch official tarballs, npm archives, DMGs, or ZIPs with pinned hashes and declare binary-native provenance. Darwin repacks use undmg where needed; Cida and JetBrains Air currently target Apple Silicon only. OBS’s virtual-camera extension cannot be installed from a Nix store app link.
+## Packaging conventions
 
-Sources: [pkgs/](https://github.com/NoSugarCoffee/dotnix/tree/main/pkgs), [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix).
+Each package records its upstream URL, version or architecture-specific pins, hashes, license, and supported platforms in its derivation. DMG applications generally use `undmg` and install an `.app` bundle under `$out/Applications`; npm and tarball releases install their command-line entry points with wrappers or runtime libraries as required.
+
+The Orca derivation fetches the architecture-specific official DMG, extracts it with `undmg`, and copies the application unchanged. Its source and release metadata are in [`pkgs/orca-darwin/default.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/orca-darwin/default.nix).
