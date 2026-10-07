@@ -1,23 +1,23 @@
-## Package model
+The [`pkgs/`](https://github.com/NoSugarCoffee/dotnix/tree/main/pkgs) tree supplies packages missing from nixpkgs or requiring platform-specific repacks. Binary packages pin upstream assets with hashes; most macOS packages unpack an official DMG or ZIP and copy the app bundle without rebuilding it.
 
-The overlay in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) exposes the local derivations to Home Manager. Most Darwin GUI packages use undmg or archive extraction, copy the upstream app bundle unchanged, and declare binary-native provenance. Linux binary tarballs use autoPatchelfHook where required.
+## Package catalog
 
-## Local package inventory
-
-| Package | Platform | Purpose and notable behavior |
+| Package | Purpose and provenance | Platforms / caveats |
 | --- | --- | --- |
-| [agent-access](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/agent-access/default.nix) | Linux, Darwin | Bitwarden credential broker; official prebuilt release, with Linux runtime patching. |
-| [albert-darwin](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/albert-darwin/default.nix) | Apple Silicon macOS | Unstable Albert repack with a source-layout compatibility patch. |
-| [apm](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/apm/default.nix) | Linux, Darwin | Microsoft Agent Package Manager 0.31.0; bundled binary exposed as apm. |
-| [ccstatusline](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/ccstatusline/default.nix) | Unix | Prebuilt npm Claude Code status-line formatter wrapped as a command. |
-| [cida-darwin](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/cida-darwin/default.nix) | Apple Silicon macOS | Cida 1.5.1; official notarized DMG repack for translation and text polishing. |
-| [clash-verge-rev-darwin](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/clash-verge-rev-darwin/default.nix) | Intel and Apple Silicon macOS | Clash Verge Rev 2.5.7 from architecture-specific official DMGs. |
-| [claude-desktop-darwin](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/claude-desktop-darwin/default.nix) | Intel and Apple Silicon macOS | Claude Desktop 0.14.10 from the official DMG. |
-| [claude-session-registry](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/claude-session-registry/default.nix) | Unix | Installs the local registry and replay tools for Claude Code sessions. |
-| [ego-lite-darwin](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/ego-lite-darwin/default.nix) | Intel and Apple Silicon macOS | Ego Lite browser plus ego-browser; wrapper prefers writable app bundles so EgoUpdater can update the installed app. |
-| [jetbrains-air-darwin](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/jetbrains-air-darwin/default.nix) | Apple Silicon macOS | JetBrains Air 262.579.44 preview DMG repack. |
-| [obs-studio-darwin](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/obs-studio-darwin/default.nix) | Intel and Apple Silicon macOS | OBS Studio 32.2.2; the virtual camera cannot be installed from a Home Manager app link. |
-| [orca-darwin](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/orca-darwin/default.nix) | Intel and Apple Silicon macOS | Orca 1.4.221, an official DMG for parallel coding agents. |
-| [pulsar-darwin](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/pulsar-darwin/default.nix) | Apple Silicon macOS | Pulsar 1.132.1 from the official Silicon Mac archive. |
+| [`agent-access`](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/agent-access/default.nix) | Bitwarden Agent Access CLI 0.11.0. | Linux x86_64 and both Darwin architectures; Linux uses `autoPatchelfHook`. |
+| [`albert-darwin`](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/albert-darwin/default.nix) | Albert built from unstable nixpkgs with Darwin Qt and bundle fixes. | Apple Silicon; manually wraps and re-signs the app. |
+| [`apm`](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/apm/default.nix) | Microsoft Agent Package Manager 0.31.0 from official tarballs. | Linux x86_64 and both Darwin architectures; Linux gets runtime patching. |
+| [`ccstatusline`](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/ccstatusline/default.nix) | Prebuilt npm status-line bundle wrapped with Node. | Unix platforms. |
+| [`cida-darwin`](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/cida-darwin/default.nix) | Cida 1.5.1/211 from the official notarized DMG. | Apple Silicon; app copied unchanged. |
+| [`clash-verge-rev-darwin`](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/clash-verge-rev-darwin/default.nix) | Clash Meta GUI 2.5.7 from architecture-specific DMGs. | Both Darwin architectures; `undmg`, no app fixup. |
+| [`claude-desktop-darwin`](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/claude-desktop-darwin/default.nix) | Official Claude Desktop macOS app repack. | Both Darwin architectures; universal hash-pinned DMG. |
+| [`claude-session-registry`](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/claude-session-registry/default.nix) | Hooks and commands that record and restore Claude conversations in zellij. | Unix platforms; direct Claude, kitty, and zellij paths. |
+| [`ego-lite-darwin`](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/ego-lite-darwin/default.nix) | Ego Lite 0.5.1.13 DMG repack with `ego-browser`. | Both Darwin architectures; prefers writable app bundles for EgoUpdater. |
+| [`jetbrains-air-darwin`](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/jetbrains-air-darwin/default.nix) | JetBrains Air 262.579.44 preview DMG. | Apple Silicon only. |
+| [`obs-studio-darwin`](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/obs-studio-darwin/default.nix) | OBS Studio 32.2.2 from official DMGs. | Both Darwin architectures; virtual camera cannot install through a Home Manager app link. |
+| [`orca-darwin`](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/orca-darwin/default.nix) | Orca 1.4.222 for parallel coding agents from official DMGs. | Both Darwin architectures; `undmg`, binary app bundle preserved. |
+| [`pulsar-darwin`](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/pulsar-darwin/default.nix) | Pulsar 1.132.1 from the official release ZIP. | Apple Silicon; wrapper sets `PULSAR_PATH`. |
 
-All Darwin derivations select hashes and downloads by host architecture. They do not patch, build, or re-sign the upstream application bundles unless their file explicitly documents a compatibility step.
+## Overlay integration
+
+[`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) exposes these derivations through `localPackagesOverlay`. [`home/home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix) installs shared CLIs everywhere, Linux-native alternatives on Linux, and Darwin repacks on macOS. Platform metadata prevents unsupported packages from entering a target.
