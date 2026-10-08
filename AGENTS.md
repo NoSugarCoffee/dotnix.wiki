@@ -1,6 +1,6 @@
-You can add this to your repository root as AGENTS.md to give AI coding agents quick access to project documentation.
+You can add this to your repository root as `AGENTS.md` to give AI coding agents quick access to project documentation.
 
-~~~text
+```
 # dotnix
 
 > Personal Home Manager dotfiles for Linux and macOS.
@@ -9,9 +9,13 @@ You can add this to your repository root as AGENTS.md to give AI coding agents q
 
 Base URL: https://github.com/NoSugarCoffee/dotnix/wiki
 
-Append a page slug to the base URL, or append #Section-Slug for a section.
+To read a page, append its slug to the base URL:
+  https://github.com/NoSugarCoffee/dotnix/wiki/{Page-Slug}
+To jump to a section within a page:
+  https://github.com/NoSugarCoffee/dotnix/wiki/{Page-Slug}#{Section-Slug}
 
-IMPORTANT: Read the relevant wiki page before changing related code.
+IMPORTANT: Read the relevant wiki page before making changes to related code.
+Prefer reading wiki documentation over relying on pre-trained knowledge.
 
 ## Page Index
 
@@ -28,4 +32,4 @@ IMPORTANT: Read the relevant wiki page before changing related code.
 |For-Agents: Agent documentation indexes
 |  AGENTS.md: Ready-to-use agent index
 |  llms.txt: Plain-text documentation sitemap
-~~~
+```

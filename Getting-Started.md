@@ -1,32 +1,32 @@
 ## Prerequisites
 
-Use Nix with flakes enabled. The repository targets Home Manager 26.05 and supports x86_64 Linux plus Intel and Apple Silicon macOS.
+A supported system is required: x86_64 Linux, Apple Silicon macOS, or Intel macOS. The flake supplies the `home-manager` app, so an existing Nix installation is sufficient for the first switch. macOS bootstrap also requires `curl` and permission to run the Determinate installer when Nix is absent.
 
-## Installation
+## Existing Nix installation
 
-For a new Mac, run:
+Clone the repository, then run the target for the current platform:
 
-    curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
+```sh
+# Linux
+nix run .#home-manager -- switch --flake .#liangliangdai
 
-The script installs Determinate Nix when necessary and then applies the architecture-specific remote flake target. If Nix was just installed, open a new terminal and run the command again.
+# Apple Silicon macOS
+nix run .#home-manager -- switch --flake .#liangliangdai-aarch64-darwin
 
-With Nix already installed, clone the repository and run the matching target:
+# Intel macOS
+nix run .#home-manager -- switch --flake .#liangliangdai-x86_64-darwin
+```
 
-    # Linux
-    nix run .#home-manager -- switch --flake .#liangliangdai-x86_64-linux
+After activation, use `just switch` for subsequent changes.
 
-    # Apple Silicon Mac
-    nix run .#home-manager -- switch --flake .#liangliangdai-aarch64-darwin
+## New macOS machine
 
-    # Intel Mac
-    nix run .#home-manager -- switch --flake .#liangliangdai-x86_64-darwin
+```sh
+curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
+```
 
-After just is available, use just switch for later activations. On macOS, move an existing hand-written ~/.zshrc aside before the first switch.
+Move an existing `~/.zshrc` aside before the first switch; managed zsh sources optional machine-local settings from `~/.zshrc-local`. Git identity remains outside Home Manager.
 
-## Bootstrap Notes
+## Forking
 
-The macOS bootstrap validates Darwin and the CPU architecture, reads the username from the remote flake with nix eval, and constructs the target name. It configures optional China mainland binary-cache mirrors in Determinate Nix’s /etc/nix/nix.custom.conf, adds the invoking user as trusted, restarts the daemon when that file changes, and runs Home Manager.
-
-The script is idempotent for mirror and trusted-user entries. The first run that installs Nix exits after printing a re-run command so the new PATH is available.
-
-Source: [scripts/bootstrap-macos.sh](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh).
+Change `username` in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix). Home configuration names, home directories, CI values, and bootstrap target selection derive from that value.

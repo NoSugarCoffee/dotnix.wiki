@@ -1,25 +1,24 @@
-The flake builds Home Manager configurations for one declarative user across Linux and macOS. It combines pinned nixpkgs and Home Manager 26.05 with selected unstable packages, Pi and llm-agents inputs, and a local-package overlay.
+## Design
 
-## Flake and Home Manager design
-
-[`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) defines the username, target systems, overlays, and `homeConfigurations`. Each target imports [`home/home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix), passing its platform, home directory, and optional Linux-only Claude Desktop and Paperclip packages. The same package set provides the Home Manager app and a `just` development shell.
-
-The overlay calls local packages with the target package set, imports `pi.nix`, and selectively takes newer tools from `nixpkgs-unstable` (Cursor, Claude Code, Codex, ChatGPT, `macshot`, and Albert). Exact input revisions are pinned in [`flake.lock`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock).
+The flake defines one username and derives Home Manager attribute names, home directories, CI values, and bootstrap targets from it. `mkPkgs` imports stable nixpkgs with the local overlay and Pi overlay; selected packages come from nixpkgs-unstable, while AI-agent packages come from `llm-agents.nix`.
 
 ```mermaid
 flowchart LR
-  Inputs["Pinned flake inputs"] --> PackageSet["nixpkgs plus overlays"]
-  PackageSet --> Home["Home Manager module"]
-  Home --> Targets["Linux and macOS configurations"]
-  Targets --> Profile["User profile and applications"]
+  Inputs["Flake inputs"] --> Pkgs["Platform package set"]
+  Pkgs --> Overlay["Local overlay"]
+  Overlay --> Home["Home Manager configuration"]
+  Home --> Target["System-specific target"]
+  Target --> Apply["Activation package"]
 ```
+
+The [flake](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) exposes apps, `homeConfigurations`, a username output, and a `just`-only development shell. The Home Manager module applies shared packages and filters platform-limited packages with `lib.meta.availableOn`; macOS-only launch agents and packages are enabled conditionally.
 
 ## Supported Systems
 
-| System | Configuration | Platform behavior |
-| --- | --- | --- |
-| `x86_64-linux` | `liangliangdai-x86_64-linux` and default `liangliangdai` | Linux-native Clash Verge Rev, OBS, CopyQ, and optional Claude Desktop flake package. |
-| `aarch64-darwin` | `liangliangdai-aarch64-darwin` | Darwin repacks, Apple Silicon ChatGPT, and Apple Silicon-only local packages. |
-| `x86_64-darwin` | `liangliangdai-x86_64-darwin` | Intel-compatible Darwin repacks; unsupported packages are excluded by metadata. |
+| System | Home Manager target | Notable behavior |
+|---|---|---|
+| x86_64 Linux | `liangliangdai-x86_64-linux` (also the default `liangliangdai`) | Linux-compatible shared packages and desktop tools. |
+| aarch64 macOS | `liangliangdai-aarch64-darwin` | Apple Silicon Darwin packages and applications. |
+| x86_64 macOS | `liangliangdai-x86_64-darwin` | Intel Darwin packages where pins provide them. |
 
-The Home Manager module uses platform predicates for packages, launchd agents, macOS app links, Nix garbage collection, and Colima. The username is exposed as `.#username`, allowing bootstrap and CI to derive target names without duplicating it.
+`llm-agents.nix` packages are included only when that input exposes packages for the selected system; x86_64 Darwin therefore does not receive that package set.

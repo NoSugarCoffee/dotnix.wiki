@@ -1,29 +1,21 @@
-## Recipes
+## Daily Workflow
 
-The justfile derives USER from the environment or flake username, computes SYSTEM from the host OS and architecture, and selects the matching Home Manager configuration.
+The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives `SYSTEM` from the host OS and architecture, combines it with `USER`, and selects `USER-SYSTEM` as the Home Manager configuration.
 
-| Command | Effect |
+| Recipe | Effect |
 |---|---|
-| just switch | Apply the current configuration |
-| just build | Build the activation package without switching |
-| just generations | List Home Manager generations |
-| just show | Display flake outputs |
-| just update | Update flake inputs |
+| `just switch` | Run the flake’s Home Manager app and activate the current target. |
+| `just build` | Build the target activation package without changing the live home. |
+| `just generations` | List Home Manager generations. |
+| `just show` | Display flake outputs. |
+| `just update` | Update all locked flake inputs. |
 
-The direct equivalent of switch is nix run .#home-manager -- switch --flake .#USER-SYSTEM. Use nix build .#homeConfigurations.USER-SYSTEM.activationPackage when an explicit build is needed.
+For a dry build before activation, use `just build`; after a successful switch, Home Manager activation runs the managed-settings, language-runtime, Pi-extension, and platform launch-agent steps.
 
 ## Configuration Boundaries
 
-The declarative configuration owns packages, Home Manager files, zsh, session paths, proxy variables, macOS launchd agents, Nix garbage collection, and the default Codex and managed Claude settings.
+The module manages the shared package set, zsh, session PATH and proxy variables, Nix garbage collection, macOS launch agents for Albert, Scroll Reverser, and Colima, and selected Codex and Claude Code keys.
 
-Some writable state remains machine-owned by design:
+Codex and Claude Code settings remain writable JSON/TOML files. Activation seeds or merges only declared keys, preserving trust decisions and other machine-owned settings. Git configuration is intentionally not managed because identity and `includeIf` rules are checkout-specific. Put machine-only shell additions in an untracked `~/.zshrc-local`.
 
-- ~/.codex/config.toml is seeded once and only its model, approval, and sandbox keys are synchronized; project trust decisions and other settings persist.
-- Claude settings are merged so hooks, plugins, and other local keys survive activation.
-- Git configuration and identity remain unmanaged because identities vary by checkout and use includeIf path rules.
-- ~/.zshrc-local is sourced after the generated zsh configuration for private machine-specific shell settings.
-- asdf installs and manages Go, Node, Java, and Maven versions; Python comes from nixpkgs.
-
-On macOS, Colima supplies the Docker daemon in a user-space VM and a launchd agent starts it at login. Linux Docker daemon configuration is outside this Home Manager setup.
-
-Sources: [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile), [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix), [README.md](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md).
+Go, Node, Java, Maven, and the Lark CLI are maintained through an activation step using asdf; failures are warnings so a network or toolchain problem does not abort the rest of Home Manager activation. Python is supplied by nixpkgs. Pi extensions are installed imperatively under the user profile, with superseded extensions removed only after the desired set is present.

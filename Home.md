@@ -1,17 +1,17 @@
 ## Overview
 
-dotnix is a reproducible Home Manager configuration for a personal Linux or macOS desktop. It keeps packages, dotfiles, and tool settings in a flake and applies the matching user/platform target with one command.
+`dotnix` is a reproducible Home Manager flake for a personal Linux and macOS environment. It declares packages, shell setup, application configuration, launch agents, and selected tool settings in version-controlled Nix.
 
-Supported targets are x86_64-linux, aarch64-darwin, and x86_64-darwin. The configuration combines stable nixpkgs/Home Manager 26.05 with selected unstable packages, local packages, agent tooling, terminals, runtimes, and macOS applications.
-
-See [[Getting Started]] for installation and [[Operations]] for routine commands.
+The flake follows nixpkgs and Home Manager 26.05, supports x86_64 Linux plus Apple Silicon and Intel macOS, and composes stable packages with selected unstable and external AI-agent inputs. See [[Getting Started]] for installation and [[Operations]] for the daily workflow.
 
 ## Quick Reference
 
-- New macOS machine: curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
-- Existing Nix installation: nix run .#home-manager -- switch --flake .#liangliangdai on Linux, or use the architecture-specific macOS target.
-- Daily application: just switch
-- Build without activation: just build
-- Inspect outputs: just show
+| Command | Purpose |
+|---|---|
+| `just switch` | Apply the current platform configuration |
+| `just build` | Build the activation package without switching |
+| `just generations` | List Home Manager generations |
+| `just show` | Inspect flake outputs |
+| `just update` | Update flake inputs |
 
-Source: [README.md](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md), [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix).
+The direct first-switch commands are documented in [README.md](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md). The command recipes live in [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile).
