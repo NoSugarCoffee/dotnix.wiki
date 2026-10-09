@@ -1,24 +1,26 @@
-## Design
+The flake combines pinned nixpkgs and Home Manager inputs with selected unstable packages, the pi overlay, and llm-agents packages. A platform-specific package set is passed to one shared Home Manager module, which filters packages by host availability and enables Darwin-only services when appropriate.
 
-The flake defines one username and derives Home Manager attribute names, home directories, CI values, and bootstrap targets from it. `mkPkgs` imports stable nixpkgs with the local overlay and Pi overlay; selected packages come from nixpkgs-unstable, while AI-agent packages come from `llm-agents.nix`.
+This is the main evaluation flow:
 
 ```mermaid
 flowchart LR
-  Inputs["Flake inputs"] --> Pkgs["Platform package set"]
-  Pkgs --> Overlay["Local overlay"]
-  Overlay --> Home["Home Manager configuration"]
-  Home --> Target["System-specific target"]
-  Target --> Apply["Activation package"]
+  I[Locked inputs] --> P[Platform package set]
+  P --> O[Local overlay]
+  O --> H[Home Manager module]
+  H --> A[Activation package]
+  H --> L[Platform launch agents]
 ```
 
-The [flake](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) exposes apps, `homeConfigurations`, a username output, and a `just`-only development shell. The Home Manager module applies shared packages and filters platform-limited packages with `lib.meta.availableOn`; macOS-only launch agents and packages are enabled conditionally.
+## Inputs and overlays
+
+[nixpkgs](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) is pinned to the 26.05 release, with Home Manager following that nixpkgs revision. `nixpkgs-unstable` supplies newer packages such as `macshot`, `code-cursor`, and Darwin Albert. The `pi.nix` overlay supplies `pi-coding-agent`; `llm-agents.nix` supplies packages that are unavailable or late in nixpkgs.
+
+The local overlay calls derivations under [pkgs/](https://github.com/NoSugarCoffee/dotnix/tree/main/pkgs) and overrides Scroll Reverser to remove AppleDouble files that invalidate its macOS bundle seal.
 
 ## Supported Systems
 
-| System | Home Manager target | Notable behavior |
-|---|---|---|
-| x86_64 Linux | `liangliangdai-x86_64-linux` (also the default `liangliangdai`) | Linux-compatible shared packages and desktop tools. |
-| aarch64 macOS | `liangliangdai-aarch64-darwin` | Apple Silicon Darwin packages and applications. |
-| x86_64 macOS | `liangliangdai-x86_64-darwin` | Intel Darwin packages where pins provide them. |
+- `x86_64-linux`: shared packages and Linux-compatible local packages.
+- `aarch64-darwin`: shared packages plus Apple Silicon macOS applications.
+- `x86_64-darwin`: shared packages plus Intel macOS applications where pins exist.
 
-`llm-agents.nix` packages are included only when that input exposes packages for the selected system; x86_64 Darwin therefore does not receive that package set.
+`homeConfigurations` exposes the generic Linux username target and explicit targets suffixed with each system. `lib.filter (lib.meta.availableOn ...)` prevents incompatible packages from entering a host profile. Darwin additionally enables Google Chrome and Colima, while launchd agents start Albert, Scroll Reverser, and Colima at login.

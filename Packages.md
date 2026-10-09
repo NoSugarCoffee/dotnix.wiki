@@ -1,18 +1,12 @@
-## Managed Categories
+The package list lives in [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix). It combines common packages with `llmAgentsPackages`, filters platform-dependent packages using `meta.availableOn`, and adds Chrome and Colima only on Darwin.
 
-[home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix) installs shared AI, terminal, editor, development, and desktop tools. Platform-dependent entries use `lib.meta.availableOn`; macOS adds Chrome and Colima, while Linux receives compatible desktop packages such as CopyQ.
+## Package categories
 
-The external `llm-agents.nix` input supplies APM, ccstatusline, Claude Desktop, Orca, and Paperclip when available. The Pi overlay supplies `pi-coding-agent`. Cursor, Claude Code, Codex, and ChatGPT are selected from nixpkgs-unstable.
+- **AI and agents:** Codex, Claude Code, pi-coding-agent, agent-access, Bitwarden CLI, and packages from llm-agents such as Claude Desktop, APM, ccstatusline, Orca, and Paperclip where supported.
+- **Terminal and development:** zsh completions, kitty, zellij, zoxide, yazi, Git, GitHub/GitLab CLIs, Docker client and Compose, just, Python with pip/ipython, pnpm, asdf, IntelliJ IDEA, and Cursor.
+- **Desktop and media:** browser, editor, screen recording, launcher, clipboard, and network applications selected by host platform.
+- **Overlay tools:** unstable `macshot`, `code-cursor`, Claude Code, Codex, ChatGPT, and local Darwin repacks are exposed through the flake overlay.
 
-## Package selection
+Platform-specific packages are not silently emulated: availability metadata decides whether a package enters the profile. Darwin launch agents and activation scripts add runtime behavior described in [[Operations]].
 
-| Category | Examples |
-|---|---|
-| AI and agents | Codex, Claude Code, Pi, Agent Access, Bitwarden CLI, APM, Claude Desktop, Orca, Paperclip |
-| Terminal and development | Kitty, Zellij, zoxide, yazi, Git, GitHub CLI, Docker client, asdf, pnpm, Python, Just |
-| Editors | IntelliJ IDEA, Cursor, JetBrains Air, Pulsar |
-| Desktop | OBS Studio, Clash Verge Rev, Chrome, Ego Lite, Albert, Cida, CopyQ |
-
-## Local overlay
-
-The overlay in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) adds repository packages under `pkgs/`, imports selected unstable packages, and repairs Darwin packaging details such as Scroll Reverser bundle sidecars. See [[Local-Packages]] for local derivations and caveats.
+The configuration also installs asdf-managed Go, Node.js, Java, and Maven versions during activation. Python is supplied by nixpkgs because the asdf Python plugin compiles from source.

@@ -1,17 +1,25 @@
-## Overview
+dotnix is a reproducible Home Manager flake for a personal Linux and macOS environment. It declares packages, shell configuration, application settings, activation steps, and platform-specific services in version-controlled Nix.
 
-`dotnix` is a reproducible Home Manager flake for a personal Linux and macOS environment. It declares packages, shell setup, application configuration, launch agents, and selected tool settings in version-controlled Nix.
+## Capabilities
 
-The flake follows nixpkgs and Home Manager 26.05, supports x86_64 Linux plus Apple Silicon and Intel macOS, and composes stable packages with selected unstable and external AI-agent inputs. See [[Getting Started]] for installation and [[Operations]] for the daily workflow.
+The configuration targets x86_64 Linux, Apple Silicon macOS, and Intel macOS. It provides a shared CLI and development toolset, optional desktop applications, AI-agent tooling, declarative zsh and terminal configuration, and machine-aware launch agents.
+
+The username is defined once in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) and drives Home Manager target names, paths, CI, and bootstrap evaluation.
+
+## Quick Links
+
+- [[Getting Started]] — bootstrap a new macOS machine or perform the first switch.
+- [[Operations]] — apply, build, inspect, and update the flake.
+- [[Packages]] — understand the managed package set and local repacks.
 
 ## Quick Reference
 
-| Command | Purpose |
-|---|---|
-| `just switch` | Apply the current platform configuration |
-| `just build` | Build the activation package without switching |
-| `just generations` | List Home Manager generations |
-| `just show` | Inspect flake outputs |
-| `just update` | Update flake inputs |
+```sh
+just switch       # apply the current platform configuration
+just build        # build the activation package without switching
+just generations  # list Home Manager generations
+just show         # inspect flake outputs
+just update       # update locked inputs
+```
 
-The direct first-switch commands are documented in [README.md](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md). The command recipes live in [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile).
+The recipes are defined in [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile).

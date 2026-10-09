@@ -1,16 +1,14 @@
-## Local Derivations
+The [pkgs/](https://github.com/NoSugarCoffee/dotnix/tree/main/pkgs) tree contains packages absent from, too old in, or unsuitable for the pinned nixpkgs release. Release URLs and hashes are kept in per-package `pin.json` files and interpreted by the shared [release-pin.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/pkgs/release-pin.nix) helper.
 
-Local packages are exposed through the overlay in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix). Darwin application derivations generally preserve upstream bundles and use architecture-specific metadata from `pin.json`; `release-pin.nix` centralizes platform selection and fetching.
-
-| Package | Purpose and platform | Packaging notes |
+| Package | Platform | Purpose and implementation notes |
 |---|---|---|
-| `agent-access` | Bitwarden Agent Access CLI; Linux and macOS | Uses official binaries; Linux applies `autoPatchelfHook` and OpenSSL dependencies. |
-| `albert-darwin` | Albert launcher; Apple Silicon macOS | Builds the unstable Albert source with Darwin-specific Qt, bundle, wrapping, and signing fixes. |
-| `cida-darwin` | Cida text translation and polishing; macOS | Copies the official notarized DMG app without patching or fixup. |
-| `clash-verge-rev-darwin` | Clash Meta GUI; macOS | Repacks official per-architecture DMGs with `undmg`, without rebuilding the app. |
-| `ego-lite-darwin` | Ego Lite browser and `ego-browser`; macOS | Copies the app and supplies a wrapper that prefers writable Home Manager or system bundles so EgoUpdater can update it. |
-| `jetbrains-air-darwin` | JetBrains Air; macOS | Repacks the official per-architecture preview DMGs unchanged. |
-| `obs-studio-darwin` | OBS Studio; macOS | Copies the official DMG app; the virtual-camera system extension cannot install from Home Manager Apps. |
-| `pulsar-darwin` | Pulsar editor; Apple Silicon macOS | Repacks the release ZIP and wraps `pulsar.sh` with `PULSAR_PATH` for Home Manager’s app location. |
+| `agent-access` | Linux and Darwin | Official Bitwarden Agent Access binary; Linux uses `autoPatchelfHook` and OpenSSL, while Darwin uses the prebuilt binary directly. |
+| `albert-darwin` | Apple Silicon Darwin | Builds Albert from unstable nixpkgs sources, adapts Qt/CMake for macOS, wraps the main executable, and re-signs bundle components. |
+| `cida-darwin` | Apple Silicon Darwin | Copies the official notarized Cida DMG app unchanged; Apache-2.0 binary-native source. |
+| `clash-verge-rev-darwin` | Darwin | Repacks the official architecture-specific DMG without patching or fixup. |
+| `ego-lite-darwin` | Darwin | Repacks the official app and exposes its embedded `ego-browser`; the wrapper prefers writable Home Manager or system bundles so EgoUpdater can update the app. |
+| `jetbrains-air-darwin` | Darwin | Repacks the official per-architecture preview DMG without patching or fixup. |
+| `obs-studio-darwin` | Darwin | Copies the official notarized OBS app. The virtual camera cannot install from a Home Manager app link, but recording, capture, streaming, and websocket features remain available. |
+| `pulsar-darwin` | Apple Silicon Darwin | Repacks the official release ZIP and wraps `pulsar.sh` with `PULSAR_PATH` so the app can locate its bundle from Home Manager’s link directory. |
 
-These packages declare binary-native provenance where they consume upstream releases. Pin updates are maintained separately in `pin.json` files by the repository’s release-pin workflow.
+Most Darwin application packages are binary-native repacks: they preserve upstream bundles and intentionally skip build/fixup phases. The overlay selects them through `callPackage`; host metadata prevents incompatible derivations from being evaluated into other systems.

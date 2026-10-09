@@ -1,21 +1,27 @@
-## Daily Workflow
+## Daily commands
 
-The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives `SYSTEM` from the host OS and architecture, combines it with `USER`, and selects `USER-SYSTEM` as the Home Manager configuration.
+The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives `USER`, the host system, and the Home Manager configuration name. The normal workflow is:
 
-| Recipe | Effect |
-|---|---|
-| `just switch` | Run the flake’s Home Manager app and activate the current target. |
-| `just build` | Build the target activation package without changing the live home. |
-| `just generations` | List Home Manager generations. |
-| `just show` | Display flake outputs. |
-| `just update` | Update all locked flake inputs. |
+```sh
+just switch       # evaluate and activate the current target
+just build        # build activationPackage without changing the profile
+just generations  # list generations
+just show         # inspect apps, packages, and configurations
+just update       # rewrite flake.lock from upstream inputs
+```
 
-For a dry build before activation, use `just build`; after a successful switch, Home Manager activation runs the managed-settings, language-runtime, Pi-extension, and platform launch-agent steps.
+The equivalent first switch uses `nix run .#home-manager -- switch --flake .#<target>`. `nix flake update` changes the lock file; review the resulting package graph before applying it.
+
+## Activation behavior
+
+Home Manager creates package and configuration links, then runs additional activation steps. Codex and Claude settings are copied or merged as writable files: declared keys are synchronized while trust decisions, plugins, and other machine-owned keys remain editable.
+
+On Darwin, launchd starts Albert, Scroll Reverser, and Colima at login. Colima receives the configured proxy and starts with the Docker client path. Nix garbage collection removes generations older than 14 days.
+
+asdf activation installs Go `1.27.1`, Node `26.7.0`, Maven `3.9.16`, Java `temurin-jre-26.0.2+10`, and an additional Temurin 21 LTS JDK. Failures are warnings so a slow network or missing macOS build tool does not abort the switch. The Lark CLI is installed into the same managed Node tree when possible.
+
+Pi extensions are installed imperatively after link generation. Desired extensions are `pi-computer-use`, `pi-agent-browser-native`, `pi-a2a-adaptor`, `pi-provider-kiro`, and `pi-auto-name`; obsolete sources are removed only after all desired extensions are present. The auto-name extension is patched to ignore Zellij plugin panes.
 
 ## Configuration Boundaries
 
-The module manages the shared package set, zsh, session PATH and proxy variables, Nix garbage collection, macOS launch agents for Albert, Scroll Reverser, and Colima, and selected Codex and Claude Code keys.
-
-Codex and Claude Code settings remain writable JSON/TOML files. Activation seeds or merges only declared keys, preserving trust decisions and other machine-owned settings. Git configuration is intentionally not managed because identity and `includeIf` rules are checkout-specific. Put machine-only shell additions in an untracked `~/.zshrc-local`.
-
-Go, Node, Java, Maven, and the Lark CLI are maintained through an activation step using asdf; failures are warnings so a network or toolchain problem does not abort the rest of Home Manager activation. Python is supplied by nixpkgs. Pi extensions are installed imperatively under the user profile, with superseded extensions removed only after the desired set is present.
+Declarative state includes packages, zsh, terminal files, proxy variables, launchd agents, activation behavior, and selected Codex and Claude settings. Git identity remains machine-local because it depends on checkout-specific `includeIf` paths. The writable Codex and Claude files preserve settings not declared by this repository. asdf-managed runtimes and Pi extensions are installed during activation but remain mutable user state. Docker is a client package on Linux and uses a Colima VM on macOS.
