@@ -1,27 +1,28 @@
-## Daily commands
+## Applying and Inspecting
 
-The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives `USER`, the host system, and the Home Manager configuration name. The normal workflow is:
+The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives the username, system, and Home Manager configuration target automatically:
 
 ```sh
-just switch       # evaluate and activate the current target
-just build        # build activationPackage without changing the profile
-just generations  # list generations
-just show         # inspect apps, packages, and configurations
-just update       # rewrite flake.lock from upstream inputs
+just switch       # activate the current target
+just build        # build its activation package
+just generations  # list Home Manager generations
+just show         # inspect flake outputs
+just update       # update flake.lock inputs
 ```
 
-The equivalent first switch uses `nix run .#home-manager -- switch --flake .#<target>`. `nix flake update` changes the lock file; review the resulting package graph before applying it.
-
-## Activation behavior
-
-Home Manager creates package and configuration links, then runs additional activation steps. Codex and Claude settings are copied or merged as writable files: declared keys are synchronized while trust decisions, plugins, and other machine-owned keys remain editable.
-
-On Darwin, launchd starts Albert, Scroll Reverser, and Colima at login. Colima receives the configured proxy and starts with the Docker client path. Nix garbage collection removes generations older than 14 days.
-
-asdf activation installs Go `1.27.1`, Node `26.7.0`, Maven `3.9.16`, Java `temurin-jre-26.0.2+10`, and an additional Temurin 21 LTS JDK. Failures are warnings so a slow network or missing macOS build tool does not abort the switch. The Lark CLI is installed into the same managed Node tree when possible.
-
-Pi extensions are installed imperatively after link generation. Desired extensions are `pi-computer-use`, `pi-agent-browser-native`, `pi-a2a-adaptor`, `pi-provider-kiro`, and `pi-auto-name`; obsolete sources are removed only after all desired extensions are present. The auto-name extension is patched to ignore Zellij plugin panes.
+The equivalent switch is nix run .#home-manager -- switch --flake .#(username)-(system). just build does not modify the active home.
 
 ## Configuration Boundaries
 
-Declarative state includes packages, zsh, terminal files, proxy variables, launchd agents, activation behavior, and selected Codex and Claude settings. Git identity remains machine-local because it depends on checkout-specific `includeIf` paths. The writable Codex and Claude files preserve settings not declared by this repository. asdf-managed runtimes and Pi extensions are installed during activation but remain mutable user state. Docker is a client package on Linux and uses a Colima VM on macOS.
+Home Manager manages packages, zsh, session variables, proxy/no-proxy values, selected tool settings, application links, macOS launch agents, and Nix garbage collection. Codex and Claude settings are merged into writable files: declared keys are seeded or reset, while application-owned keys remain machine-local.
+
+The following remain intentionally local or best-effort:
+
+- Git identity and checkout-specific includeIf rules are hand-written.
+- ~/.zshrc-local is untracked and is sourced alongside the managed shell.
+- Codex and Claude trust decisions, plugin toggles, and other undeclared settings survive activation.
+- asdf installs and updates language runtimes during activation; failures warn and do not abort the switch.
+- macOS launch agents start Albert, Scroll Reverser, and Colima at login. Linux Docker is outside this configuration.
+- Nix garbage collection removes generations older than 14 days.
+
+On macOS, Home Manager copies applications into a writable user location where required by updaters. In particular, Ego Lite's browser helper searches writable app bundles, while OBS's virtual camera still requires an app under /Applications and is therefore not installed by this configuration.

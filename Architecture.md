@@ -1,26 +1,32 @@
-The flake combines pinned nixpkgs and Home Manager inputs with selected unstable packages, the pi overlay, and llm-agents packages. A platform-specific package set is passed to one shared Home Manager module, which filters packages by host availability and enables Darwin-only services when appropriate.
+dotnix builds a Home Manager configuration from a flake, selecting packages and paths from the target system.
 
-This is the main evaluation flow:
+## System Design
+
+The flake creates one package set per supported system, applies local and Pi overlays, and passes the selected packages plus the username and home directory into [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix). The Home Manager module declares packages, files, activation steps, and macOS launch agents.
+
+The dependency and revision graph is locked in [flake.lock](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock).
+
+The main assembly path is:
 
 ```mermaid
 flowchart LR
-  I[Locked inputs] --> P[Platform package set]
-  P --> O[Local overlay]
-  O --> H[Home Manager module]
-  H --> A[Activation package]
-  H --> L[Platform launch agents]
+  Inputs["Pinned flake inputs"] --> PackageSet["System package set"]
+  PackageSet --> Overlays["Local and Pi overlays"]
+  Overlays --> Home["Home Manager module"]
+  Home --> Activation["Packages files and activation"]
+  Activation --> Machine["Linux or macOS home"]
 ```
 
-## Inputs and overlays
-
-[nixpkgs](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) is pinned to the 26.05 release, with Home Manager following that nixpkgs revision. `nixpkgs-unstable` supplies newer packages such as `macshot`, `code-cursor`, and Darwin Albert. The `pi.nix` overlay supplies `pi-coding-agent`; `llm-agents.nix` supplies packages that are unavailable or late in nixpkgs.
-
-The local overlay calls derivations under [pkgs/](https://github.com/NoSugarCoffee/dotnix/tree/main/pkgs) and overrides Scroll Reverser to remove AppleDouble files that invalidate its macOS bundle seal.
+nixpkgs supplies the stable base. nixpkgs-unstable supplies selected newer packages such as Cursor and macOS macshot; pi.nix supplies the Pi overlay; llm-agents.nix supplies prebuilt agent packages where available.
 
 ## Supported Systems
 
-- `x86_64-linux`: shared packages and Linux-compatible local packages.
-- `aarch64-darwin`: shared packages plus Apple Silicon macOS applications.
-- `x86_64-darwin`: shared packages plus Intel macOS applications where pins exist.
+[flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) supports:
 
-`homeConfigurations` exposes the generic Linux username target and explicit targets suffixed with each system. `lib.filter (lib.meta.availableOn ...)` prevents incompatible packages from entering a host profile. Darwin additionally enables Google Chrome and Colima, while launchd agents start Albert, Scroll Reverser, and Colima at login.
+| System | Home target | Platform behavior |
+|---|---|---|
+| x86_64-linux | liangliangdai-x86_64-linux | Linux-compatible packages and the Linux Home path |
+| aarch64-darwin | liangliangdai-aarch64-darwin | Apple Silicon macOS apps and launch agents |
+| x86_64-darwin | liangliangdai-x86_64-darwin | Intel macOS apps where pinned |
+
+The unqualified liangliangdai target aliases x86_64 Linux. Darwin-only packages are guarded with platform availability checks; macOS adds Chrome and Colima explicitly. The llm-agents list is filtered by both system presence and attribute availability.

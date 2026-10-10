@@ -1,24 +1,24 @@
 ## Prerequisites
 
-The flake supports Linux and macOS hosts with Nix. The macOS bootstrap installs Determinate Nix when necessary; existing Nix installations can invoke the flake directly. On macOS, move an existing `~/.zshrc` aside because zsh is managed; put local additions in the untracked `~/.zshrc-local`.
+A macOS bootstrap requires a supported Apple Silicon or Intel Mac and a terminal that can run the Determinate Nix installer. Existing Linux and macOS installations need Nix with flakes enabled. Home Manager is supplied by the flake, so it need not be installed separately.
 
-## New macOS machine
+## New macOS Machine
 
-Run the bootstrap command from the repository README. It evaluates the username from the flake, selects the current Darwin architecture, and runs the matching Home Manager target:
+Run the bootstrap script:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
 ```
 
-If Nix was installed during this run, open a new terminal and run the command again so the Nix environment is available.
-
 ## Bootstrap Notes
 
-[scripts/bootstrap-macos.sh](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) is macOS-only and checks for `arm64` or `x86_64`, installs Determinate Nix if `nix` is absent, optionally configures SJTU/TUNA/USTC substituters, and obtains the target username with `nix eval --raw .#username`. It invokes `nix run .#home-manager -- switch --flake .#<username>-<architecture>-darwin`.
+The script in [scripts/bootstrap-macos.sh](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) verifies Darwin and the CPU architecture, evaluates the username from the flake, installs Nix when absent, and applies the matching Darwin Home Manager target. If Nix was just installed, open a new terminal and run the command again.
 
-## Existing Nix installation
+The bootstrap also configures mainland-China binary-cache mirrors and trusted-user settings in Determinate Nix's /etc/nix/nix.custom.conf, restarting the daemon when those settings change.
 
-From a checkout, run the target matching the host:
+## Existing Nix Installation
+
+From a checkout, run the target for the current machine:
 
 ```sh
 # Linux
@@ -31,4 +31,4 @@ nix run .#home-manager -- switch --flake .#liangliangdai-aarch64-darwin
 nix run .#home-manager -- switch --flake .#liangliangdai-x86_64-darwin
 ```
 
-After the first successful switch, use `just switch` for normal updates. A JetBrains license is required for IntelliJ IDEA Ultimate, and macOS GUI applications are linked through Home Manager.
+After the first activation, use just switch from the repository. Move an existing ~/.zshrc aside before switching; machine-local shell additions belong in an untracked ~/.zshrc-local.

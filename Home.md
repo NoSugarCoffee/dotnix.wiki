@@ -1,25 +1,25 @@
-dotnix is a reproducible Home Manager flake for a personal Linux and macOS environment. It declares packages, shell configuration, application settings, activation steps, and platform-specific services in version-controlled Nix.
+dotnix is a reproducible Home Manager flake for a personal Linux and macOS environment. It declares packages, dotfiles, and tool configuration in version-controlled Nix.
+
+## Overview
+
+The flake targets x86_64 Linux, Apple Silicon macOS, and Intel macOS. It pins nixpkgs and Home Manager to the 26.05 release lines, while selectively using nixpkgs-unstable and prebuilt inputs for newer tools. The username is defined once in flake.nix and drives Home Manager target names, home paths, CI, and bootstrap.
+
+Use [[Getting Started]] for installation and first activation. [[Operations]] covers routine switches, builds, generation inspection, and input updates.
 
 ## Capabilities
 
-The configuration targets x86_64 Linux, Apple Silicon macOS, and Intel macOS. It provides a shared CLI and development toolset, optional desktop applications, AI-agent tooling, declarative zsh and terminal configuration, and machine-aware launch agents.
+The managed environment includes AI-agent tools, terminal utilities, editors, development clients, browsers, screen recording, networking, and platform-specific desktop applications. Home Manager also maintains shell setup, proxy variables, macOS launch agents, Nix garbage collection, Codex and Claude settings, and Pi extensions.
 
-The username is defined once in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) and drives Home Manager target names, paths, CI, and bootstrap evaluation.
-
-## Quick Links
-
-- [[Getting Started]] — bootstrap a new macOS machine or perform the first switch.
-- [[Operations]] — apply, build, inspect, and update the flake.
-- [[Packages]] — understand the managed package set and local repacks.
+Package availability is filtered by the selected platform. Darwin-only applications are not attempted on Linux, while grok-bot and other packages missing from a system are skipped when assembling the llm-agents package set.
 
 ## Quick Reference
 
-```sh
-just switch       # apply the current platform configuration
-just build        # build the activation package without switching
-just generations  # list Home Manager generations
-just show         # inspect flake outputs
-just update       # update locked inputs
-```
+| Task | Command |
+|---|---|
+| Apply the current target | just switch |
+| Build without activating | just build |
+| List generations | just generations |
+| Inspect outputs | just show |
+| Update inputs | just update |
 
-The recipes are defined in [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile).
+The commands are defined in [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile).
