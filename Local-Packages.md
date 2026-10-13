@@ -1,18 +1,17 @@
-The [pkgs/](https://github.com/NoSugarCoffee/dotnix/tree/main/pkgs) directory contains local derivations for packages absent from, or unsuitable in, the selected nixpkgs revision. Release metadata is generally kept in a neighboring pin.json and interpreted by pkgs/release-pin.nix.
+## Local derivations
 
-## Package Inventory
+These packages are defined under `apps/*/package.nix` and exposed through the overlay in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix). Release assets and hashes are kept in adjacent `pin.json` files.
 
-| Package | Platform | Purpose and build approach |
+| Package | Platform | Source and caveat |
 |---|---|---|
-| agent-access | Linux and macOS | Official Bitwarden prebuilt CLI; Linux uses autoPatchelf and runtime libraries. |
-| albert-darwin | Apple Silicon macOS | Builds Albert from unstable nixpkgs sources with Darwin/Qt fixes and bundle signing. |
-| cida-darwin | Apple Silicon macOS | Copies the official notarized Cida DMG app unchanged. |
-| clash-verge-rev-darwin | Intel and Apple Silicon macOS | Repackages official architecture-specific DMGs with undmg. |
-| ego-lite-darwin | Intel and Apple Silicon macOS | Repackages the official DMG and exposes its ego-browser helper through a writable-app-aware wrapper. |
-| jetbrains-air-darwin | Apple Silicon macOS | Extracts the official Air DMG with 7-Zip because its GPT layout is not handled by undmg. |
-| obs-studio-darwin | Intel and Apple Silicon macOS | Copies the official notarized OBS app; the virtual-camera system extension cannot install from Home Manager's app-link location. |
-| pulsar-darwin | Apple Silicon macOS | Repackages the official release ZIP and sets PULSAR_PATH for the wrapped launcher. |
+| agent-access 0.11.0 | Linux and Darwin | Official Bitwarden prebuilt archive; architecture-specific binaries. |
+| albert | aarch64-darwin | Built from unstable nixpkgs source with Darwin Qt/CMake adjustments; the overlay avoids the older stable source layout. |
+| cida 1.5.1 | aarch64-darwin | Official notarized DMG copied into Applications; binary-native Apache-2.0 software. |
+| clash-verge-rev 2.5.8 | aarch64- and x86_64-darwin | Official architecture-specific DMGs repacked with `undmg`; no patching or fixup. |
+| ego-lite 0.5.1.13 | aarch64- and x86_64-darwin | Official DMG with a wrapper for `ego-browser`; writable installed bundles are preferred so EgoUpdater can update them. |
+| jetbrains-air 262.1037.6 | aarch64-darwin | Official JetBrains DMG extracted with 7-Zip because the current GPT image is not compatible with `undmg`. |
+| obs-studio 32.2.2 | aarch64- and x86_64-darwin | Official DMG copied verbatim. The macOS virtual-camera system extension cannot install from Home Manager’s app-link directory. |
+| pulsar 1.132.1 | aarch64-darwin | Official GitHub release ZIP; wrapper sets `PULSAR_PATH` so the app works from the Home Manager app directory. |
+| scroll-reverser | nixpkgs-supported platforms | Overrides the nixpkgs derivation to remove AppleDouble `._*` files that would invalidate the app seal. |
 
-Most Darwin app derivations disable patch, configure, build, and fixup phases to preserve upstream bundles and signatures. The architecture-specific hashes and versions in pin.json are part of the reproducible input.
-
-The overlay in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) exposes these packages to Home Manager. Some tools instead come from unstable nixpkgs or llm-agents.nix; they are not duplicated under pkgs/.
+Most Darwin repacks preserve upstream binary provenance and do not compile source. `lib/release-pin.nix` centralizes pin parsing and architecture selection. See [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) for implementation details.

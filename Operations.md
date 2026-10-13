@@ -1,28 +1,34 @@
-## Applying and Inspecting
+## Daily workflow
 
-The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives the username, system, and Home Manager configuration target automatically:
+The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives the current configuration name from the username, CPU architecture, and operating system. The normal loop is:
 
 ```sh
-just switch       # activate the current target
-just build        # build its activation package
-just generations  # list Home Manager generations
-just show         # inspect flake outputs
-just update       # update flake.lock inputs
+just update       # refresh flake.lock when desired
+just show         # inspect outputs
+just build        # evaluate and build the activation package
+just switch       # activate the built configuration
+just generations  # inspect rollback points
 ```
 
-The equivalent switch is nix run .#home-manager -- switch --flake .#(username)-(system). just build does not modify the active home.
+`just switch` invokes the Home Manager app from the flake and selects `.<username>-<arch>-<system>`. `just build` does not modify the live home.
+
+## Activation behavior
+
+`home.nix` imports every app directory, enables Home Manager, and on macOS copies application bundles into the configured writable directory. The copy activation uses checksums and store-path markers, removes stale bundles, and re-signs ad-hoc-signed apps with a local login-keychain identity when possible.
+
+The app modules also configure launchd agents for Colima, Albert, Scroll Reverser, and Nix garbage collection, and install managed settings for Codex, Claude Code, and Pi.
+
+Source: [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix), [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile).
 
 ## Configuration Boundaries
 
-Home Manager manages packages, zsh, session variables, proxy/no-proxy values, selected tool settings, application links, macOS launch agents, and Nix garbage collection. Codex and Claude settings are merged into writable files: declared keys are seeded or reset, while application-owned keys remain machine-local.
+| Area | Declarative ownership | Machine-local ownership |
+|---|---|---|
+| zsh | Shell program, aliases, completions, and session paths | `~/.zshrc-local` for personal additions |
+| Git | Git and `git-open` packages | `~/.gitconfig` and per-checkout identity via `includeIf` |
+| Codex and Claude Code | Only keys listed in `apps/codex/managed.toml` and `apps/claude-code/settings.nix`; files remain writable | Trust decisions, plugin toggles, and other unlisted settings |
+| ccstatusline | Copyable schema example in its app directory | Live settings under `~/.config/ccstatusline` |
+| asdf | Plugins, versions, shims path, and best-effort activation | Project-specific `.tool-versions` selections |
+| macOS apps | Packages and copied bundle lifecycle | Privacy grants and the login keychain signing identity |
 
-The following remain intentionally local or best-effort:
-
-- Git identity and checkout-specific includeIf rules are hand-written.
-- ~/.zshrc-local is untracked and is sourced alongside the managed shell.
-- Codex and Claude trust decisions, plugin toggles, and other undeclared settings survive activation.
-- asdf installs and updates language runtimes during activation; failures warn and do not abort the switch.
-- macOS launch agents start Albert, Scroll Reverser, and Colima at login. Linux Docker is outside this configuration.
-- Nix garbage collection removes generations older than 14 days.
-
-On macOS, Home Manager copies applications into a writable user location where required by updaters. In particular, Ego Lite's browser helper searches writable app bundles, while OBS's virtual camera still requires an app under /Applications and is therefore not installed by this configuration.
+Python comes from nixpkgs; asdf manages Go, Node, Java, and Maven. Docker provides the client everywhere, while Colima supplies the macOS VM and starts through launchd.

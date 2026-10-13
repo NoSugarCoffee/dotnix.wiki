@@ -1,25 +1,30 @@
-dotnix is a reproducible Home Manager flake for a personal Linux and macOS environment. It declares packages, dotfiles, and tool configuration in version-controlled Nix.
-
 ## Overview
 
-The flake targets x86_64 Linux, Apple Silicon macOS, and Intel macOS. It pins nixpkgs and Home Manager to the 26.05 release lines, while selectively using nixpkgs-unstable and prebuilt inputs for newer tools. The username is defined once in flake.nix and drives Home Manager target names, home paths, CI, and bootstrap.
+`dotnix` is a reproducible Home Manager flake for a personal Linux and macOS environment. It declares packages, shell configuration, application settings, launch agents, and activation tasks in version-controlled Nix.
 
-Use [[Getting Started]] for installation and first activation. [[Operations]] covers routine switches, builds, generation inspection, and input updates.
+The stable graph follows nixpkgs and Home Manager 26.05. The configuration supports x86_64 Linux, Apple Silicon macOS, and Intel macOS. A single username value in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) drives Home Manager attributes, home paths, CI, and bootstrap targets.
 
 ## Capabilities
 
-The managed environment includes AI-agent tools, terminal utilities, editors, development clients, browsers, screen recording, networking, and platform-specific desktop applications. Home Manager also maintains shell setup, proxy variables, macOS launch agents, Nix garbage collection, Codex and Claude settings, and Pi extensions.
+- Installs CLI tools, desktop applications, AI agents, editors, browsers, and utilities through Home Manager.
+- Uses platform filtering so unavailable packages are skipped on other systems.
+- Provides managed shell, Kitty, Zellij, proxy, Nix, Colima, asdf, Codex, Claude Code, and Pi configuration.
+- Copies macOS application bundles into a writable Home Manager directory and preserves privacy grants by re-signing ad-hoc-signed bundles when a login keychain is available.
 
-Package availability is filtered by the selected platform. Darwin-only applications are not attempted on Linux, while grok-bot and other packages missing from a system are skipped when assembling the llm-agents package set.
+See [[Getting Started]] for installation and [[Operations]] for the normal lifecycle.
 
 ## Quick Reference
 
-| Task | Command |
-|---|---|
-| Apply the current target | just switch |
-| Build without activating | just build |
-| List generations | just generations |
-| Inspect outputs | just show |
-| Update inputs | just update |
+Run these from the repository root:
 
-The commands are defined in [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile).
+```sh
+just switch       # apply the current platform configuration
+just build        # build the activation package without switching
+just generations  # list Home Manager generations
+just show         # inspect flake outputs
+just update       # update locked inputs
+```
+
+For a first install, use `nix run .#home-manager -- switch --flake .#<username>-<system>` as described in [README.md](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md). The `justfile` derives `USER`, architecture, operating system, and the matching configuration name automatically.
+
+Relevant source: [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile), [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix).

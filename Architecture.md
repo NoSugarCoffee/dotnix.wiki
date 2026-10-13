@@ -1,34 +1,29 @@
-The repository is a flake-based Home Manager configuration. The flake fixes the main nixpkgs and Home Manager release lines, imports a separate unstable nixpkgs for selected newer packages, and composes those inputs with the Pi and llm-agents package sources.
+## Flake and module flow
 
-The architecture routes each supported system through a shared package set and then creates a Home Manager configuration whose attribute name is derived from the single username value in flake.nix.
+The flake pins the stable nixpkgs and Home Manager release branches, imports unstable selectively for newer packages, and adds `pi.nix` and `llm-agents.nix`. `home.nix` discovers every directory below `apps/` and imports it as a Home Manager module. Local derivations are exposed by the overlay in `flake.nix`.
 
-~~~mermaid
+```mermaid
 flowchart LR
-  Inputs["Flake inputs"] --> Outputs["Flake outputs"]
-  Local["Local package overlay"] --> Packages["System package set"]
-  Outputs --> Packages
-  Packages --> Home["Home Manager configuration"]
-  Home --> Linux["x86_64 Linux"]
-  Home --> Darwin["aarch64 and x86_64 Darwin"]
-~~~
+  Inputs["Pinned flake inputs"] --> Pkgs["System package set"]
+  Pkgs --> Overlay["Local package overlay"]
+  Overlay --> Home["Home Manager configuration"]
+  Apps["apps modules"] --> Home
+  Home --> Activation["Packages files launch agents"]
+  Activation --> Desktop["Linux or macOS home"]
+```
 
-## Inputs and overlays
+The configuration constructs one Home Manager target per supported system, with a Linux home directory under `/home` and macOS homes under `/Users`. The `llm-agents` package list is filtered by system availability; missing packages are skipped instead of rebuilt locally.
 
-- nixpkgs tracks the nixos-26.05 release and supplies the default package set.
-- nixpkgs-unstable is used selectively for packages whose stable versions are too old, including Cursor, Codex, Claude Code, ChatGPT, macshot, and the Darwin Albert build.
-- home-manager tracks release-26.05 and follows the stable nixpkgs input.
-- pi.nix contributes the Pi overlay and its package.
-- llm-agents.nix supplies prebuilt agent packages. The flake selects apm, ccstatusline, claude-desktop, grok-bot, orca, and paperclip only when each attribute exists for the current system.
-- The local overlay builds packages under pkgs/ and exposes selected unstable packages through the same package set. Home Manager filters the final package list with lib.meta.availableOn, so unsupported platform packages are omitted.
-
-The exact input revisions are locked in [flake.lock](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock), while the composition and outputs are defined in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix).
+Source: [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix), [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
 
 ## Supported Systems
 
-| Target | Configuration | Platform behavior |
+| System | Configuration | Notable behavior |
 |---|---|---|
-| x86_64-linux | liangliangdai-x86_64-linux and the default liangliangdai | Uses the Linux package set and Linux-compatible entries from the shared package list. |
-| aarch64-darwin | liangliangdai-aarch64-darwin | Enables macOS applications, launchd agents, Colima, and Apple Silicon Darwin packages. |
-| x86_64-darwin | liangliangdai-x86_64-darwin | Enables the Intel-compatible macOS package and application set where package metadata provides support. |
+| x86_64 Linux | `<username>-x86_64-linux` and the default `<username>` target | Linux packages and shell tooling; macOS-only applications are filtered out. |
+| aarch64 macOS | `<username>-aarch64-darwin` | Apple Silicon desktop apps, launchd agents, copied application bundles, and Colima. |
+| x86_64 macOS | `<username>-x86_64-darwin` | Intel-compatible macOS package variants where pins provide them. |
 
-The Home Manager module receives username, homeDirectory, and the system-filtered llm-agents list as extra arguments. It defines the shared environment in [home/home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home/home.nix), including packages, activation steps, shell configuration, session variables, and platform-conditional launchd and application handling.
+The Home Manager modules use `lib.meta.availableOn` or explicit Darwin checks for platform-limited packages. The overlay selects architecture-specific release assets through each package’s `pin.json`; `llm-agents.nix` contributes only attributes available for the selected system.
+
+Source: [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix), [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps).

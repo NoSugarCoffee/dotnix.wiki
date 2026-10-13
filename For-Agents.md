@@ -1,3 +1,3 @@
 These pages provide compact documentation indexes for AI coding agents.
 
-Read the relevant page before changing related configuration. [[AGENTS.md]] provides a repository-root index, and [[llms.txt]] provides a plain-text sitemap.
+Use the [[AGENTS.md|AGENTS.md]] page for a ready-to-copy agent index and [[llms.txt|llms.txt]] for a plain-text sitemap.
