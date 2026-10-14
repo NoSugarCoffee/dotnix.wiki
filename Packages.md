@@ -1,11 +1,16 @@
-## Package model
+Application modules under [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) are imported automatically by [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix). Modules declare packages, configuration files, activation hooks, and launch agents.
 
-Each directory under [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) is a Home Manager module. Most modules add a nixpkgs package or configure a program; platform-limited modules filter packages against the host platform. The README’s managed-package table is the user-facing inventory.
+## Package Categories
 
-Package sources fall into three groups:
+| Scope | Examples |
+|---|---|
+| Cross-platform | Codex, Claude Code, Pi, terminal tools, Git/GitHub clients, Python, pnpm, just, Android SDK, and Lark CLI |
+| macOS-only | ChatGPT, Colima, Chrome, Cida, Bitwarden Desktop, Albert, Maccy, MacShot, and Darwin application repacks |
+| Linux-only | CopyQ |
+| Overlay or alternate source | Cursor, Claude Code, Codex, ChatGPT, macshot, Scroll Reverser, and local Darwin packages |
 
-- **Cross-platform nixpkgs packages:** shell, developer, terminal, AI, and utility tools such as Git, Docker client, Zellij, Python, and Home Manager.
-- **Platform-specific nixpkgs or unstable packages:** macOS applications such as ChatGPT, Chrome, Colima, Maccy, and MacShot; the overlay imports unstable for packages that lag in stable nixpkgs.
-- **Prebuilt agent packages:** `apm`, `ccstatusline`, `claude-desktop`, `grok-bot`, `orca`, and `paperclip` come from `llm-agents.nix` when that system publishes them.
+The exact managed-package table is maintained in [README.md](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md). Platform-specific modules use Home Manager conditionals and `lib.meta.availableOn` where appropriate. For example, Android SDK exports `ANDROID_HOME` and `ANDROID_SDK_ROOT`, while Bitwarden Desktop is enabled only for `aarch64-darwin`.
 
-The overlay also exposes local derivations. Their source versions, URLs, architecture mappings, and hashes live beside each package in `pin.json`.
+The flake also consumes prebuilt AI-agent packages from [llm-agents.nix](https://github.com/numtide/llm-agents.nix) when the selected system provides them.
+
+Local derivations and their build caveats are listed in [[Local Packages]].

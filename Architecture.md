@@ -1,29 +1,24 @@
-## Flake and module flow
-
-The flake pins the stable nixpkgs and Home Manager release branches, imports unstable selectively for newer packages, and adds `pi.nix` and `llm-agents.nix`. `home.nix` discovers every directory below `apps/` and imports it as a Home Manager module. Local derivations are exposed by the overlay in `flake.nix`.
+The flake combines pinned nixpkgs and Home Manager inputs with an overlay for packages that stable nixpkgs does not provide. Home Manager imports every directory under `apps/`, so an app module is added by creating one directory.
 
 ```mermaid
 flowchart LR
-  Inputs["Pinned flake inputs"] --> Pkgs["System package set"]
-  Pkgs --> Overlay["Local package overlay"]
-  Overlay --> Home["Home Manager configuration"]
-  Apps["apps modules"] --> Home
-  Home --> Activation["Packages files launch agents"]
-  Activation --> Desktop["Linux or macOS home"]
+  Inputs["Flake inputs"] --> Systems["System target"]
+  Systems --> Pkgs["nixpkgs plus overlays"]
+  Pkgs --> Modules["apps modules"]
+  Modules --> Home["Home Manager configuration"]
+  Home --> Activation["Activation package"]
 ```
 
-The configuration constructs one Home Manager target per supported system, with a Linux home directory under `/home` and macOS homes under `/Users`. The `llm-agents` package list is filtered by system availability; missing packages are skipped instead of rebuilt locally.
+## Flake and Home Manager Design
 
-Source: [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix), [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
+[flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) defines stable and unstable nixpkgs, Home Manager, `pi.nix`, and `llm-agents.nix`. `mkPkgs` applies the local overlay and Pi overlay. The overlay exposes local derivations such as Darwin application repacks and imports selected unstable packages including Cursor, Claude Code, Codex, ChatGPT, and macshot.
+
+The username is a single flake value. It determines Home Manager attribute names and home directories; the macOS bootstrap script rewrites it in a temporary source copy for the current account.
+
+[home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix) imports all app directories, sets the Home Manager state and session path, and implements macOS application copying. Copied ad-hoc-signed apps are re-signed with the local code-signing identity when a login keychain is available.
 
 ## Supported Systems
 
-| System | Configuration | Notable behavior |
-|---|---|---|
-| x86_64 Linux | `<username>-x86_64-linux` and the default `<username>` target | Linux packages and shell tooling; macOS-only applications are filtered out. |
-| aarch64 macOS | `<username>-aarch64-darwin` | Apple Silicon desktop apps, launchd agents, copied application bundles, and Colima. |
-| x86_64 macOS | `<username>-x86_64-darwin` | Intel-compatible macOS package variants where pins provide them. |
+The flake produces configurations for `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. Linux uses `/home/<username>`; Darwin uses `/Users/<username>`. Packages whose upstream support is narrower are filtered by module or overlay: Android SDK is shared, Bitwarden Desktop is limited to Apple Silicon Darwin, and several GUI repacks are Darwin-only.
 
-The Home Manager modules use `lib.meta.availableOn` or explicit Darwin checks for platform-limited packages. The overlay selects architecture-specific release assets through each package’s `pin.json`; `llm-agents.nix` contributes only attributes available for the selected system.
-
-Source: [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix), [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps).
+`llm-agents.nix` packages are selected only when the requested system exposes them, so unsupported platforms skip those packages rather than using a local substitute.
