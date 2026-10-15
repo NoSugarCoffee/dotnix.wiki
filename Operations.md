@@ -1,34 +1,28 @@
-## Daily workflow
+## Daily commands
 
-The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives the current configuration name from the username, CPU architecture, and operating system. The normal loop is:
+The [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives the current architecture and OS, then targets `<USER>-<arch>-<darwin|linux>`.
 
-```sh
-just update       # refresh flake.lock when desired
-just show         # inspect outputs
-just build        # evaluate and build the activation package
-just switch       # activate the built configuration
-just generations  # inspect rollback points
-```
+| Command | Effect |
+|---|---|
+| `just switch` | Build and apply the current Home Manager configuration. |
+| `just build` | Build the activation package without switching. |
+| `just generations` | List Home Manager generations. |
+| `just show` | Display flake outputs. |
+| `just update` | Update all flake inputs and `flake.lock`. |
 
-`just switch` invokes the Home Manager app from the flake and selects `.<username>-<arch>-<system>`. `just build` does not modify the live home.
-
-## Activation behavior
-
-`home.nix` imports every app directory, enables Home Manager, and on macOS copies application bundles into the configured writable directory. The copy activation uses checksums and store-path markers, removes stale bundles, and re-signs ad-hoc-signed apps with a local login-keychain identity when possible.
-
-The app modules also configure launchd agents for Colima, Albert, Scroll Reverser, and Nix garbage collection, and install managed settings for Codex, Claude Code, and Pi.
-
-Source: [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix), [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile).
+`switch` and `build` call [`scripts/local-flake.sh`](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/local-flake.sh). When the checked-out account and home directory already match `$USER`, it returns the checkout directly. Otherwise it creates a fresh cache copy from Git-tracked files, injects the current account and home path, and returns a `path:` flake reference. New files must be staged before Nix can see them as part of a Git flake.
 
 ## Configuration Boundaries
 
-| Area | Declarative ownership | Machine-local ownership |
-|---|---|---|
-| zsh | Shell program, aliases, completions, and session paths | `~/.zshrc-local` for personal additions |
-| Git | Git and `git-open` packages | `~/.gitconfig` and per-checkout identity via `includeIf` |
-| Codex and Claude Code | Only keys listed in `apps/codex/managed.toml` and `apps/claude-code/settings.nix`; files remain writable | Trust decisions, plugin toggles, and other unlisted settings |
-| ccstatusline | Copyable schema example in its app directory | Live settings under `~/.config/ccstatusline` |
-| asdf | Plugins, versions, shims path, and best-effort activation | Project-specific `.tool-versions` selections |
-| macOS apps | Packages and copied bundle lifecycle | Privacy grants and the login keychain signing identity |
+The repository deliberately separates reproducible defaults from writable or machine-specific state:
 
-Python comes from nixpkgs; asdf manages Go, Node, Java, and Maven. Docker provides the client everywhere, while Colima supplies the macOS VM and starts through launchd.
+- `programs.zsh` is managed. Put private additions in `~/.zshrc-local`; move an existing `~/.zshrc` before the first switch.
+- Git identity is not managed by the public configuration. Keep checkout-specific identity in a hand-written `~/.gitconfig` using conditional includes.
+- Codex and Claude Code settings are seeded and selectively managed so their live files remain writable. Managed keys come from [`apps/codex/managed.toml`](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/codex/managed.toml) and [`apps/claude-code/settings.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/claude-code/settings.nix).
+- asdf installs the configured Go, Node, Java, Maven, and Lark CLI toolchain during activation. Python is provided by nixpkgs.
+- macOS apps are copied out of the store. System-extension bundles go to `/Applications`; other bundles go to `~/Applications/Home Manager Apps`. Signing and bundle ownership are handled by [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
+- Colima is the macOS Docker runtime. Linux Docker daemon management remains a host/system concern.
+
+## Inspecting changes
+
+Use `just build` to evaluate an activation package without changing the active generation, `just show` to inspect outputs, and `just generations` to compare available Home Manager generations before cleanup or rollback.

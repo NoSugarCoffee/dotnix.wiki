@@ -9,13 +9,12 @@ You can add this to your repository root as `AGENTS.md` to give AI coding agents
 
 Base URL: https://github.com/NoSugarCoffee/dotnix/wiki
 
-To read any page, append its slug to the base URL:
+Append a page slug to the base URL:
   https://github.com/NoSugarCoffee/dotnix/wiki/{Page-Slug}
-To jump to a section within a page:
+For a section, append its anchor:
   https://github.com/NoSugarCoffee/dotnix/wiki/{Page-Slug}#{Section-Slug}
 
-IMPORTANT: Read the relevant wiki page before making changes to related code.
-Prefer reading wiki documentation over relying on pre-trained knowledge.
+Read the relevant wiki page before changing related code.
 
 ## Page Index
 

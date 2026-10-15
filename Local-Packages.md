@@ -1,17 +1,23 @@
-The repository has nine local derivations, used where nixpkgs lacks a package or where the upstream bundle needs a platform-specific adaptation. Release-pinned downloads use adjacent `pin.json` files and the shared [release-pin.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/lib/release-pin.nix) helper.
+The local derivations are wired into the overlay in [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) and use [`lib/release-pin.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/lib/release-pin.nix) where release metadata is stored in a per-app `pin.json`.
 
-## Package Implementations
+## Derivations
 
-| Package | Platforms | Source and notable behavior |
+| Package | Platforms | Source and implementation |
 |---|---|---|
-| [agent-access](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/agent-access/package.nix) | Linux, Darwin | Official prebuilt Bitwarden Agent Access archive; Linux receives `autoPatchelfHook` and runtime libraries. |
-| [albert](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/albert/package.nix) | Apple Silicon Darwin | Builds the unstable nixpkgs source with Darwin Qt/CMake adjustments and places `Albert.app` in Applications. |
-| [cida](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/cida/package.nix) | Apple Silicon Darwin | Copies the official notarized DMG app without patching or fixup. |
-| [clash-verge-rev](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/clash-verge-rev/package.nix) | Intel and Apple Silicon Darwin | Repackages official release DMGs with `undmg`; architecture hashes are pinned. |
-| [ego-lite](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/ego-lite/package.nix) | Intel and Apple Silicon Darwin | Repackages the official DMG and wraps the bundled `ego-browser`; runtime selection prefers a writable installed bundle for updater compatibility. |
-| [jetbrains-air](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/jetbrains-air/package.nix) | Apple Silicon Darwin | Extracts the official preview DMG with 7-Zip because its GPT layout is not handled by `undmg`. |
-| [obs-studio](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/obs-studio/package.nix) | Intel and Apple Silicon Darwin | Copies the notarized official DMG app verbatim. The macOS virtual-camera extension cannot install from a Home Manager app link. |
-| [pulsar](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/pulsar/package.nix) | Apple Silicon Darwin | Extracts the release ZIP and sets `PULSAR_PATH` so the app finds its bundle under Home Manager’s app directory. |
-| [scroll-reverser](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/scroll-reverser/package.nix) | Darwin | Extends the nixpkgs package by deleting AppleDouble `._*` sidecars that invalidate the app seal. |
+| `agent-access` | Linux, Intel and Apple Silicon macOS | Bitwarden’s prebuilt `aac` release; Linux binaries use `autoPatchelfHook`. |
+| `albert-darwin` | Apple Silicon macOS | Unstable Albert source adapted for Darwin, Qt6, and a bundled `Albert.app`. |
+| `cida-darwin` | Apple Silicon macOS | Official Cida DMG mounted with `hdiutil` and copied as an app bundle. |
+| `clash-verge-rev-darwin` | Intel and Apple Silicon macOS | Official release DMG unpacked with `undmg`. |
+| `ego-lite-darwin` | Intel and Apple Silicon macOS | Official DMG copied verbatim; `ego-browser` selects the writable installed bundle at runtime. |
+| `jetbrains-air-darwin` | Apple Silicon macOS | JetBrains Air DMG extracted with 7-Zip because its GPT layout is not handled by `undmg`. |
+| `obs-studio-darwin` | Intel and Apple Silicon macOS | Official OBS DMG copied verbatim; its virtual-camera system extension requires `/Applications`. |
+| `pulsar-darwin` | Apple Silicon macOS | Official release ZIP unpacked and wrapped with `PULSAR_PATH` pointing at the bundle. |
+| `scroll-reverser` | Platform support follows nixpkgs | nixpkgs derivation extended to delete AppleDouble `._*` files that invalidate the app seal. |
 
-Most Darwin repacks preserve upstream app bundles and rely on [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix) to copy and, when possible, re-sign ad-hoc applications in `~/Applications/Home Manager Apps`. The overlay wiring for these packages is in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix).
+Each binary release is pinned by version and hash. The release pin helper selects the architecture-specific URL and hash, so a missing platform entry prevents accidental evaluation on unsupported systems. The DMG/ZIP packages are repacks rather than source builds and retain their upstream licenses and provenance metadata.
+
+## Maintenance notes
+
+`release_pins.py` updates the version/hash data for packages whose upstream release metadata is supported. The `apps/*/package.nix` files contain the important runtime caveats: writable app copies for Ego Lite, app placement for OBS, and wrapper/path handling for Pulsar and Albert.
+
+Source: the [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) package files and [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix).

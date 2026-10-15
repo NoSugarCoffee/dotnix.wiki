@@ -1,36 +1,34 @@
 ## Prerequisites
 
-The flake supports Linux and macOS. A working Nix installation with flakes enabled is required for an existing installation; `nix run` supplies Home Manager for the first switch. `just` is available after activation.
+A supported machine needs Nix with flakes and `nix-command` enabled. The repository supplies Home Manager through the flake, so a separate global Home Manager installation is not required. On macOS, the bootstrap path assumes a Determinate Nix daemon and an account able to update its system configuration.
 
-## New macOS Machine
-
-Run the one-line bootstrap from a shell on macOS:
+## New macOS machine
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
 ```
 
-The script installs Nix through the Determinate installer when necessary. If Nix was just installed, open a new terminal and run the command again.
+The script verifies macOS and the CPU architecture, installs Determinate Nix if `nix` is missing, and asks for a new terminal after that installation. Re-running downloads the repository tarball, injects `$USER` and `$HOME` into a temporary copy, configures binary-cache mirrors and the trusted user, checks the daemon, and runs the matching Home Manager configuration.
 
-## Existing Nix Installation
+Open the Tailscale app after switching and approve its VPN/system extension prompts. Move an existing `~/.zshrc` aside before the first switch; local shell additions belong in `~/.zshrc-local`.
 
-Use the system-specific Home Manager target for the current account:
+## Existing Nix installation
 
 ```sh
 # Linux
-nix run .#home-manager -- switch --flake ".#${USER}-x86_64-linux"
+nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-x86_64-linux"
 
 # Apple Silicon macOS
-nix run .#home-manager -- switch --flake ".#${USER}-aarch64-darwin"
+nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-aarch64-darwin"
 
 # Intel macOS
-nix run .#home-manager -- switch --flake ".#${USER}-x86_64-darwin"
+nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-x86_64-darwin"
 ```
 
-After the first switch, `just switch` selects the username and architecture automatically. Move an existing `~/.zshrc` aside before switching because zsh is managed; put machine-local additions in the untracked `~/.zshrc-local`.
+After the first successful setup, `just switch` is the normal entry point. `just build` evaluates the activation package without applying it.
 
 ## Bootstrap Notes
 
-The [bootstrap script](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) checks for Darwin, maps `arm64` or `x86_64` to the matching flake system, downloads the `main` archive without requiring git, and rewrites the single username line to `$USER` in a temporary copy. It then runs the matching Home Manager target and removes the temporary directory on exit.
+[`scripts/bootstrap-macos.sh`](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) is macOS-only and supports `arm64` and `x86_64`. It refuses an existing non-Determinate Nix installation and reports an unreachable daemon instead of attempting a switch. It uses a throwaway tarball copy, so no clone or Git CLI is needed and the repository checkout is not modified.
 
-On mainland-China installations it idempotently adds SJTU, TUNA, and USTC binary-cache mirrors and ensures the account is a trusted user. These steps use `sudo`; the script also restarts `nix-daemon` when daemon configuration changes.
+The script appends China cache mirrors to `/etc/nix/nix.custom.conf`, adds the current user to `extra-trusted-users`, restarts the daemon when those values change, and then invokes Home Manager. These steps require the user’s `sudo` authorization.
