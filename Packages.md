@@ -1,24 +1,23 @@
-The [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) tree is the package inventory and module boundary. Each directory is imported automatically by [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix). Most modules add a nixpkgs package directly; modules use platform filters when a package is only available on one target.
+Package declarations are organized as one Home Manager module per directory under [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps). The module list is discovered automatically by [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
 
-## Categories
+## Package categories
 
-| Category | Cross-platform examples | macOS-only examples | Linux-only examples |
-|---|---|---|---|
-| AI | Codex, Claude Code, Pi, agent-access, Bitwarden CLI | ChatGPT | — |
-| Terminal | Kitty, Zellij, Yazi, zoxide | — | — |
-| Editors | IntelliJ IDEA, Cursor | JetBrains Air, Pulsar | — |
-| Development | Git, GitHub/GitLab CLI, Docker client, asdf, pnpm, Python, Just, Android SDK | Colima | — |
-| Desktop | OBS Studio, Clash Verge Rev | Chrome, Ego Lite, macshot, Maccy, Albert, Cida | CopyQ |
-| Network | — | Tailscale app and CLI | Tailscale CLI and daemon |
+| Category | Examples | Selection |
+|---|---|---|
+| Cross-platform tools | Git, GitHub CLI, Python, Ruby, just, zsh, zellij, yazi | Installed by shared modules on supported targets |
+| AI and agent tools | Codex, Claude Code, Pi, Claude Desktop, APM, Orca, Paperclip | Mostly supplied by nixpkgs, Pi, or `llm-agents.nix` |
+| macOS applications | ChatGPT, Cursor, Cida, DigUp, OBS, Pulsar, JetBrains Air | Darwin-only modules or platform-filtered packages |
+| Linux desktop tools | CopyQ and the Linux Tailscale package | Linux-specific modules |
+| Development environments | Android SDK, asdf runtimes, Docker/Colima, CocoaPods | Conditional modules and activation hooks |
 
-The complete user-facing inventory and links are maintained in [`README.md`](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md). AI packages supplied by `llm-agents.nix` are selected by attribute name and skipped automatically when a target does not provide them.
+The maintained package list and platform split are documented in the [README table](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md#managed-packages).
 
-## Platform behavior
+## Overlays and local derivations
 
-macOS application bundles are copied to a writable Home Manager Applications directory. Bundles containing `Contents/Library/SystemExtensions` are copied to `/Applications`; this currently matters for Tailscale and OBS-related system extensions. macOS packages that are ad-hoc signed can be re-signed during activation to preserve privacy grants across rebuilds.
+The `localPackagesOverlay` in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) exposes local derivations for applications missing from stable nixpkgs or requiring a repack. Most local derivations fetch official release archives, preserve binary provenance, and use architecture-specific pins.
 
-The Android SDK is installed from nixpkgs and exposed through `ANDROID_HOME` and `ANDROID_SDK_ROOT`. Activation links it at the conventional platform path and moves an unmanaged existing directory aside with a timestamp rather than overwriting it.
+[[Local Packages]] lists the local `package.nix` implementations. Tools from `llm-agents.nix` are selected by attribute and platform; missing attributes are skipped automatically.
 
-## Local Packages
+## Application placement
 
-Packages absent or unsuitable in the selected nixpkgs are defined beside their module and connected through the overlay in [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix). See [[Local Packages]] for the derivation and pin details.
+On Darwin, Home Manager copies application bundles after package installation. Normal applications go to `/Applications/Home Manager Apps`. Bundles containing a system extension go to `/Applications`, allowing macOS to activate extensions such as Tailscale VPN or OBS virtual camera support.

@@ -1,23 +1,26 @@
-The local derivations are wired into the overlay in [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) and use [`lib/release-pin.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/lib/release-pin.nix) where release metadata is stored in a per-app `pin.json`.
+Local derivations live beside their Home Manager module and are exposed through the overlay in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix). They use release pins for architecture-specific URLs and hashes where upstream publishes binary archives.
 
-## Derivations
+## Package inventory
 
-| Package | Platforms | Source and implementation |
+| Package | Platforms | Purpose and caveat |
 |---|---|---|
-| `agent-access` | Linux, Intel and Apple Silicon macOS | Bitwarden’s prebuilt `aac` release; Linux binaries use `autoPatchelfHook`. |
-| `albert-darwin` | Apple Silicon macOS | Unstable Albert source adapted for Darwin, Qt6, and a bundled `Albert.app`. |
-| `cida-darwin` | Apple Silicon macOS | Official Cida DMG mounted with `hdiutil` and copied as an app bundle. |
-| `clash-verge-rev-darwin` | Intel and Apple Silicon macOS | Official release DMG unpacked with `undmg`. |
-| `ego-lite-darwin` | Intel and Apple Silicon macOS | Official DMG copied verbatim; `ego-browser` selects the writable installed bundle at runtime. |
-| `jetbrains-air-darwin` | Apple Silicon macOS | JetBrains Air DMG extracted with 7-Zip because its GPT layout is not handled by `undmg`. |
-| `obs-studio-darwin` | Intel and Apple Silicon macOS | Official OBS DMG copied verbatim; its virtual-camera system extension requires `/Applications`. |
-| `pulsar-darwin` | Apple Silicon macOS | Official release ZIP unpacked and wrapped with `PULSAR_PATH` pointing at the bundle. |
-| `scroll-reverser` | Platform support follows nixpkgs | nixpkgs derivation extended to delete AppleDouble `._*` files that invalidate the app seal. |
+| agent-access | Linux and Darwin | Bitwarden Agent Access CLI/SDK from official prebuilt archives |
+| albert-darwin | Apple Silicon macOS | Albert built from unstable nixpkgs with Darwin and Qt path fixes |
+| cida-darwin | Apple Silicon macOS | Notarized Cida DMG repack for translation and text polishing |
+| clash-verge-rev-darwin | Intel and Apple Silicon macOS | Official Clash Verge Rev DMG repack used for the configured proxy |
+| digup-darwin | Apple Silicon macOS | DigUp 0.6.1 DMG repack for on-device content search |
+| ego-lite-darwin | Intel and Apple Silicon macOS | Official browser app repack; wrapper prefers a writable installed bundle for its updater |
+| jetbrains-air-darwin | Apple Silicon macOS | JetBrains Air DMG extraction using 7-Zip |
+| obs-studio-darwin | Intel and Apple Silicon macOS | Official OBS repack; its virtual-camera system extension requires /Applications |
+| pulsar-darwin | Apple Silicon macOS | Official Pulsar release repack with PULSAR_PATH wrapper support |
+| scroll-reverser | Platform supplied by nixpkgs | Removes AppleDouble sidecars from the nixpkgs bundle to preserve its code seal |
 
-Each binary release is pinned by version and hash. The release pin helper selects the architecture-specific URL and hash, so a missing platform entry prevents accidental evaluation on unsupported systems. The DMG/ZIP packages are repacks rather than source builds and retain their upstream licenses and provenance metadata.
+## Build approach
 
-## Maintenance notes
+Most app derivations use stdenvNoCC, fetchurl, and [lib/release-pin.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/lib/release-pin.nix). The pin records the version, source URL, supported systems, and hash. Official DMGs or archives are unpacked, copied into $out/Applications, and generally left unpatched to preserve vendor signatures and notarization.
 
-`release_pins.py` updates the version/hash data for packages whose upstream release metadata is supported. The `apps/*/package.nix` files contain the important runtime caveats: writable app copies for Ego Lite, app placement for OBS, and wrapper/path handling for Pulsar and Albert.
+The [DigUp derivation](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/digup/package.nix) mounts its DMG with macOS `hdiutil`, copies `DigUp.app`, and does not build or fix up the binary. Its pin currently contains an aarch64-Darwin hash, so it is unavailable on Intel macOS.
 
-Source: the [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) package files and [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix).
+## Runtime caveats
+
+Local app bundles are copied by Home Manager after installation. System-extension apps are routed to /Applications; OBS and Tailscale depend on that placement. Ad-hoc-signed bundles can be re-signed by the macOS activation with the local `dotnix local code signing` identity so privacy grants survive rebuilds. Binary-native packages remain tied to the upstream release assets listed in their pin files.

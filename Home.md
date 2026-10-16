@@ -1,26 +1,19 @@
-dotnix is a reproducible Home Manager flake for a personal Linux and macOS workstation. It declares packages, shell configuration, desktop applications, launch agents, and selected tool settings in one repository.
+dotnix is a reproducible Home Manager configuration for personal Linux and macOS environments. It declares packages, shell configuration, application settings, and selected activation tasks in one flake.
 
-## Supported environments
+## What it provides
 
-The flake targets `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. The account name is defined once in [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix); bootstrap and local development copies rewrite that account for the current machine.
+The supported targets are x86_64-linux, aarch64-darwin, and x86_64-darwin. The configuration manages CLI tools, terminal applications, development runtimes, AI-agent tools, browsers, network utilities, and desktop applications. Platform-specific modules are filtered so packages are installed only where their derivations are available.
 
-## Quick Reference
+The public package inventory is summarized in the repository's [managed-packages table](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md#managed-packages).
 
-Use the one-line macOS bootstrap when Nix is absent:
+## Quick path
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
-```
+- New macOS machine: follow [[Getting Started]].
+- Existing installation: use [[Operations]] for `just switch`, builds, generations, tests, and updates.
+- Package and platform design: see [[Architecture]] and [[Packages]].
 
-For an existing checkout, `just switch` applies the current platform configuration. Other useful recipes are `just build`, `just generations`, `just show`, and `just update`; see [[Operations]].
+The account name is centralized in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix). The macOS bootstrap script can inject the current account into a temporary source copy, so a fresh machine does not need a local edit.
 
-The managed inventory spans AI tools, terminals, editors, development utilities, browsers, screen recording, networking, and desktop utilities. macOS application bundles are copied out of the Nix store by the activation logic in [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix); bundles with system extensions are routed to `/Applications`.
+## Configuration model
 
-- First macOS setup: the bootstrap command above.
-- Existing Nix setup: `nix run .#home-manager -- switch --flake .#<user>-<system>`.
-- Daily application: `just switch`.
-- Machine-local shell additions: `~/.zshrc-local`.
-- Machine-local Git identity: a hand-written `~/.gitconfig`.
-- Android SDK path: `$ANDROID_HOME`, linked to the Home Manager package path.
-
-Source: [`README.md`](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md), [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile), and [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
+Every directory under [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) is imported automatically by [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix). Declarative settings are combined with deliberately machine-local state such as checkout-specific Git identity and selected writable AI-tool settings.
