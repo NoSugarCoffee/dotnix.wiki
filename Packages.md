@@ -1,23 +1,16 @@
-Package declarations are organized as one Home Manager module per directory under [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps). The module list is discovered automatically by [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
+The [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) directory is the package inventory: each directory is imported automatically by [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix). Modules cover shared CLI and development tools, AI agents, terminal tools, and platform-specific desktop applications.
 
-## Package categories
+The managed set includes Git and GitHub tooling, Docker clients, asdf runtimes, Python, Ruby, Android SDK, pnpm, just, kitty, zellij, zoxide, yazi, Codex, Claude Code, Pi, and other AI tools. macOS-only modules include Colima, ChatGPT, JetBrains Air, Pulsar, Chrome, Tailscale’s app, Albert, Maccy, Scroll Reverser, Cida, DigUp, and macOS repacks. Linux-only behavior includes CopyQ and the Tailscale daemon path.
 
-| Category | Examples | Selection |
+Platform guards in each module and the flake’s system-filtered package lists prevent unsupported packages from entering a configuration. The README’s [managed package table](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md#managed-packages) is the user-facing inventory.
+
+## External Package Sources
+
+Packages unavailable in stable nixpkgs come from two flake inputs:
+
+| Source | Use | Cache and platform behavior |
 |---|---|---|
-| Cross-platform tools | Git, GitHub CLI, Python, Ruby, just, zsh, zellij, yazi | Installed by shared modules on supported targets |
-| AI and agent tools | Codex, Claude Code, Pi, Claude Desktop, APM, Orca, Paperclip | Mostly supplied by nixpkgs, Pi, or `llm-agents.nix` |
-| macOS applications | ChatGPT, Cursor, Cida, DigUp, OBS, Pulsar, JetBrains Air | Darwin-only modules or platform-filtered packages |
-| Linux desktop tools | CopyQ and the Linux Tailscale package | Linux-specific modules |
-| Development environments | Android SDK, asdf runtimes, Docker/Colima, CocoaPods | Conditional modules and activation hooks |
+| [llm-agents.nix](https://github.com/numtide/llm-agents.nix) | <code>apm</code>, <code>ccstatusline</code>, <code>claude-code</code>, <code>claude-desktop</code>, <code>grok-bot</code>, <code>orca</code>, and <code>paperclip</code> | Prebuilt packages from <code>cache.numtide.com</code>; no Intel macOS package set |
+| [NoSugarCoffee/nur-packages](https://github.com/NoSugarCoffee/nur-packages) | Non-AI packages nixpkgs lacks, especially macOS app repacks | Cached at <code>nosugarcoffee.cachix.org</code>; Intel macOS uses the overlay against nixpkgs 26.05 when needed |
 
-The maintained package list and platform split are documented in the [README table](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md#managed-packages).
-
-## Overlays and local derivations
-
-The `localPackagesOverlay` in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) exposes local derivations for applications missing from stable nixpkgs or requiring a repack. Most local derivations fetch official release archives, preserve binary provenance, and use architecture-specific pins.
-
-[[Local Packages]] lists the local `package.nix` implementations. Tools from `llm-agents.nix` are selected by attribute and platform; missing attributes are skipped automatically.
-
-## Application placement
-
-On Darwin, Home Manager copies application bundles after package installation. Normal applications go to `/Applications/Home Manager Apps`. Bundles containing a system extension go to `/Applications`, allowing macOS to activate extensions such as Tailscale VPN or OBS virtual camera support.
+The <code>llmAgentsPackages</code> list and <code>pkgs.nosugarcoffee</code> namespace are wired in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix). Updating the lock file makes new upstream package revisions available; no package derivations belong in this repository.

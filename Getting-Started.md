@@ -1,24 +1,20 @@
 ## Prerequisites
 
-A macOS bootstrap requires an account with administrator access, an internet connection, and a supported Apple Silicon or Intel Mac. The script installs Determinate Nix when Nix is absent. Existing Nix installations must be Determinate Nix because the bootstrap configures its daemon through `/etc/nix/nix.custom.conf`.
-
-For an existing installation, ensure flakes and the Nix command are enabled. A checkout also needs `just` for the usual workflow.
+The repository supports Linux and macOS with Nix. macOS bootstrap expects a supported Apple Silicon or Intel Mac and a reachable network; existing installations need a working <code>nix</code> command. The configured account is <code>liangliangdai</code> in the checkout, while bootstrap rewrites the account in a temporary source copy for the current macOS user.
 
 ## New macOS machine
 
-Run the bootstrap command:
+Run the remote bootstrap:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
 ```
 
-If Nix was newly installed, open a new terminal and run it again. The script detects the architecture, downloads the repository as a tarball, injects `$USER` and `$HOME` into a temporary copy, configures binary-cache mirrors and trusted-user access, then applies the matching Darwin target.
-
-By default, uncached daemon downloads use the proxy configured in [lib/proxy.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/lib/proxy.nix). If no proxy is available, bootstrap can install and open Clash Verge first, then stop so a subscription and node can be selected. Re-run after the proxy is ready. Use `DOTNIX_DIRECT=1` when downloads should go directly; clear inherited proxy variables when using the piped command.
+It installs Determinate Nix when necessary, configures mirrors and the daemon proxy, and applies the matching Darwin configuration. If the first run only installs Nix, open a new terminal and run the command again. If Clash is not available, use <code>DOTNIX_DIRECT=1</code> or start Clash Verge as instructed by the script.
 
 ## Existing Nix installation
 
-From a checkout, select the target matching the host:
+Run the Home Manager app for the target system:
 
 ```sh
 # Linux
@@ -31,10 +27,8 @@ nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-aarch64
 nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-x86_64-darwin"
 ```
 
-After the first switch, use `just switch` for routine updates. Move an existing `/.zshrc` aside before activation; machine-local shell additions belong in the untracked `/.zshrc-local`.
+After <code>just</code> is available, use <code>just switch</code> for later activations. Move an existing <code>~/.zshrc</code> aside before the first switch; machine-local shell additions belong in the untracked <code>~/.zshrc-local</code>.
 
 #### Bootstrap Notes
 
-The implementation is in [scripts/bootstrap-macos.sh](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh). It validates Darwin and the CPU architecture, enables `nix-command` and flakes through `NIX_CONFIG`, checks for the Determinate daemon, and waits for daemon availability before building.
-
-The script prefers the proxy helper beside a local script checkout and otherwise uses the helper from the downloaded tarball. Its cleanup trap removes the temporary source after the switch. The fork-specific repository and branch are defined near the top of the script; account-specific configuration is injected by [scripts/inject-account.sh](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/inject-account.sh).
+[scripts/bootstrap-macos.sh](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) validates Darwin and CPU architecture, installs Determinate Nix if missing, downloads the repository without requiring git, injects <code>$USER</code> and <code>$HOME</code> into a temporary checkout, and selects the matching <code>aarch64-darwin</code> or <code>x86_64-darwin</code> target. It can configure China mirrors and route uncached daemon downloads through the proxy in [lib/proxy.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/lib/proxy.nix).

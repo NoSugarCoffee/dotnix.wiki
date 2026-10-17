@@ -5,7 +5,7 @@
 - [[Getting Started|Getting-Started]]
   - [[Bootstrap Notes|Getting-Started#Bootstrap-Notes]]
 - [[Packages|Packages]]
-  - [[Local Packages|Local-Packages]]
+  - [[External Package Sources|External-Package-Sources]]
 - [[Operations|Operations]]
   - [[Configuration Boundaries|Operations#Configuration-Boundaries]]
 - [[For Agents|For-Agents]]
