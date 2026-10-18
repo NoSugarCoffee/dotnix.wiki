@@ -1,27 +1,33 @@
-The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives the current account and system from <code>$USER</code>, architecture, and operating system. Its normal recipes are:
+## Routine Commands
+
+The [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) provides the normal interface:
 
 | Command | Purpose |
 |---|---|
-| <code>just switch</code> | Build and activate the current platform configuration |
-| <code>just build</code> | Build the activation package without switching |
-| <code>just generations</code> | List Home Manager generations |
-| <code>just show</code> | Show flake outputs |
-| <code>just update</code> | Update all flake inputs |
-| <code>just test</code> | Run the Python test suite with CI-compatible tools |
-| <code>just nix-proxy</code> | Configure the macOS Nix daemon proxy; requires sudo |
+| `just switch` | Build and apply the Home Manager configuration for the current user, OS, and architecture. |
+| `just build` | Build the configuration without activating it. |
+| `just generations` | List Home Manager generations. |
+| `just show` | Inspect the flake outputs. |
+| `just update` | Update flake inputs and the lock file. |
+| `just test` | Run the Python test suite with the CI toolchain. |
+| `just nix-proxy` | Configure the Nix daemon to route uncached macOS downloads through Clash; this may require `sudo`. |
 
-For a local checkout, <code>just switch</code> uses [scripts/local-flake.sh](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/local-flake.sh) so the account and local source are resolved for the current user. Inspect or build before switching when reviewing changes. Use [scripts/bootstrap-macos.sh](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) only for initial macOS setup or its documented repair paths.
+Use `just build` to validate changes before `just switch`. The CI build targets mirror the Linux and macOS configurations.
 
-#### Configuration Boundaries
+## Nix Garbage Collection
 
-Home Manager owns the zsh configuration, packages, launch agents, application files, and declared tool settings. It imports every directory under [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps), so adding an app module adds it to the configuration.
+[`apps/nix/default.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/nix/default.nix) replaces the default time-based cleanup command with a shared script for systemd and launchd. A weekly timer scans writable user profile directories, keeps the newest two generations of each profile, and then runs `nix-collect-garbage` to remove unreferenced store paths.
 
-Some state intentionally remains machine-local:
+The two-generation limit is applied when the weekly job runs. Generations created since the previous run remain rollback targets until that cleanup occurs. Unwritable or missing profile directories are skipped, so the script can operate across the user profile locations used by Home Manager and Nix.
 
-- Git identity and checkout-specific includes stay in <code>~/.gitconfig</code>.
-- Local shell overrides belong in untracked <code>~/.zshrc-local</code>.
-- Codex and Claude Code settings are seeded and selectively merged; unmanaged keys remain writable.
-- asdf installs pinned Go, Node, Java, Maven, and Lark versions during best-effort activation.
-- macOS app copies, code-signing identity, privacy grants, keychain state, and system extensions depend on the host.
+## Configuration Boundaries
 
-On macOS, uncached Nix downloads use the daemon proxy configured by [lib/proxy.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/lib/proxy.nix). Use <code>DOTNIX_DIRECT=1</code> when direct downloads are required.
+Most packages, shell configuration, launch agents, proxy values, and Home Manager activation behavior are declarative. Some state intentionally remains machine-local:
+
+- Git identity and checkout-specific `includeIf` rules stay in the user’s `~/.gitconfig`.
+- Local shell overrides belong in the untracked `~/.zshrc-local`.
+- Codex and Claude Code settings remain writable; activation manages only selected keys.
+- asdf installs and pins language runtimes during activation, while Python is supplied by nixpkgs.
+- macOS app placement, signing, privacy grants, and system-extension approval depend on the host’s permissions and login keychain.
+
+The source of truth for the account and target selection is [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix); the reusable Home Manager module is [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).

@@ -1,24 +1,26 @@
-The flake separates platform selection, package construction, and Home Manager activation. A single username value drives configuration names and home paths; each supported system receives a matching Home Manager configuration.
+## Overview
+
+dotnix builds Home Manager configurations from a pinned flake for Linux and macOS. The flake combines the stable `nixpkgs` and Home Manager 26.05 inputs with `nixpkgs-unstable` for selected newer tools, `pi.nix` for Pi integration, `llm-agents.nix` for prebuilt AI-agent packages, and the NoSugarCoffee package overlay for packages missing from nixpkgs.
+
+The selected system is passed through `mkPkgs`, which enables unfree packages and applies the external overlays. Each system then receives a Home Manager configuration importing every directory under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps). The lock file records exact revisions and hashes for these inputs, so updates are explicit and reproducible.
 
 ```mermaid
 flowchart LR
-  Inputs["nixpkgs and Home Manager"] --> Flake["flake.nix outputs"]
-  Agents["llm-agents input"] --> Flake
-  NUR["nur-packages input"] --> Overlay["Package overlay"]
-  Unstable["nixpkgs unstable"] --> Overlay
-  Overlay --> Flake
-  Flake --> Home["home.nix and apps modules"]
-  Home --> Activation["Home Manager generation"]
+  Inputs["Pinned flake inputs"] --> Packages["System packages and overlays"]
+  Packages --> Home["Home Manager configuration"]
+  Home --> Target["Linux or macOS user environment"]
 ```
 
-The [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) inputs stable nixpkgs 26.05, an unstable nixpkgs overlay for selected tools, Home Manager, pi.nix, <code>llm-agents</code>, and <code>nur-packages</code>. <code>extraPackagesOverlay</code> exposes <code>pkgs.nosugarcoffee</code> and selected unstable packages. AI package names are filtered against the selected system, so unavailable builds are skipped rather than rebuilt locally.
+See [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix), [`flake.lock`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock), and [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
 
-[home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix) imports every directory under <code>apps/</code>. Each app module can contribute packages, configuration, activation, and launch agents. On macOS, activation copies application bundles, routes bundles with system extensions to <code>/Applications</code>, and preserves privacy grants by re-signing eligible copies with a local identity.
+## Supported Systems
 
-#### Supported Systems
+The flake exposes these targets:
 
-- <code>x86_64-linux</code>: Linux Home Manager configuration, including Linux-supported AI agents and CLI tools.
-- <code>aarch64-darwin</code>: Apple Silicon macOS configuration with macOS applications and external repacks.
-- <code>x86_64-darwin</code>: Intel macOS configuration; packages absent from external caches can build through the overlay against nixpkgs 26.05.
+| Target | Home path | Platform behavior |
+|---|---|---|
+| `x86_64-linux` | `/home/<user>` | Linux Home Manager configuration; Linux-only services and packages are available. |
+| `aarch64-darwin` | `/Users/<user>` | Apple Silicon macOS configuration, including macOS apps and launchd agents. |
+| `x86_64-darwin` | `/Users/<user>` | Intel macOS configuration; packages unavailable for Intel are filtered or built through the package overlay when supported. |
 
-System-specific package availability is selected in the flake and individual [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) modules.
+`mkHomeConfiguration` creates named outputs such as `<username>-x86_64-linux`, `<username>-aarch64-darwin`, and `<username>-x86_64-darwin`. The `username` value is declared once in `flake.nix`; the macOS bootstrap can rewrite it in a temporary copy for the current account.
