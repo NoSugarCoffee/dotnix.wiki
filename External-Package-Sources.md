@@ -1,10 +1,9 @@
-Two flake inputs provide packages that stable nixpkgs does not carry:
+Packages missing from stable Nixpkgs are supplied by dedicated flake inputs and overlays.
 
-| Input | Packages | Platform behavior |
+| Source | Role | Platforms and cache |
 |---|---|---|
-| [llm-agents.nix](https://github.com/numtide/llm-agents.nix) | APM, ccstatusline, Claude Code, Claude Desktop, Grok Bot, Orca, Paperclip | Uses its own nixpkgs-unstable pin and cache; no Intel macOS builds |
-| [NoSugarCoffee/nur-packages](https://github.com/NoSugarCoffee/nur-packages) | macOS repacks and other non-AI packages | Uses <code>nosugarcoffee.cachix.org</code>; Intel Mac builds through the overlay against nixpkgs 26.05 |
+| `llm-agents` (`github:numtide/llm-agents.nix`) | Prebuilt AI-agent packages selected by `llmAgentsPackages`: `apm`, `ccstatusline`, `claude-code`, `claude-desktop`, `grok-bot`, `orca`, and `paperclip`. | Ships Linux and Apple Silicon builds; Intel macOS has no package set. Cached on `cache.numtide.com`. |
+| `nur-packages` (`github:NoSugarCoffee/nur-packages`) | Project-maintained repacks and packages absent from or Linux-only in Nixpkgs, exposed under `pkgs.nosugarcoffee`. | Prebuilt for supported systems and cached on `nosugarcoffee.cachix.org`; Intel macOS falls back to the overlay against Nixpkgs 26.05. |
+| `nixpkgs-unstable` | Newer selected packages, including `macshot`, `code-cursor`, `codex`, and `chatgpt`, overlaid into the otherwise stable package set. | Evaluated for each supported system with unfree packages enabled. |
 
-The [flake](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) exposes the first input through <code>llmAgentsPackages</code>, filtering package names against the selected system. The second appears under <code>pkgs.nosugarcoffee</code>, with an overlay fallback for systems not served by its binary package set.
-
-The package lists are intentionally kept outside this repository. Update [flake.lock](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock) to consume newer revisions; do not add local <code>package.nix</code> derivations here.
+The external inputs intentionally do not follow the repository’s Nixpkgs pin: their own package revisions must match their caches. `nix flake update` refreshes the lock file; no package derivations belong in this repository.

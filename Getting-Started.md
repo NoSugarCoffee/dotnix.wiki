@@ -1,34 +1,27 @@
-## Prerequisites
+## Installation and First Switch
 
-The repository supports Linux and macOS with Nix. macOS bootstrap expects a supported Apple Silicon or Intel Mac and a reachable network; existing installations need a working <code>nix</code> command. The configured account is <code>liangliangdai</code> in the checkout, while bootstrap rewrites the account in a temporary source copy for the current macOS user.
+### New macOS machine
 
-## New macOS machine
-
-Run the remote bootstrap:
+The bootstrap script installs Determinate Nix when necessary, downloads a temporary copy of the repository, injects the current `$USER` and `$HOME`, configures caches and mirrors, and applies the matching Darwin target:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
 ```
 
-It installs Determinate Nix when necessary, configures mirrors and the daemon proxy, and applies the matching Darwin configuration. If the first run only installs Nix, open a new terminal and run the command again. If Clash is not available, use <code>DOTNIX_DIRECT=1</code> or start Clash Verge as instructed by the script.
-
-## Existing Nix installation
-
-Run the Home Manager app for the target system:
+The script may stop after installing Nix; open a new terminal and run the printed command again. If Clash is unavailable, use the direct recovery path:
 
 ```sh
-# Linux
-nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-x86_64-linux"
-
-# Apple Silicon
-nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-aarch64-darwin"
-
-# Intel Mac
-nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-x86_64-darwin"
+env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY \
+  -u all_proxy -u ALL_PROXY DOTNIX_DIRECT=1 \
+  curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
 ```
 
-After <code>just</code> is available, use <code>just switch</code> for later activations. Move an existing <code>~/.zshrc</code> aside before the first switch; machine-local shell additions belong in the untracked <code>~/.zshrc-local</code>.
+### Existing Nix installation
 
-#### Bootstrap Notes
+From a checkout with flakes enabled, run the output matching the machine, or use `just switch` after `just` is installed. On macOS, open Clash Verge and approve Tailscale’s VPN/system extension after the first switch. On Linux, ensure the host runs `tailscaled` before using `tailscale up`.
 
-[scripts/bootstrap-macos.sh](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) validates Darwin and CPU architecture, installs Determinate Nix if missing, downloads the repository without requiring git, injects <code>$USER</code> and <code>$HOME</code> into a temporary checkout, and selects the matching <code>aarch64-darwin</code> or <code>x86_64-darwin</code> target. It can configure China mirrors and route uncached daemon downloads through the proxy in [lib/proxy.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/lib/proxy.nix).
+## Bootstrap Notes
+
+Bootstrap is macOS-only and accepts arm64 or x86_64. It avoids git by fetching a branch tarball, rewrites account values in a temporary source tree, and removes that tree on exit. It requires the Determinate Nix daemon, adds mainland China mirrors and the NUR cache, and configures trusted-user access.
+
+The proxy helper determines whether to enable Clash, start an existing app, or proceed directly. `DOTNIX_DIRECT=1` clears shell proxy variables and removes proxy routing when necessary.

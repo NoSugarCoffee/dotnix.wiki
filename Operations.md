@@ -1,33 +1,19 @@
-## Routine Commands
+The `justfile` derives `CONFIG` from `$USER` and the host architecture, then runs the matching Home Manager output.
 
-The [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) provides the normal interface:
-
-| Command | Purpose |
+| Command | Effect |
 |---|---|
-| `just switch` | Build and apply the Home Manager configuration for the current user, OS, and architecture. |
-| `just build` | Build the configuration without activating it. |
+| `just switch` | Build and activate the current platform configuration using `scripts/local-flake.sh`. |
+| `just build` | Build the activation package without switching. |
 | `just generations` | List Home Manager generations. |
-| `just show` | Inspect the flake outputs. |
-| `just update` | Update flake inputs and the lock file. |
-| `just test` | Run the Python test suite with the CI toolchain. |
-| `just nix-proxy` | Configure the Nix daemon to route uncached macOS downloads through Clash; this may require `sudo`. |
+| `just show` | Display flake outputs. |
+| `just update` | Update all flake inputs and `flake.lock`. |
+| `just test` | Run the Python test suite with the same shell utilities used by CI. |
+| `just nix-proxy` | Configure Nix daemon proxy routing on macOS; requires sudo. |
 
-Use `just build` to validate changes before `just switch`. The CI build targets mirror the Linux and macOS configurations.
-
-## Nix Garbage Collection
-
-[`apps/nix/default.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/nix/default.nix) replaces the default time-based cleanup command with a shared script for systemd and launchd. A weekly timer scans writable user profile directories, keeps the newest two generations of each profile, and then runs `nix-collect-garbage` to remove unreferenced store paths.
-
-The two-generation limit is applied when the weekly job runs. Generations created since the previous run remain rollback targets until that cleanup occurs. Unwritable or missing profile directories are skipped, so the script can operate across the user profile locations used by Home Manager and Nix.
+A normal change is made in an app module or shared Nix/Python helper, checked with `just test` and `just build`, then applied with `just switch`. CI builds Linux and macOS targets and runs lint/tests.
 
 ## Configuration Boundaries
 
-Most packages, shell configuration, launch agents, proxy values, and Home Manager activation behavior are declarative. Some state intentionally remains machine-local:
+Nix owns packages, shell setup, launch agents, app placement, and declared configuration keys. `apps/codex` and `apps/claude-code` seed writable settings and reset only managed keys; trust decisions, plugin toggles, conversations, and other user-owned values remain local. Pi settings are merged similarly.
 
-- Git identity and checkout-specific `includeIf` rules stay in the user’s `~/.gitconfig`.
-- Local shell overrides belong in the untracked `~/.zshrc-local`.
-- Codex and Claude Code settings remain writable; activation manages only selected keys.
-- asdf installs and pins language runtimes during activation, while Python is supplied by nixpkgs.
-- macOS app placement, signing, privacy grants, and system-extension approval depend on the host’s permissions and login keychain.
-
-The source of truth for the account and target selection is [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix); the reusable Home Manager module is [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
+The shell is managed, while machine-local shell additions belong in an untracked `~/.zshrc-local`. Git identity remains hand-written because include paths are checkout-specific. asdf manages pinned Go, Node, Java, and Maven versions; Python comes from Nixpkgs. On macOS, Colima provides the Docker VM and the Nix daemon can route uncached downloads through Clash.

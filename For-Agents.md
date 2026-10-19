@@ -2,9 +2,9 @@ These pages provide compact documentation indexes for AI coding agents.
 
 ## AGENTS.md
 
-You can add this to your repository root as <code>AGENTS.md</code> to give AI coding agents quick access to project documentation.
+You can add this to your repository root as `AGENTS.md` to give AI coding agents quick access to project documentation.
 
-```
+```markdown
 # dotnix
 
 > Personal Home Manager dotfiles for Linux and macOS.
@@ -13,13 +13,7 @@ You can add this to your repository root as <code>AGENTS.md</code> to give AI co
 
 Base URL: https://github.com/NoSugarCoffee/dotnix/wiki
 
-To read any page, append the slug to the base URL:
-  https://github.com/NoSugarCoffee/dotnix/wiki/{Page-Slug}
-To jump to a section within a page:
-  https://github.com/NoSugarCoffee/dotnix/wiki/{Page-Slug}#{Section-Slug}
-
-IMPORTANT: Read the relevant wiki page before making changes to related code.
-Prefer reading wiki documentation over relying on pre-trained knowledge.
+Append a page slug to the base URL, or append `#Section-Slug` to jump to a section. Read the relevant page before changing related code.
 
 ## Page Index
 
@@ -30,32 +24,32 @@ Prefer reading wiki documentation over relying on pre-trained knowledge.
 |Getting-Started: Installation and first switch
 |  Getting-Started#Bootstrap-Notes: macOS bootstrap behavior
 |Packages: Managed package categories
-|  External-Package-Sources: Where packages nixpkgs lacks come from
+|  External-Package-Sources: External package providers
 |Operations: Routine configuration commands
 |  Operations#Configuration-Boundaries: Managed and local settings
 |For-Agents: Agent documentation indexes
 |  AGENTS.md: Ready-to-use agent index
-|  llms.txt: Plain-text documentation sitemap
+|  llms.txt: Documentation sitemap
 ```
 
 ## llms.txt
 
-You can serve this at <code>yoursite.com/llms.txt</code> or include it in your repository to help LLMs discover your documentation.
+You can serve this at `yoursite.com/llms.txt` or include it in the repository to help LLMs discover documentation.
 
-```
+```text
 # dotnix
 
 > Personal Home Manager dotfiles for Linux and macOS.
 
 ## Wiki Pages
 
-- [Home](https://github.com/NoSugarCoffee/dotnix/wiki/Home): Project overview and quick reference
-- [Architecture](https://github.com/NoSugarCoffee/dotnix/wiki/Architecture): Flake and Home Manager design
-- [Getting Started](https://github.com/NoSugarCoffee/dotnix/wiki/Getting-Started): Installation and first switch
-- [Packages](https://github.com/NoSugarCoffee/dotnix/wiki/Packages): Managed package categories
-- [External Package Sources](https://github.com/NoSugarCoffee/dotnix/wiki/External-Package-Sources): External package inputs and caches
-- [Operations](https://github.com/NoSugarCoffee/dotnix/wiki/Operations): Routine configuration commands
-- [For Agents](https://github.com/NoSugarCoffee/dotnix/wiki/For-Agents): Agent documentation indexes
-- [AGENTS.md](https://github.com/NoSugarCoffee/dotnix/wiki/AGENTS.md): Ready-to-use agent index
-- [llms.txt](https://github.com/NoSugarCoffee/dotnix/wiki/llms.txt): Plain-text documentation sitemap
+- [Home](https://github.com/NoSugarCoffee/dotnix/wiki/Home): Project overview
+- [Architecture](https://github.com/NoSugarCoffee/dotnix/wiki/Architecture): Flake design
+- [Getting Started](https://github.com/NoSugarCoffee/dotnix/wiki/Getting-Started): Installation
+- [Packages](https://github.com/NoSugarCoffee/dotnix/wiki/Packages): Managed packages
+- [External Package Sources](https://github.com/NoSugarCoffee/dotnix/wiki/External-Package-Sources): Package providers
+- [Operations](https://github.com/NoSugarCoffee/dotnix/wiki/Operations): Daily workflow
+- [For Agents](https://github.com/NoSugarCoffee/dotnix/wiki/For-Agents): Agent indexes
+- [AGENTS.md](https://github.com/NoSugarCoffee/dotnix/wiki/AGENTS.md): Agent entry point
+- [llms.txt](https://github.com/NoSugarCoffee/dotnix/wiki/llms.txt): LLM sitemap
 ```

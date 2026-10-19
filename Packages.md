@@ -1,16 +1,13 @@
-The [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) directory is the package inventory: each directory is imported automatically by [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix). Modules cover shared CLI and development tools, AI agents, terminal tools, and platform-specific desktop applications.
+The `apps/` tree is the package inventory: each directory is imported automatically by `home.nix` and contributes packages, configuration, launch agents, or activation steps.
 
-The managed set includes Git and GitHub tooling, Docker clients, asdf runtimes, Python, Ruby, Android SDK, pnpm, just, kitty, zellij, zoxide, yazi, Codex, Claude Code, Pi, and other AI tools. macOS-only modules include Colima, ChatGPT, JetBrains Air, Pulsar, Chrome, Tailscale’s app, Albert, Maccy, Scroll Reverser, Cida, DigUp, and macOS repacks. Linux-only behavior includes CopyQ and the Tailscale daemon path.
+Packages fall into three groups:
 
-Platform guards in each module and the flake’s system-filtered package lists prevent unsupported packages from entering a configuration. The README’s [managed package table](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md#managed-packages) is the user-facing inventory.
+| Category | Examples |
+|---|---|
+| Cross-platform | Git, GitHub and GitLab CLIs, Docker client, asdf, Python, Ruby, pnpm, just, Kitty, Zellij, Yazi, zoxide, Cursor, IntelliJ IDEA, AI agents, and OBS. |
+| macOS-specific | ChatGPT, Colima, CocoaPods, Chrome, macshot, JetBrains Air, Pulsar, Tailscale app, Albert, Maccy, Scroll Reverser, Cida, and DigUp. |
+| Linux-specific | CopyQ and the Linux Tailscale CLI/daemon package. |
 
-## External Package Sources
+Platform filtering uses Nix package availability and `pkgs.stdenv.isDarwin` where behavior differs. Tailscale uses `tailscale-gui` plus a high-priority wrapper that executes the CLI from inside the macOS app bundle; Linux receives `pkgs.tailscale`.
 
-Packages unavailable in stable nixpkgs come from two flake inputs:
-
-| Source | Use | Cache and platform behavior |
-|---|---|---|
-| [llm-agents.nix](https://github.com/numtide/llm-agents.nix) | <code>apm</code>, <code>ccstatusline</code>, <code>claude-code</code>, <code>claude-desktop</code>, <code>grok-bot</code>, <code>orca</code>, and <code>paperclip</code> | Prebuilt packages from <code>cache.numtide.com</code>; no Intel macOS package set |
-| [NoSugarCoffee/nur-packages](https://github.com/NoSugarCoffee/nur-packages) | Non-AI packages nixpkgs lacks, especially macOS app repacks | Cached at <code>nosugarcoffee.cachix.org</code>; Intel macOS uses the overlay against nixpkgs 26.05 when needed |
-
-The <code>llmAgentsPackages</code> list and <code>pkgs.nosugarcoffee</code> namespace are wired in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix). Updating the lock file makes new upstream package revisions available; no package derivations belong in this repository.
+AI-agent packages are collected in `flake.nix` and passed to `apps/llm-agents`. Imperative user extensions, such as Pi extensions, are installed by activation because they are writable machine state rather than Nix store packages.

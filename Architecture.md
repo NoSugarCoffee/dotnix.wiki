@@ -1,26 +1,22 @@
-## Overview
+The flake builds Home Manager configurations for `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. A single username in `flake.nix` determines the configuration attribute, home directory, and default `just` target. `home.nix` discovers every directory under `apps/` and imports it as a Home Manager module.
 
-dotnix builds Home Manager configurations from a pinned flake for Linux and macOS. The flake combines the stable `nixpkgs` and Home Manager 26.05 inputs with `nixpkgs-unstable` for selected newer tools, `pi.nix` for Pi integration, `llm-agents.nix` for prebuilt AI-agent packages, and the NoSugarCoffee package overlay for packages missing from nixpkgs.
-
-The selected system is passed through `mkPkgs`, which enables unfree packages and applies the external overlays. Each system then receives a Home Manager configuration importing every directory under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps). The lock file records exact revisions and hashes for these inputs, so updates are explicit and reproducible.
+The package graph is split between the stable Nixpkgs pin, an unstable pin for selected newer packages, `pi.nix`, the prebuilt `llm-agents` input, and the project’s `nur-packages` input. Both external package sets retain their own pins so their binary caches can match.
 
 ```mermaid
 flowchart LR
-  Inputs["Pinned flake inputs"] --> Packages["System packages and overlays"]
-  Packages --> Home["Home Manager configuration"]
-  Home --> Target["Linux or macOS user environment"]
+  Inputs[Flake inputs] --> Overlay[Package overlays]
+  Overlay --> Pkgs[Platform package set]
+  Pkgs --> Modules[apps modules]
+  Modules --> Home[Home Manager configuration]
+  Home --> Target[Linux or macOS activation]
 ```
-
-See [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix), [`flake.lock`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock), and [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
 
 ## Supported Systems
 
-The flake exposes these targets:
+| Target | Behavior |
+|---|---|
+| `x86_64-linux` | Linux Home Manager profile; Tailscale supplies the CLI and `tailscaled` must be managed by the host OS. |
+| `aarch64-darwin` | Apple Silicon macOS profile with macOS applications, launchd integrations, and Darwin-specific package filtering. |
+| `x86_64-darwin` | Intel macOS profile; packages absent from the external caches build against the stable 26.05 pin where supported. |
 
-| Target | Home path | Platform behavior |
-|---|---|---|
-| `x86_64-linux` | `/home/<user>` | Linux Home Manager configuration; Linux-only services and packages are available. |
-| `aarch64-darwin` | `/Users/<user>` | Apple Silicon macOS configuration, including macOS apps and launchd agents. |
-| `x86_64-darwin` | `/Users/<user>` | Intel macOS configuration; packages unavailable for Intel are filtered or built through the package overlay when supported. |
-
-`mkHomeConfiguration` creates named outputs such as `<username>-x86_64-linux`, `<username>-aarch64-darwin`, and `<username>-x86_64-darwin`. The `username` value is declared once in `flake.nix`; the macOS bootstrap can rewrite it in a temporary copy for the current account.
+On Darwin, `home.activation.copyApps` routes bundles containing `Contents/Library/SystemExtensions` to `/Applications`, including Tailscale and OBS. Other app bundles remain under the Home Manager application directory.

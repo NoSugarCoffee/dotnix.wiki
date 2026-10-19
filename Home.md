@@ -1,18 +1,20 @@
-dotnix is a reproducible [Home Manager](https://github.com/nix-community/home-manager) configuration for Linux and macOS, pinned to nixpkgs and Home Manager 26.05. It declares packages, shell setup, application configuration, launch agents, and activation behavior in one flake.
+dotnix is a reproducible Home Manager configuration for personal desktop tools on Linux and macOS. The flake pins Nixpkgs and Home Manager 26.05, selects the target from the host platform, and imports one module per application.
 
-## Capabilities
+## Quick Reference
 
-The configuration targets x86_64-linux, aarch64-darwin, and x86_64-darwin. It installs shared command-line tools and AI agents, platform-specific desktop applications, asdf-managed runtimes, Android tooling, and proxy-aware Nix behavior. macOS application bundles are copied and, where needed, placed in <code>/Applications</code> for system extensions.
+The first switch can be run directly with the platform-specific flake output:
 
-See [[Getting Started]] for installation and [[Operations]] for the daily workflow.
+```sh
+# Linux
+nix run .#home-manager -- switch --flake .#$(nix eval --raw .#username)-x86_64-linux
 
-#### Quick Reference
+# Apple Silicon macOS
+nix run .#home-manager -- switch --flake .#$(nix eval --raw .#username)-aarch64-darwin
 
-- First macOS setup: <code>curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash</code>
-- Apply the current platform: <code>just switch</code>
-- Build without activation: <code>just build</code>
-- Inspect outputs: <code>just show</code>
-- Run tests: <code>just test</code>
-- Update inputs: <code>just update</code>
+# Intel macOS
+nix run .#home-manager -- switch --flake .#$(nix eval --raw .#username)-x86_64-darwin
+```
 
-The command recipes are defined in [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile), the platform graph in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix), and shared activation in [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
+After `just` is available, `just switch` applies the current configuration. `just build` evaluates the activation package without changing the machine, while `just test` runs the Python activation tests. See [[Getting Started]] and [[Operations]] for setup and routine workflows.
+
+The managed package set includes terminal tools, editors, development tools, browsers, AI agents, screens, network utilities, and platform-specific desktop applications. macOS app bundles are copied into `~/Applications/Home Manager Apps`; bundles containing system extensions are placed in `/Applications` so macOS can activate them.
