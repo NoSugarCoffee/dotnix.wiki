@@ -1,9 +1,10 @@
-Packages missing from stable Nixpkgs are supplied by dedicated flake inputs and overlays.
+Packages absent from the stable nixpkgs release are supplied by dedicated flake inputs rather than local package definitions.
 
-| Source | Role | Platforms and cache |
-|---|---|---|
-| `llm-agents` (`github:numtide/llm-agents.nix`) | Prebuilt AI-agent packages selected by `llmAgentsPackages`: `apm`, `ccstatusline`, `claude-code`, `claude-desktop`, `grok-bot`, `orca`, and `paperclip`. | Ships Linux and Apple Silicon builds; Intel macOS has no package set. Cached on `cache.numtide.com`. |
-| `nur-packages` (`github:NoSugarCoffee/nur-packages`) | Project-maintained repacks and packages absent from or Linux-only in Nixpkgs, exposed under `pkgs.nosugarcoffee`. | Prebuilt for supported systems and cached on `nosugarcoffee.cachix.org`; Intel macOS falls back to the overlay against Nixpkgs 26.05. |
-| `nixpkgs-unstable` | Newer selected packages, including `macshot`, `code-cursor`, `codex`, and `chatgpt`, overlaid into the otherwise stable package set. | Evaluated for each supported system with unfree packages enabled. |
+| Source | Used for | Platform behavior | Cache |
+| --- | --- | --- | --- |
+| [llm-agents.nix](https://github.com/numtide/llm-agents.nix) | `apm`, `ccstatusline`, `claude-code`, `claude-desktop`, `grok-bot`, `orca`, and `paperclip` | Packages are selected only when the input exports them for the target system; x86_64-darwin has no llm-agents packages | `cache.numtide.com` |
+| [nur-packages](https://github.com/NoSugarCoffee/nur-packages) | Packages nixpkgs lacks or ships only for Linux, especially macOS application repacks | Exposed under `pkgs.nosugarcoffee`; x86_64-darwin uses the overlay against dotnix’s nixpkgs 26.05 when a native package set is unavailable | `nosugarcoffee.cachix.org` |
 
-The external inputs intentionally do not follow the repository’s Nixpkgs pin: their own package revisions must match their caches. `nix flake update` refreshes the lock file; no package derivations belong in this repository.
+These inputs intentionally keep their own nixpkgs pins. Matching their locked revisions is required for their prebuilt binaries to substitute from the corresponding cache. The current [flake.lock](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock) records the exact revisions and hashes used by the configuration.
+
+The stable flake package set also overlays selected packages from nixpkgs-unstable, including `macshot`, `code-cursor`, `codex`, and `chatgpt`, because the stable release can lag upstream or omit a target platform.

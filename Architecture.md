@@ -1,22 +1,25 @@
-The flake builds Home Manager configurations for `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. A single username in `flake.nix` determines the configuration attribute, home directory, and default `just` target. `home.nix` discovers every directory under `apps/` and imports it as a Home Manager module.
+dotnix is a flake-driven Home Manager configuration. The flake selects a supported system, imports stable and unstable package sets, applies external overlays, and builds a Home Manager configuration from the shared [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix) module.
 
-The package graph is split between the stable Nixpkgs pin, an unstable pin for selected newer packages, `pi.nix`, the prebuilt `llm-agents` input, and the project’s `nur-packages` input. Both external package sets retain their own pins so their binary caches can match.
+The dependency and configuration flow is:
 
-```mermaid
+`mermaid
 flowchart LR
-  Inputs[Flake inputs] --> Overlay[Package overlays]
-  Overlay --> Pkgs[Platform package set]
-  Pkgs --> Modules[apps modules]
-  Modules --> Home[Home Manager configuration]
-  Home --> Target[Linux or macOS activation]
-```
+  Inputs["flake inputs"] --> Packages["system package sets"]
+  Packages --> Home["Home Manager modules"]
+  Home --> Outputs["homeConfigurations and apps"]
+  Inputs --> Outputs
+`
+
+`flake.nix` pins nixpkgs 26.05, nixpkgs-unstable, Home Manager release 26.05, pi.nix, llm-agents, and nur-packages. Home Manager receives the selected package set plus the target username, home directory, and platform-filtered AI-agent packages.
 
 ## Supported Systems
 
-| Target | Behavior |
-|---|---|
-| `x86_64-linux` | Linux Home Manager profile; Tailscale supplies the CLI and `tailscaled` must be managed by the host OS. |
-| `aarch64-darwin` | Apple Silicon macOS profile with macOS applications, launchd integrations, and Darwin-specific package filtering. |
-| `x86_64-darwin` | Intel macOS profile; packages absent from the external caches build against the stable 26.05 pin where supported. |
+dotnix exposes three systems:
 
-On Darwin, `home.activation.copyApps` routes bundles containing `Contents/Library/SystemExtensions` to `/Applications`, including Tailscale and OBS. Other app bundles remain under the Home Manager application directory.
+| System | Home directory | Notable behavior |
+| --- | --- | --- |
+| `x86_64-linux` | `/home/<username>` | Default Linux configuration and CLI package set |
+| `aarch64-darwin` | `/Users/<username>` | Apple Silicon macOS configuration |
+| `x86_64-darwin` | `/Users/<username>` | Intel macOS configuration; unsupported external packages are filtered or built through the configured overlay |
+
+The same module graph is used on each target. Individual app modules gate packages and launch agents by platform, while the flake filters AI-agent attributes that are absent for the selected system. macOS-specific application placement and activation behavior is implemented by [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
