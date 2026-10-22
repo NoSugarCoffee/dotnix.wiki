@@ -1,20 +1,20 @@
-dotnix is a reproducible Home Manager configuration for personal desktop tools on Linux and macOS. The flake pins Nixpkgs and Home Manager 26.05, selects the target from the host platform, and imports one module per application.
+## Overview
+
+dotnix is a reproducible Home Manager flake for Linux and macOS. It declares packages, shell configuration, application settings, launch agents, and activation behavior in version-controlled Nix modules, pinned to nixpkgs and Home Manager 26.05.
+
+Targets are x86_64 Linux, Apple Silicon macOS, and Intel macOS. New macOS machines can use [`scripts/bootstrap-macos.sh`](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh); existing Nix installations can follow [[Getting Started]]. Every directory under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) is imported automatically.
 
 ## Quick Reference
 
-The first switch can be run directly with the platform-specific flake output:
+| Task | Command |
+|---|---|
+| First macOS setup | `curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh \| bash` |
+| Apply configuration | `just switch` |
+| Build without switching | `just build` |
+| List generations | `just generations` |
+| Update inputs | `just update` |
+| Show outputs | `just show` |
+| Run tests | `just test` |
+| Configure macOS daemon proxy | `just nix-proxy` |
 
-```sh
-# Linux
-nix run .#home-manager -- switch --flake .#$(nix eval --raw .#username)-x86_64-linux
-
-# Apple Silicon macOS
-nix run .#home-manager -- switch --flake .#$(nix eval --raw .#username)-aarch64-darwin
-
-# Intel macOS
-nix run .#home-manager -- switch --flake .#$(nix eval --raw .#username)-x86_64-darwin
-```
-
-After `just` is available, `just switch` applies the current configuration. `just build` evaluates the activation package without changing the machine, while `just test` runs the Python activation tests. See [[Getting Started]] and [[Operations]] for setup and routine workflows.
-
-The managed package set includes terminal tools, editors, development tools, browsers, AI agents, screens, network utilities, and platform-specific desktop applications. macOS app bundles are copied into `~/Applications/Home Manager Apps`; bundles containing system extensions are placed in `/Applications` so macOS can activate them.
+See [[Packages]] for the managed inventory and [[Operations]] for routine workflows. Proxy values are in [`lib/proxy.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/lib/proxy.nix).

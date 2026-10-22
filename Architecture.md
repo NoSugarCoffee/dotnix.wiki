@@ -1,25 +1,24 @@
-dotnix is a flake-driven Home Manager configuration. The flake selects a supported system, imports stable and unstable package sets, applies external overlays, and builds a Home Manager configuration from the shared [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix) module.
+## System Design
 
-The dependency and configuration flow is:
+[`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) composes pinned inputs, platform package sets, overlays, and one Home Manager configuration per system. [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix) discovers every directory under `apps/`, so adding an app module adds it to the configuration.
 
-`mermaid
+```mermaid
 flowchart LR
-  Inputs["flake inputs"] --> Packages["system package sets"]
-  Packages --> Home["Home Manager modules"]
-  Home --> Outputs["homeConfigurations and apps"]
-  Inputs --> Outputs
-`
+  Inputs["Flake inputs"] --> Packages["Platform packages"]
+  Packages --> Home["home.nix"]
+  Apps["apps modules"] --> Home
+  Home --> Config["Home Manager configuration"]
+  Config --> Switch["Build or switch"]
+```
 
-`flake.nix` pins nixpkgs 26.05, nixpkgs-unstable, Home Manager release 26.05, pi.nix, llm-agents, and nur-packages. Home Manager receives the selected package set plus the target username, home directory, and platform-filtered AI-agent packages.
+The package overlays and external providers are described in [[External Package Sources]]. The flake passes the selected username, home directory, and filtered AI-agent packages to Home Manager modules.
 
 ## Supported Systems
 
-dotnix exposes three systems:
+| System | Configuration | Behavior |
+|---|---|---|
+| `x86_64-linux` | `<username>-x86_64-linux` | Linux packages and data files; host services remain outside Home Manager. |
+| `aarch64-darwin` | `<username>-aarch64-darwin` | macOS packages, launchd agents, app bundles, and system-extension placement. |
+| `x86_64-darwin` | `<username>-x86_64-darwin` | Intel macOS; unsupported packages are filtered or built through the configured overlay. |
 
-| System | Home directory | Notable behavior |
-| --- | --- | --- |
-| `x86_64-linux` | `/home/<username>` | Default Linux configuration and CLI package set |
-| `aarch64-darwin` | `/Users/<username>` | Apple Silicon macOS configuration |
-| `x86_64-darwin` | `/Users/<username>` | Intel macOS configuration; unsupported external packages are filtered or built through the configured overlay |
-
-The same module graph is used on each target. Individual app modules gate packages and launch agents by platform, while the flake filters AI-agent attributes that are absent for the selected system. macOS-specific application placement and activation behavior is implemented by [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
+The username is defined once in `flake.nix`. macOS bootstrap rewrites it in a throwaway source copy. During activation, ordinary app bundles go to `~/Applications/Home Manager Apps`; bundles containing system extensions go to `/Applications` so macOS can activate them.
