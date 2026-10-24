@@ -1,19 +1,14 @@
-## Package Providers
+## Package Sources
 
-External providers stay separate from the stable nixpkgs/Home Manager pins so their own revisions and binary caches remain compatible.
+The configuration uses nixpkgs for ordinary packages and overlays two sources for packages that are missing from the stable release or are distributed as prebuilt application binaries. The source wiring lives in [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix); exact revisions are pinned in [`flake.lock`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock).
 
-| Source | Purpose | Platform behavior | Cache |
+| Source | Used for | Platform behavior | Cache |
 |---|---|---|---|
-| [`llm-agents.nix`](https://github.com/numtide/llm-agents.nix), input `llm-agents` | `apm`, `ccstatusline`, `claude-code`, `claude-desktop`, `grok-bot`, `orca`, and `paperclip` | The module filters names to packages shipped for the selected system; no Intel macOS packages. | `cache.numtide.com` |
-| [`NoSugarCoffee/nur-packages`](https://github.com/NoSugarCoffee/nur-packages), input `nur-packages` | Packages nixpkgs lacks or ships only for Linux, especially macOS repacks | Exposed as `pkgs.nosugarcoffee`; Intel macOS falls back to its overlay against nixpkgs 26.05 when needed. | `nosugarcoffee.cachix.org` |
-| `nixpkgs-unstable` | Newer selected packages such as `macshot`, `code-cursor`, `codex`, and `chatgpt` | Imported per system and overlaid into the main package set. | Nixpkgs substituters |
+| [`llm-agents.nix`](https://github.com/numtide/llm-agents.nix) | `apm`, `ccstatusline`, `claude-code`, `claude-desktop`, `grok-bot`, `orca`, and `paperclip` | The flake filters the list by attributes available for the selected system; Intel macOS has no packages from this source. | `cache.numtide.com` |
+| [`NoSugarCoffee/nur-packages`](https://github.com/NoSugarCoffee/nur-packages) | macOS repacks and other packages nixpkgs lacks or ships only for Linux | Exposed as `pkgs.nosugarcoffee`; prebuilt for the systems it supports. On `x86_64-darwin`, the overlay builds supported packages against the pinned 26.05 set. | `nosugarcoffee.cachix.org` |
 
-## Flake Wiring
+The `llm-agents` package list is declared in `llmAgentsPackages` and uses only names present for the target system. This keeps platform gaps explicit without adding local derivations. The NUR overlay is installed under its own namespace so modules can use optional attributes without replacing nixpkgs packages.
 
-[`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) intentionally does not make `llm-agents` or `nur-packages` follow this repository’s nixpkgs. Their packages are built against their own pins, and matching revisions are needed for cache hits.
+## Updating Inputs
 
-`extraPackagesOverlay` exposes NUR packages under `pkgs.nosugarcoffee` and selects only packages available on the target platform. Home Manager receives a filtered `llmAgentsPackages` list through `extraSpecialArgs`.
-
-## Updating
-
-Use `just update` or `nix flake update` to update all locked inputs. The scheduled workflow opens a PR for [`flake.lock`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock); CI must pass before it merges. When an external provider is appropriate, no package definition is added here.
+Run `just update` or `nix flake update` to refresh the lock file. The automated flake-update workflow opens a pull request; CI must pass before the update is merged. Package availability and cache behavior follow the revisions recorded in the lock file.
