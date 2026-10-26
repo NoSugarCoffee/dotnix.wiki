@@ -1,23 +1,22 @@
-## Package Categories
+dotnix organizes managed software as one Home Manager module per directory under `apps/`. The README groups the resulting packages by purpose:
 
-The [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) modules add packages and may declare configuration, launch agents, or activation logic. The README contains the complete managed-package table.
-
-| Category | Examples | Availability |
+| Category | Cross-platform examples | Platform-specific examples |
 |---|---|---|
-| AI and coding | Codex, Claude Code, Claude Desktop, pi, agent-access, and related agents | Mostly cross-platform; some agents omit Intel macOS. |
-| Terminal and development | Kitty, zellij, zoxide, yazi, Git, CLIs, Docker client, asdf, language tools | Primarily cross-platform, with platform-specific behavior. |
-| Editors and browsers | IntelliJ IDEA, Cursor, JetBrains Air, Pulsar, Chrome, ego-lite | Several macOS-only desktop applications. |
-| Network and screen | Clash Verge Rev, Tailscale, OBS Studio, macshot | Availability varies by platform. |
-| Utilities | Albert, Maccy, CopyQ, Scroll Reverser, cida, DigUp | Split between macOS and Linux. |
+| AI | Codex, Claude Code, Pi, APM, Orca, Paperclip | ChatGPT on macOS |
+| Terminal | Kitty, Zellij, Zoxide, Yazi, ripgrep | — |
+| Development | Git, GitHub CLI, Docker client, asdf, Python, Ruby, Android SDK | Colima and CocoaPods on macOS |
+| Editors | IntelliJ IDEA, Cursor | JetBrains Air and Pulsar on macOS |
+| Network and screen | Clash Verge Rev, OBS Studio | Tailscale and MacShot on macOS |
+| Utilities | — | Albert, Maccy, Cida, DigUp on macOS; CopyQ on Linux |
 
-Modules use `lib.meta.availableOn` and optional attributes so unsupported packages do not enter a system configuration. macOS app bundles are copied during activation, with system-extension bundles routed to `/Applications`.
+Platform-specific modules use Home Manager conditions and optional package attributes. The `ripgrep` module puts `rg` on the user PATH. macOS modules also configure launchd agents and application handling where needed.
 
-## External Package Sources
+#### External Package Sources
 
-Packages absent from stable nixpkgs come from the providers in [[External Package Sources]]. This repository does not add local `package.nix` definitions for those packages.
+Packages are intentionally split by origin:
 
-## Clash Verge Routing
+- **nixpkgs:** the default source for ordinary packages, pinned to 26.05.
+- **llm-agents:** prebuilt AI-agent packages selected by `llmAgentsPackages` in `flake.nix`. Missing system attributes are skipped; Intel macOS has no llm-agents packages.
+- **NoSugarCoffee/nur-packages:** exposed as `pkgs.nosugarcoffee` for packages nixpkgs lacks or ships only for Linux, including macOS repacks. Its overlay builds unsupported Intel packages against the repository's 26.05 pin.
 
-[`apps/clash-verge-rev/default.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/clash-verge-rev/default.nix) installs Clash Verge Rev where supported, links a managed global [`Merge.yaml`](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/clash-verge-rev/Merge.yaml), and exports both lowercase and uppercase proxy variables.
-
-The global rules keep Tailscale and selected Feishu/Lark domains direct, send the `cn` geosite direct, and route all remaining traffic through `PROXY`. The file is a read-only Nix-store link and is not editable from the Clash Verge GUI. The endpoint and `NO_PROXY` exclusions come from [`lib/proxy.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/lib/proxy.nix).
+The README-managed package table is the user-facing inventory; the app modules are the source of activation and configuration details.

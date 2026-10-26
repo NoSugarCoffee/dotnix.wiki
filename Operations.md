@@ -1,19 +1,33 @@
-The `justfile` derives `CONFIG` from `$USER` and the host architecture, then runs the matching Home Manager output.
+## Common commands
 
-| Command | Effect |
+Run these recipes from the repository root:
+
+| Command | Purpose |
 |---|---|
-| `just switch` | Build and activate the current platform configuration using `scripts/local-flake.sh`. |
-| `just build` | Build the activation package without switching. |
-| `just generations` | List Home Manager generations. |
-| `just show` | Display flake outputs. |
-| `just update` | Update all flake inputs and `flake.lock`. |
-| `just test` | Run the Python test suite with the same shell utilities used by CI. |
-| `just nix-proxy` | Configure Nix daemon proxy routing on macOS; requires sudo. |
+| `just switch` | Build and activate the current user's configuration |
+| `just build` | Build the activation package without switching |
+| `just generations` | List Home Manager generations |
+| `just show` | Display flake outputs |
+| `just update` | Update all flake inputs |
+| `just test` | Run the Python tests with the GNU tools used by CI |
+| `just nix-proxy` | Configure daemon proxy routing on macOS; requires sudo |
 
-A normal change is made in an app module or shared Nix/Python helper, checked with `just test` and `just build`, then applied with `just switch`. CI builds Linux and macOS targets and runs lint/tests.
+The recipes derive `USER`, architecture, and the Darwin/Linux target automatically. `switch` and `build` use `scripts/local-flake.sh` so local account injection can be used without changing the tracked username.
 
-## Configuration Boundaries
+## Update workflow
 
-Nix owns packages, shell setup, launch agents, app placement, and declared configuration keys. `apps/codex` and `apps/claude-code` seed writable settings and reset only managed keys; trust decisions, plugin toggles, conversations, and other user-owned values remain local. Pi settings are merged similarly.
+Routine changes are made in an app module under `apps/<name>/`. The module is imported automatically by `home.nix`. Run `just build` to validate an activation package, `just test` for the Python suite, and `just switch` to activate it.
 
-The shell is managed, while machine-local shell additions belong in an untracked `~/.zshrc-local`. Git identity remains hand-written because include paths are checkout-specific. asdf manages pinned Go, Node, Java, and Maven versions; Python comes from Nixpkgs. On macOS, Colima provides the Docker VM and the Nix daemon can route uncached downloads through Clash.
+Flake inputs are pinned in `flake.lock`; `just update` refreshes them. The repository also has a daily workflow that opens an input-update PR and relies on CI before squash merging.
+
+#### Configuration Boundaries
+
+Declarative configuration includes packages, shell setup, launchd/systemd user jobs, Nix settings, app placement, and selected tool settings. Each app module owns its related package and activation behavior.
+
+Some state intentionally remains local:
+
+- `~/.zshrc-local` is for machine-specific shell settings; an existing `~/.zshrc` should be moved aside before the first switch.
+- Git identity is kept in a hand-written `~/.gitconfig`, with an optional untracked local include.
+- Codex and Claude Code settings remain writable. A switch seeds missing files and manages only declared keys.
+- asdf manages pinned Go, Node.js, Java, and Maven versions; Python comes from nixpkgs.
+- macOS applications may need user approval for Accessibility, Screen Recording, VPN, or system extensions after switching.

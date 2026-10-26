@@ -1,20 +1,36 @@
-## Overview
+dotnix is a declarative Home Manager flake for reproducible Linux and macOS environments. It manages packages, dotfiles, launch services, and tool settings from one version-controlled configuration.
 
-dotnix is a reproducible Home Manager flake for Linux and macOS. It declares packages, shell configuration, application settings, launch agents, and activation behavior in version-controlled Nix modules, pinned to nixpkgs and Home Manager 26.05.
+## Supported platforms
 
-Targets are x86_64 Linux, Apple Silicon macOS, and Intel macOS. New macOS machines can use [`scripts/bootstrap-macos.sh`](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh); existing Nix installations can follow [[Getting Started]]. Every directory under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) is imported automatically.
+The flake exposes Home Manager configurations for x86_64 Linux, Apple Silicon macOS, and Intel macOS. AI-agent packages that are unavailable on Intel macOS are skipped automatically.
 
-## Quick Reference
+## Quick links
 
-| Task | Command |
-|---|---|
-| First macOS setup | `curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh \| bash` |
-| Apply configuration | `just switch` |
-| Build without switching | `just build` |
-| List generations | `just generations` |
-| Update inputs | `just update` |
-| Show outputs | `just show` |
-| Run tests | `just test` |
-| Configure macOS daemon proxy | `just nix-proxy` |
+- [[Getting Started]] covers first installation and switching.
+- [[Packages]] summarizes the managed tools and external package sources.
+- [[Operations]] documents routine commands and machine-local boundaries.
 
-See [[Packages]] for the managed inventory and [[Operations]] for routine workflows. Proxy values are in [`lib/proxy.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/lib/proxy.nix).
+#### Quick Reference
+
+Apply the current platform configuration:
+
+```sh
+just switch
+```
+
+Build without activating it, inspect outputs, or list generations:
+
+```sh
+just build
+just show
+just generations
+```
+
+Update pinned inputs and run the test suite:
+
+```sh
+just update
+just test
+```
+
+The flake keeps the account name in one place, `flake.nix`, while macOS bootstrap rewrites it in a temporary source copy for the current user.

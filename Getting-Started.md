@@ -1,27 +1,36 @@
-## Installation and First Switch
+## New macOS machine
 
-### New macOS machine
-
-The bootstrap script installs Determinate Nix when necessary, downloads a temporary copy of the repository, injects the current `$USER` and `$HOME`, configures caches and mirrors, and applies the matching Darwin target:
+The bootstrap script is intended for a new Mac and does not require a clone or Git. It installs Determinate Nix when absent, downloads the repository tarball, injects the current account into a temporary copy, and applies the architecture-specific configuration.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
 ```
 
-The script may stop after installing Nix; open a new terminal and run the printed command again. If Clash is unavailable, use the direct recovery path:
+If Nix was installed by that run, open a new terminal and run the command again. If the configured proxy is unavailable, bootstrap installs and opens Clash Verge first; import a subscription, select a node whose mixed port matches `lib/proxy.nix`, and rerun.
+
+To bypass proxy setup, use `DOTNIX_DIRECT=1` and clear inherited proxy variables when necessary:
 
 ```sh
-env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY \
-  -u all_proxy -u ALL_PROXY DOTNIX_DIRECT=1 \
-  curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
+env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u all_proxy -u ALL_PROXY \
+  curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | \
+  env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u all_proxy -u ALL_PROXY DOTNIX_DIRECT=1 bash
 ```
 
-### Existing Nix installation
+## Existing Nix installation
 
-From a checkout with flakes enabled, run the output matching the machine, or use `just switch` after `just` is installed. On macOS, open Clash Verge and approve Tailscale’s VPN/system extension after the first switch. On Linux, ensure the host runs `tailscaled` before using `tailscale up`.
+From a checkout, select the username exported by the flake and the target system:
 
-## Bootstrap Notes
+```sh
+nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-x86_64-linux"
+nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-aarch64-darwin"
+```
 
-Bootstrap is macOS-only and accepts arm64 or x86_64. It avoids git by fetching a branch tarball, rewrites account values in a temporary source tree, and removes that tree on exit. It requires the Determinate Nix daemon, adds mainland China mirrors and the NUR cache, and configures trusted-user access.
+Use `x86_64-darwin` for Intel Macs. Once `just` is available, `just switch` selects the current user and platform automatically.
 
-The proxy helper determines whether to enable Clash, start an existing app, or proceed directly. `DOTNIX_DIRECT=1` clears shell proxy variables and removes proxy routing when necessary.
+#### Bootstrap Notes
+
+Bootstrap accepts only Darwin hosts and maps `arm64` to `aarch64-darwin` and `x86_64` to `x86_64-darwin`. It requires the Determinate daemon on an existing installation, adds cache mirrors and trusted-user configuration, and waits for the daemon before continuing.
+
+It downloads a throwaway tarball copy, rewrites the username and home directory with `scripts/inject-account.sh`, then uses the current account's target. The temporary directory is removed on exit.
+
+The daemon routes uncached downloads through the proxy configured in `lib/proxy.nix`. `DOTNIX_DIRECT=1` skips or removes that routing. The script may stop after opening an initial Clash Verge bundle when no proxy is listening.

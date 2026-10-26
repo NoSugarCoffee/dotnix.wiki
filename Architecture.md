@@ -1,30 +1,24 @@
-## System Design
+dotnix is assembled as a flake around nixpkgs 26.05 and Home Manager 26.05. The flake creates one Home Manager configuration per supported system and passes the selected package set plus account paths into `home.nix`.
 
-dotnix is a flake-backed Home Manager configuration. The flake pins the stable `nixos-26.05` package set, a separate unstable package set for selected newer tools, Home Manager, `pi.nix`, and two external package sources. Each supported system is evaluated independently, then receives one Home Manager configuration importing every directory under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps).
+The package set combines stable nixpkgs, an unstable overlay for selected newer tools, the `pi.nix` overlay, NoSugarCoffee's package overlay, and the separately pinned `llm-agents` package set.
 
-The main data flow is:
+This flow shows how a system-specific configuration is assembled:
 
 ```mermaid
 flowchart LR
-  Inputs["Pinned flake inputs"] --> Packages["Platform package set"]
-  Packages --> Modules["Home Manager modules"]
-  Modules --> Config["Home configuration"]
-  Config --> Activation["Build or switch"]
-  Sources["External package sources"] --> Packages
+  Inputs["flake inputs"] --> Pkgs["system package set"]
+  Pkgs --> Home["home.nix"]
+  Home --> Apps["apps modules"]
+  Apps --> Activation["Home Manager activation"]
+  Activation --> Machine["Linux or macOS home"]
 ```
 
-[`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) creates `pkgs` with the stable set, the `nur-packages` overlay, and the `pi.nix` overlay. Selected packages from `nixpkgs-unstable` are added through the same overlay. The resulting package set is passed to Home Manager together with the account name and home directory.
+#### Supported Systems
 
-[`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix) discovers app modules dynamically: every directory in `apps/` is imported. Modules contribute packages, configuration files, launch agents, and activation logic. The macOS activation path also routes application bundles with system extensions to `/Applications`; ordinary bundles go to the Home Manager application directory.
-
-The exact input revisions and transitive dependencies are recorded in [`flake.lock`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock).
-
-## Supported Systems
-
-| System | Home directory | Platform-specific behavior |
+| System | Configuration | Platform behavior |
 |---|---|---|
-| `x86_64-linux` | `/home/<username>` | Linux packages and services; host-managed services such as `tailscaled` remain outside Home Manager. |
-| `aarch64-darwin` | `/Users/<username>` | macOS applications, launchd agents, app copying, and Apple Silicon package variants. |
-| `x86_64-darwin` | `/Users/<username>` | Intel macOS configuration; packages unavailable for Intel are skipped or built through the configured overlay when supported. |
+| x86_64-linux | `<username>-x86_64-linux` | Linux packages and systemd user services |
+| aarch64-darwin | `<username>-aarch64-darwin` | macOS apps, launchd agents, and system-extension placement |
+| x86_64-darwin | `<username>-x86_64-darwin` | Intel macOS; packages absent from upstream caches may build locally |
 
-The username is defined once in the flake and used to form the `homeConfigurations` attributes. The macOS bootstrap script can rewrite account-specific lines in a temporary checkout before the first switch.
+`home.nix` imports every directory under `apps/`, so adding an app module adds it to the configuration automatically. macOS app bundles are copied to the Home Manager Apps directory; bundles containing system extensions are routed to `/Applications` so macOS can activate them.
