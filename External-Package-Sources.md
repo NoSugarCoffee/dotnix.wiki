@@ -1,13 +1,18 @@
-The flake uses separate package sources because no single nixpkgs revision provides every managed tool or every platform build.
+## Package sources outside nixpkgs
 
-| Source | Role | Systems and cache |
+The flake keeps packages missing from stable nixpkgs in two inputs. Both inputs retain their own nixpkgs pins because cache hits depend on matching the upstream build graph.
+
+| Source | Contents | Platform and cache |
 |---|---|---|
-| nixpkgs 26.05 | Base packages and Home Manager's package set | All supported systems; standard Nix substituters |
-| nixpkgs-unstable | Selected newer packages such as MacShot, Cursor, Codex, and ChatGPT | Selected systems through the overlay |
-| llm-agents.nix | APM, ccstatusline, Claude Code, Claude Desktop, Grok Bot, Orca, and Paperclip | Linux and Apple Silicon macOS where published; `cache.numtide.com` |
-| NoSugarCoffee/nur-packages | Missing or Linux-only packages, especially macOS application repacks | Published systems use `nosugarcoffee.cachix.org`; Intel macOS builds locally against 26.05 |
-| pi.nix | Pi coding agent and its dependencies | Through the Pi overlay and `pi.cachix.org` |
+| [`llm-agents.nix`](https://github.com/numtide/llm-agents.nix) | `apm`, `ccstatusline`, `claude-code`, `claude-desktop`, `grok-bot`, `orca`, `paperclip` | Ships prebuilt packages for supported systems; cached at `cache.numtide.com`. Intel macOS has no package set and names are skipped. |
+| [`NoSugarCoffee/nur-packages`](https://github.com/NoSugarCoffee/nur-packages) | macOS repacks and other packages nixpkgs lacks | Prebuilt for supported systems; cached at `nosugarcoffee.cachix.org`. Intel macOS uses its overlay against this flake’s 26.05 packages. |
 
-The `llm-agents` input keeps its own nixpkgs pin so its cache remains usable. The NoSugarCoffee overlay similarly keeps its own pin. The selected package set filters packages by system availability instead of defining local replacements.
+`llmAgentsPackages` in [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) filters the AI names by the selected system. Other modules consume optional packages through `pkgs.nosugarcoffee`, so unsupported attributes do not break evaluation.
 
-On macOS, bootstrap adds the NoSugarCoffee cache at the daemon level before the first switch. The Home Manager Nix module manages the per-user substituter order, including regional mirrors, Pi, nix-community, Numtide, NoSugarCoffee, and cache.nixos.org.
+Update both sources with:
+
+```sh
+nix flake update
+```
+
+No package derivation is added to this repository for these cases; package changes belong in the external NUR repository.

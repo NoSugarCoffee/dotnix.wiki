@@ -1,36 +1,20 @@
-dotnix is a declarative Home Manager flake for reproducible Linux and macOS environments. It manages packages, dotfiles, launch services, and tool settings from one version-controlled configuration.
+## Overview
 
-## Supported platforms
+dotnix is a reproducible Home Manager flake for personal Linux and macOS environments. It declares packages, dotfiles, shell configuration, launch agents, and selected tool settings as code, with a single username source in `flake.nix`.
 
-The flake exposes Home Manager configurations for x86_64 Linux, Apple Silicon macOS, and Intel macOS. AI-agent packages that are unavailable on Intel macOS are skipped automatically.
+The supported targets are x86_64-linux, aarch64-darwin, and x86_64-darwin. The main entry points are the [quick-start instructions](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md#-quick-start) and the [daily commands](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md#-commands).
 
-## Quick links
+## Quick Reference
 
-- [[Getting Started]] covers first installation and switching.
-- [[Packages]] summarizes the managed tools and external package sources.
-- [[Operations]] documents routine commands and machine-local boundaries.
-
-#### Quick Reference
-
-Apply the current platform configuration:
+The usual lifecycle is:
 
 ```sh
-just switch
+just switch       # apply the current platform configuration
+just build        # build without activating
+just generations  # list Home Manager generations
+just show         # inspect flake outputs
+just update       # update inputs
+just test         # run the Python test suite
 ```
 
-Build without activating it, inspect outputs, or list generations:
-
-```sh
-just build
-just show
-just generations
-```
-
-Update pinned inputs and run the test suite:
-
-```sh
-just update
-just test
-```
-
-The flake keeps the account name in one place, `flake.nix`, while macOS bootstrap rewrites it in a temporary source copy for the current user.
+For a new Mac, run the [bootstrap script](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) from the README. Use `just nix-proxy` only when the macOS Nix daemon needs its uncached downloads routed through Clash; it requires sudo.

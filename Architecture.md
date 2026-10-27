@@ -1,24 +1,26 @@
-dotnix is assembled as a flake around nixpkgs 26.05 and Home Manager 26.05. The flake creates one Home Manager configuration per supported system and passes the selected package set plus account paths into `home.nix`.
+## Flake and Home Manager design
 
-The package set combines stable nixpkgs, an unstable overlay for selected newer tools, the `pi.nix` overlay, NoSugarCoffee's package overlay, and the separately pinned `llm-agents` package set.
-
-This flow shows how a system-specific configuration is assembled:
+The flake pins stable nixpkgs and Home Manager to 26.05, adds unstable nixpkgs for selected newer packages, and exposes one Home Manager configuration for each supported system. `home.nix` imports every directory under `apps/`, so an app module can provide packages, configuration, activation, or launch agents.
 
 ```mermaid
 flowchart LR
-  Inputs["flake inputs"] --> Pkgs["system package set"]
-  Pkgs --> Home["home.nix"]
-  Home --> Apps["apps modules"]
-  Apps --> Activation["Home Manager activation"]
-  Activation --> Machine["Linux or macOS home"]
+  Inputs["Pinned flake inputs"] --> Overlay["Package overlays"]
+  Overlay --> Pkgs["System package set"]
+  Pkgs --> Modules["apps modules"]
+  Modules --> Home["Home Manager configuration"]
+  Home --> Activation["Build or switch"]
 ```
 
-#### Supported Systems
+`flake.nix` derives the account name, home directory, and target system together. `justfile` constructs a target from `$USER` plus the host architecture and OS; the macOS bootstrap can inject the current account into a temporary source copy without changing the checkout.
 
-| System | Configuration | Platform behavior |
+External packages are namespaced instead of vendored here: `llm-agents` supplies prebuilt AI tools where available, while `nur-packages` supplies the project’s other missing packages and macOS repacks. Their own pins and caches are intentionally independent of this flake’s nixpkgs pin.
+
+## Supported Systems
+
+| Target | Configuration | Platform behavior |
 |---|---|---|
-| x86_64-linux | `<username>-x86_64-linux` | Linux packages and systemd user services |
-| aarch64-darwin | `<username>-aarch64-darwin` | macOS apps, launchd agents, and system-extension placement |
-| x86_64-darwin | `<username>-x86_64-darwin` | Intel macOS; packages absent from upstream caches may build locally |
+| `x86_64-linux` | `<username>-x86_64-linux` | Linux packages and services; Tailscale’s daemon remains host-managed. |
+| `aarch64-darwin` | `<username>-aarch64-darwin` | Apple Silicon apps, launchd jobs, app copying, and system-extension placement. |
+| `x86_64-darwin` | `<username>-x86_64-darwin` | Intel macOS; packages unavailable for Intel are skipped or built through the NUR overlay. |
 
-`home.nix` imports every directory under `apps/`, so adding an app module adds it to the configuration automatically. macOS app bundles are copied to the Home Manager Apps directory; bundles containing system extensions are routed to `/Applications` so macOS can activate them.
+The [flake outputs](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) filter optional packages by platform. macOS app bundles with system extensions are copied to `/Applications`; other Home Manager apps go to `~/Applications/Home Manager Apps`.
