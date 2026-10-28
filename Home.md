@@ -1,20 +1,21 @@
 ## Overview
 
-dotnix is a reproducible Home Manager flake for personal Linux and macOS environments. It declares packages, dotfiles, shell configuration, launch agents, and selected tool settings as code, with a single username source in `flake.nix`.
+`dotnix` is a reproducible Home Manager flake for personal Linux and macOS environments. It declares packages, shell configuration, desktop applications, launch agents, and selected tool settings as code, using nixpkgs/Home Manager 26.05.
 
-The supported targets are x86_64-linux, aarch64-darwin, and x86_64-darwin. The main entry points are the [quick-start instructions](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md#-quick-start) and the [daily commands](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md#-commands).
+The supported targets are `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. A macOS bootstrap can install Determinate Nix, configure caches and proxy behavior, and apply the matching Home Manager configuration without first cloning the repository.
+
+See [[Getting Started]] for installation and [[Operations]] for the normal maintenance workflow.
 
 ## Quick Reference
 
-The usual lifecycle is:
+| Goal | Command |
+|---|---|
+| Apply the current configuration | `just switch` |
+| Build without activating | `just build` |
+| Inspect generations | `just generations` |
+| Inspect flake outputs | `just show` |
+| Update inputs | `just update` |
+| Run tests | `just test` |
+| Configure the macOS Nix daemon proxy | `just nix-proxy` |
 
-```sh
-just switch       # apply the current platform configuration
-just build        # build without activating
-just generations  # list Home Manager generations
-just show         # inspect flake outputs
-just update       # update inputs
-just test         # run the Python test suite
-```
-
-For a new Mac, run the [bootstrap script](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) from the README. Use `just nix-proxy` only when the macOS Nix daemon needs its uncached downloads routed through Clash; it requires sudo.
+The [README](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md) contains the managed-package inventory and machine-specific notes. The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) defines the commands.

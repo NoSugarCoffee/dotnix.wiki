@@ -1,3 +1,1 @@
-## Agent documentation indexes
-
-This section contains compact entry points for AI coding agents. [[AGENTS.md]] provides a drop-in repository index, while [[llms.txt]] lists the wiki pages as a machine-readable sitemap.
+These pages provide compact documentation indexes for AI coding agents. Use [[AGENTS.md]] for a drop-in repository index and [[llms.txt]] for a plain-text sitemap.
