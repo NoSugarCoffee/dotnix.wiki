@@ -1,29 +1,24 @@
-## Installation
+## Existing Nix Installation
 
-### New macOS machine
-
-Run the bootstrap script from a terminal:
+From a checkout, run the target matching the host:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
-```
-
-The script selects `aarch64-darwin` or `x86_64-darwin` from `uname -m`, installs Determinate Nix when needed, downloads a temporary source tree, injects the current account, and applies Home Manager. If Nix was just installed, open a new terminal and run the command again.
-
-### Existing Nix installation
-
-Use the target matching the host architecture and account reported by `nix eval`:
-
-```sh
+# Linux
 nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-x86_64-linux"
+
+# Apple Silicon macOS
 nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-aarch64-darwin"
+
+# Intel macOS
 nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-x86_64-darwin"
 ```
 
-After the first activation, `just switch` is the usual entry point. Move an existing `~/.zshrc` aside before activation; local shell additions belong in an untracked `~/.zshrc-local`.
+After installation, `just switch` derives the same configuration from `$USER`, architecture, and operating system.
 
 ## Bootstrap Notes
 
-[`bootstrap-macos.sh`](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) is macOS-only and uses no clone or git checkout. It configures China mirrors, the NUR cache, trusted-user settings, and the Nix daemon proxy when required. It can install Clash Verge first when uncached downloads need a proxy but no proxy is listening.
+[`scripts/bootstrap-macos.sh`](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) is for macOS. It validates the architecture, installs Determinate Nix when needed, downloads a temporary source tarball without Git, injects the current account, configures cache mirrors and trusted-user settings, and applies the matching Darwin target.
 
-Use `DOTNIX_DIRECT=1` when downloads should go directly or a TUN/system VPN already supplies routing. When a configured proxy is unavailable, bootstrap opens an existing Clash Verge app or reports the exact re-run command instead of proceeding with a broken daemon route.
+The first run may stop after installing Clash Verge when no proxy is listening. Import a subscription, select a node whose mixed port matches `lib/proxy.nix`, and rerun. Set `DOTNIX_DIRECT=1` to skip proxy routing and use direct uncached downloads. If Nix was newly installed, open a new terminal and rerun the bootstrap command.
+
+The script also handles the daemon proxy configuration used for uncached downloads. It removes proxy environment variables in direct mode and uses a temporary checkout, which is deleted after activation.

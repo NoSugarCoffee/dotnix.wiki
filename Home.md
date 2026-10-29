@@ -1,21 +1,29 @@
 ## Overview
 
-`dotnix` is a reproducible Home Manager flake for personal Linux and macOS environments. It declares packages, shell configuration, desktop applications, launch agents, and selected tool settings as code, using nixpkgs/Home Manager 26.05.
+dotnix is a reproducible Home Manager flake for Linux and macOS. It keeps packages, shell setup, application configuration, launch agents, and selected activation logic in version control, with targets for x86_64-linux, Apple Silicon macOS, and Intel macOS.
 
-The supported targets are `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. A macOS bootstrap can install Determinate Nix, configure caches and proxy behavior, and apply the matching Home Manager configuration without first cloning the repository.
+The supported baseline is nixpkgs and Home Manager 26.05. A normal update is applied with `just switch`; a new Mac can use the remote bootstrap script.
 
-See [[Getting Started]] for installation and [[Operations]] for the normal maintenance workflow.
+## Quick Start
+
+For a new Mac, run:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
+```
+
+For an existing Nix installation, select the target matching the machine and run Home Manager, or use `just switch` from a checkout. The account name is centralized in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix).
 
 ## Quick Reference
 
-| Goal | Command |
+| Command | Purpose |
 |---|---|
-| Apply the current configuration | `just switch` |
-| Build without activating | `just build` |
-| Inspect generations | `just generations` |
-| Inspect flake outputs | `just show` |
-| Update inputs | `just update` |
-| Run tests | `just test` |
-| Configure the macOS Nix daemon proxy | `just nix-proxy` |
+| `just switch` | Build and activate the current platform configuration |
+| `just build` | Build the activation package without switching |
+| `just generations` | List Home Manager generations |
+| `just show` | Inspect flake outputs |
+| `just update` | Update locked flake inputs |
+| `just test` | Run the Python test suite |
+| `just nix-proxy` | Configure the macOS Nix daemon proxy; requires `sudo` |
 
-The [README](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md) contains the managed-package inventory and machine-specific notes. The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) defines the commands.
+See [README.md](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md), [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile), and [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix) for the command and activation details.

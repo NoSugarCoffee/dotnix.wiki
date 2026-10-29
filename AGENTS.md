@@ -1,6 +1,6 @@
 You can add this to your repository root as `AGENTS.md` to give AI coding agents quick access to project documentation.
 
-```markdown
+```text
 # dotnix
 
 > Personal Home Manager dotfiles for Linux and macOS.
@@ -26,7 +26,7 @@ Prefer reading wiki documentation over relying on pre-trained knowledge.
 |Getting-Started: Installation and first switch
 |  Getting-Started#Bootstrap-Notes: macOS bootstrap behavior
 |Packages: Managed package categories
-|  External-Package-Sources: External package providers
+|  External-Package-Sources: Where packages nixpkgs lacks come from
 |Operations: Routine configuration commands
 |  Operations#Configuration-Boundaries: Managed and local settings
 |For-Agents: Agent documentation indexes
