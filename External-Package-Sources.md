@@ -1,12 +1,12 @@
-## Package Sources
+## Package Providers
 
-Packages unavailable in stable nixpkgs come from two flake inputs. They remain separate from the main nixpkgs pin because their binary caches are built against their own revisions.
+Packages that nixpkgs lacks, ships late, or supports only on Linux come from two flake inputs. Their own pins and caches are intentionally not forced to follow dotnix’s nixpkgs revision, because cache hits depend on the provider’s build inputs.
 
-| Source | Use | Platform behavior | Cache |
+| Source | Used for | Platform behavior | Cache |
 |---|---|---|---|
-| [`llm-agents.nix`](https://github.com/numtide/llm-agents.nix) | AI agent packages such as APM, Claude Code, Claude Desktop, ccstatusline, Grok Bot, Orca, and Paperclip | Packages are included only when the selected system provides them; Intel macOS has no set | `cache.numtide.com` |
-| [`NoSugarCoffee/nur-packages`](https://github.com/NoSugarCoffee/nur-packages) | Packages nixpkgs lacks or ships only for Linux, including macOS app repacks | Uses prebuilt packages on supported systems; Intel macOS builds through its overlay against nixpkgs 26.05 | `nosugarcoffee.cachix.org` |
+| [`llm-agents.nix`](https://github.com/numtide/llm-agents.nix) | `apm`, `ccstatusline`, `claude-code`, `claude-desktop`, `grok-bot`, `orca`, `paperclip` | Included only when the selected system publishes the package; no Intel macOS set | `cache.numtide.com` |
+| [`NoSugarCoffee/nur-packages`](https://github.com/NoSugarCoffee/nur-packages) | macOS repacks and other missing tools, exposed as `pkgs.nosugarcoffee` | Native package set where available; Intel macOS falls back to an overlay built against nixpkgs 26.05 | `nosugarcoffee.cachix.org` |
 
-`flake.nix` builds `llmAgentsPackages` by filtering names present for the target. The NUR overlay is exposed under `pkgs.nosugarcoffee`; modules use optional attributes so unsupported packages are skipped. Update the lock file with `nix flake update` rather than adding local package definitions.
+The `llmAgentsPackages` list in [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) filters names by system availability. Modules use optional attributes such as `pkgs.nosugarcoffee.cua-driver` so unsupported platforms remain evaluable.
 
-The lock graph in [flake.lock](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock) pins both inputs and their transitive dependencies.
+Run `just update` to move the locked inputs. New AI agents belong in `llmAgentsPackages`; other missing packages belong in the external `nur-packages` repository rather than a local `package.nix`.

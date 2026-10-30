@@ -1,29 +1,20 @@
 ## Overview
 
-dotnix is a reproducible Home Manager flake for Linux and macOS. It keeps packages, shell setup, application configuration, launch agents, and selected activation logic in version control, with targets for x86_64-linux, Apple Silicon macOS, and Intel macOS.
+`dotnix` is a Home Manager flake for reproducible Linux and macOS desktops. It declares packages, application configuration, shell setup, launch agents, and activation behavior in version control. The supported targets are `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`.
 
-The supported baseline is nixpkgs and Home Manager 26.05. A normal update is applied with `just switch`; a new Mac can use the remote bootstrap script.
+The username is defined once in [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) and is rewritten into a throwaway source copy by the macOS bootstrap path. After installation, `just switch` applies the matching configuration for the current user and architecture.
 
-## Quick Start
-
-For a new Mac, run:
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
-```
-
-For an existing Nix installation, select the target matching the machine and run Home Manager, or use `just switch` from a checkout. The account name is centralized in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix).
+See [[Getting Started]] for installation, [[Packages]] for the managed software set, and [[Operations]] for the daily workflow.
 
 ## Quick Reference
 
-| Command | Purpose |
-|---|---|
-| `just switch` | Build and activate the current platform configuration |
-| `just build` | Build the activation package without switching |
-| `just generations` | List Home Manager generations |
-| `just show` | Inspect flake outputs |
-| `just update` | Update locked flake inputs |
-| `just test` | Run the Python test suite |
-| `just nix-proxy` | Configure the macOS Nix daemon proxy; requires `sudo` |
+- First macOS setup: `curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash`
+- Apply configuration: `just switch`
+- Build without activation: `just build`
+- Inspect outputs: `just show`
+- List generations: `just generations`
+- Update inputs: `just update`
+- Run tests: `just test`
+- Configure the macOS Nix daemon proxy: `just nix-proxy` (requires `sudo`)
 
-See [README.md](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md), [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile), and [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix) for the command and activation details.
+These recipes are defined in [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile). Proxy defaults and direct-mode behavior are in [`lib/proxy.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/lib/proxy.nix).

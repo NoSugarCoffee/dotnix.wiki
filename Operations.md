@@ -1,23 +1,23 @@
 ## Daily Workflow
 
-Use the recipes in [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile):
+The [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives the target from `$USER` and the host architecture:
 
-```sh
-just switch       # activate the current platform
-just build        # build without activating
-just generations  # inspect Home Manager generations
-just show         # inspect flake outputs
-just update       # refresh flake.lock
-just test         # run tests with Nix-provided GNU tools
-just nix-proxy    # configure the macOS daemon proxy
-```
+| Command | Purpose |
+|---|---|
+| `just switch` | Build and activate the current Home Manager configuration. |
+| `just build` | Build the activation package without changing the home. |
+| `just generations` | List Home Manager generations. |
+| `just show` | Display flake outputs. |
+| `just update` | Update all flake inputs and `flake.lock`. |
+| `just test` | Run the Python activation tests with CI-compatible tools. |
+| `just nix-proxy` | Configure or remove the macOS daemon proxy; requires `sudo`. |
 
-`switch` and `build` use `scripts/local-flake.sh` so local account injection can be honored. The selected configuration is composed from `$USER`, the host architecture, and the operating system.
+Use `nix run .#home-manager -- switch --flake ...` for an explicit target. Inspect the generated activation package with `just build` before a sensitive change. Flake source is the Git tree, so stage new `apps/*` files before building.
 
 ## Configuration Boundaries
 
-The repository manages the shared shell, packages, app configuration, launch agents, and most tool settings. zsh is declarative; machine-local additions belong in an untracked `~/.zshrc-local`. Git identity remains in a hand-written `~/.gitconfig` using checkout-specific includes.
+`home.nix` and app modules manage packages, zsh, application files, launch agents, macOS app copies, and agent settings. The module imports every directory under `apps/`, while machine-specific account values are passed from `flake.nix` or injected by bootstrap.
 
-Codex and Claude Code settings remain writable. Activation seeds missing files and reconciles only the keys declared by [`apps/codex/managed.toml`](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/codex/managed.toml) and [`apps/claude-code/settings.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/claude-code/settings.nix). `claude-profile NAME` keeps account-bound files under `~/.claude-profiles/NAME` and synchronizes shared MCP and project state around each invocation.
+The existing `~/.zshrc` should be moved aside before the first switch; local shell additions belong in untracked `~/.zshrc-local`. Git identity remains in a hand-written `~/.gitconfig`, with optional local includes. Codex and Claude Code settings stay writable: a switch seeds missing files and updates only keys declared by their managed configuration.
 
-Runtime versions for Go, Node, Java, and Maven are pinned by asdf in [`apps/asdf/default.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/asdf/default.nix); Python is supplied by nixpkgs. On macOS, Colima provides the Docker VM, while Tailscale requires the standalone app and user approval for its VPN/system extension. Linux expects the Tailscale daemon to be managed by the host.
+asdf pins Go, Node, Java, and Maven; Python is supplied by nixpkgs. macOS uses launch agents and app placement rules, while Linux host services such as the Tailscale daemon remain outside Home Manager.
