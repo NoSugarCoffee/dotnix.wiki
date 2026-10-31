@@ -1,8 +1,10 @@
 ## Prerequisites
 
-Use Determinate Nix on macOS. The bootstrap script requires macOS, a supported `arm64` or `x86_64` CPU, and a writable account home. Existing Nix users can use the flake directly with experimental `nix-command` and `flakes` enabled.
+macOS bootstrap requires macOS, `curl`, and a supported architecture (`arm64` or `x86_64`). It installs Nix through the Determinate installer when Nix is absent. An existing Nix installation must be a Determinate installation because bootstrap configures its daemon through `/etc/nix/nix.custom.conf`.
 
-## New macOS machine
+Linux and already-installed macOS systems need Nix with flakes enabled and a checkout of the repository. The configured account is the `username` output from `flake.nix`.
+
+## New macOS Machine
 
 Run the one-line bootstrap:
 
@@ -10,11 +12,11 @@ Run the one-line bootstrap:
 curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
 ```
 
-If Nix was just installed, open a new terminal and run it again. If the configured Clash proxy is unavailable, either start Clash Verge and retry, or explicitly choose direct downloads with `DOTNIX_DIRECT=1` and unset inherited proxy variables as shown in the project README.
+If Nix was just installed, open a new terminal and run it again. Bootstrap downloads a temporary source archive, injects the current account, configures caches and (when needed) the daemon proxy, then applies the platform configuration. If no Clash Verge proxy is available, it may install and open Clash Verge first; import a subscription and rerun. Use `DOTNIX_DIRECT=1` to opt into direct uncached downloads.
 
-## Existing Nix installation
+## Existing Nix Installation
 
-Run the Home Manager app for the current target:
+Use the matching system output:
 
 ```sh
 nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-x86_64-linux"
@@ -22,10 +24,8 @@ nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-aarch64
 nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-x86_64-darwin"
 ```
 
-Afterward, use `just switch` from the checkout. On macOS, grant the terminal App Management permission required by Home Manager activation.
+After `just` is available, `just switch` is the normal day-to-day command. On macOS, approve requested application, VPN, Accessibility, and Screen Recording permissions as relevant to installed apps.
 
 ## Bootstrap Notes
 
-[`scripts/bootstrap-macos.sh`](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) detects the architecture, installs Determinate Nix when absent, downloads a tarball without requiring Git, and injects `$USER` and `$HOME` into a temporary copy. It configures cache mirrors and the NoSugarCoffee cache, waits for the daemon, and selects a proxy plan.
-
-Without a listening proxy it installs and opens Clash Verge first, then stops so a subscription can be imported. `DOTNIX_DIRECT=1` skips proxy routing and removes an existing proxy daemon setting. The script rejects non-macOS systems, unsupported architectures, and non-Determinate Nix installations.
+[`bootstrap-macos.sh`](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) validates Darwin and architecture, adds mainland China and NUR caches, ensures the current user is trusted, and sources the daemon-proxy helper. It chooses a direct, enable, start-existing, tell-user, or install-Clash plan based on `DOTNIX_DIRECT`, daemon state, and whether Clash is listening. The temporary working directory is removed on exit.

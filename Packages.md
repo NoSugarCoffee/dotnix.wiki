@@ -1,9 +1,11 @@
-## Managed Software
+## Package Categories
 
-App directories under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) contribute packages and, where needed, dotfiles, launch agents, activation hooks, or skills. The README’s managed-packages table is the concise inventory.
+Each directory under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) is a Home Manager module. The modules cover AI agents, terminals, editors, development tools, browsers, screen capture, networking, utilities, and platform integration. The authoritative user-facing inventory is the managed-packages table in [`README.md`](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md).
 
-The cross-platform set includes terminal tools (kitty, zellij, zoxide, yazi, ripgrep), development tools (Git, GitHub CLI, asdf, Python, Rust, Ruby, Android SDK, just), agent tools (Codex, Claude Code, Pi, APM, CUA Driver), networking tools, OBS, and 1Password CLI. macOS adds GUI applications such as JetBrains Air, Pulsar, Chrome, Tailscale, Cida, DigUp, Qingjian, and 1Password; Linux adds CopyQ.
+Most CLI tools are shared across Linux and macOS. Examples include Git, Nix, shells, terminal tools, language toolchains, AI clients, and network utilities. macOS-specific modules add GUI applications and integrations such as Colima, CocoaPods, Chrome, macOS launch agents, Tailscale’s app, and input or window utilities. Linux-only behavior includes the CopyQ module and the Linux Tailscale daemon package.
 
-Platform conditions are expressed in modules with `lib.optional`, `pkgs.stdenv.isDarwin`, or system-specific Home Manager options. macOS application bundles normally land in `~/Applications/Home Manager Apps`. Bundles with system extensions and path-sensitive apps such as 1Password are copied to `/Applications` and tracked with a `home-manager.copied` bundle marker.
+Modules filter packages using platform predicates or package availability checks, allowing a single import graph to serve all three targets. macOS application bundles are copied by the shared activation logic; system-extension bundles go to `/Applications`, while ordinary bundles go to `~/Applications/Home Manager Apps`.
 
-Agent packages can also link their bundled skills into the agent-specific directories. For example, CUA Driver links to both `~/.claude/skills/cua-driver` and `~/.agents/skills/cua-driver`; the CUA module registers no MCP server.
+## External Package Sources
+
+Packages not provided by the pinned nixpkgs release are documented on [[External Package Sources]]. AI-agent packages are selected centrally in `llmAgentsPackages`; other missing packages are accessed as `pkgs.nosugarcoffee.<name>` and guarded with availability checks.

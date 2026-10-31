@@ -1,20 +1,19 @@
 ## Overview
 
-`dotnix` is a Home Manager flake for reproducible Linux and macOS desktops. It declares packages, application configuration, shell setup, launch agents, and activation behavior in version control. The supported targets are `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`.
+dotnix is a reproducible Home Manager flake for Linux and macOS. It declares packages, dotfiles, shell configuration, application settings, launch agents, and activation behavior in version-controlled Nix modules. The supported targets are `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`.
 
-The username is defined once in [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) and is rewritten into a throwaway source copy by the macOS bootstrap path. After installation, `just switch` applies the matching configuration for the current user and architecture.
-
-See [[Getting Started]] for installation, [[Packages]] for the managed software set, and [[Operations]] for the daily workflow.
+A new macOS machine can bootstrap directly with the [bootstrap script](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh). Existing installations use the [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) for switching, building, inspection, testing, and input updates.
 
 ## Quick Reference
 
-- First macOS setup: `curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash`
-- Apply configuration: `just switch`
-- Build without activation: `just build`
-- Inspect outputs: `just show`
-- List generations: `just generations`
-- Update inputs: `just update`
-- Run tests: `just test`
-- Configure the macOS Nix daemon proxy: `just nix-proxy` (requires `sudo`)
+| Task | Command |
+|---|---|
+| Apply the current configuration | `just switch` |
+| Build without activating | `just build` |
+| Show generations | `just generations` |
+| Inspect flake outputs | `just show` |
+| Update locked inputs | `just update` |
+| Run tests | `just test` |
+| Configure the macOS Nix daemon proxy | `just nix-proxy` |
 
-These recipes are defined in [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile). Proxy defaults and direct-mode behavior are in [`lib/proxy.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/lib/proxy.nix).
+The first switch may require macOS permissions for application management. Machine-local shell and identity settings remain outside the declarative files; see [[Operations]] and [[Operations|Operations#Configuration-Boundaries]].

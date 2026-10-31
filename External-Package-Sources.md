@@ -1,12 +1,16 @@
 ## Package Providers
 
-Packages that nixpkgs lacks, ships late, or supports only on Linux come from two flake inputs. Their own pins and caches are intentionally not forced to follow dotnix’s nixpkgs revision, because cache hits depend on the provider’s build inputs.
+The flake keeps package providers separate so each provider can use the revisions and caches for which its binaries were built.
 
-| Source | Used for | Platform behavior | Cache |
+| Source | Role | Platform notes | Cache |
 |---|---|---|---|
-| [`llm-agents.nix`](https://github.com/numtide/llm-agents.nix) | `apm`, `ccstatusline`, `claude-code`, `claude-desktop`, `grok-bot`, `orca`, `paperclip` | Included only when the selected system publishes the package; no Intel macOS set | `cache.numtide.com` |
-| [`NoSugarCoffee/nur-packages`](https://github.com/NoSugarCoffee/nur-packages) | macOS repacks and other missing tools, exposed as `pkgs.nosugarcoffee` | Native package set where available; Intel macOS falls back to an overlay built against nixpkgs 26.05 | `nosugarcoffee.cachix.org` |
+| `nixpkgs` (`nixos-26.05`) | Main packages and Home Manager base | All three supported targets | `cache.nixos.org` and configured mirrors |
+| `nixpkgs-unstable` | Selected newer `macshot`, `code-cursor`, and `codex` packages through the overlay | Used where the stable branch lags; Intel macOS remains supported by the main overlay | Nixpkgs caches |
+| `llm-agents` | `apm`, `ccstatusline`, `claude-code`, `claude-desktop`, `grok-bot`, `orca`, and `paperclip` | Package names are selected only when the target system provides them; no Intel macOS package set is assumed | `cache.numtide.com` |
+| `nur-packages` | Missing nixpkgs packages and repacked applications, exposed as `pkgs.nosugarcoffee` | Prebuilt for supported upstream systems; Intel macOS uses an overlay against 26.05 and builds locally when necessary | `nosugarcoffee.cachix.org` |
 
-The `llmAgentsPackages` list in [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) filters names by system availability. Modules use optional attributes such as `pkgs.nosugarcoffee.cua-driver` so unsupported platforms remain evaluable.
+## Configuration
 
-Run `just update` to move the locked inputs. New AI agents belong in `llmAgentsPackages`; other missing packages belong in the external `nur-packages` repository rather than a local `package.nix`.
+`flake.nix` defines `extraPackagesOverlay`, imports the package sets per target, and filters AI-agent names against the selected `llm-agents` package set. App modules use `lib.optional` or `lib.filter` around NUR attributes so a package absent on a platform does not break evaluation.
+
+The lock file pins every input. Update it with `nix flake update` or `just update`; the daily flake-update workflow opens a PR and CI validates it before merge.
