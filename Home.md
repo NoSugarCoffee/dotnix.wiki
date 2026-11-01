@@ -1,19 +1,19 @@
 ## Overview
 
-dotnix is a reproducible Home Manager flake for Linux and macOS. It declares packages, dotfiles, shell configuration, application settings, launch agents, and activation behavior in version-controlled Nix modules. The supported targets are `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`.
+dotnix is a reproducible, declarative Home Manager configuration for Linux and macOS. It keeps packages, dotfiles, and tool settings in one flake, with platform-specific outputs for `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`.
 
-A new macOS machine can bootstrap directly with the [bootstrap script](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh). Existing installations use the [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) for switching, building, inspection, testing, and input updates.
+The account name is defined once in `flake.nix`; the macOS bootstrap can inject the current account into a temporary source copy. The app modules under `apps/` are imported automatically by [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
+
+See [[Getting Started]] for installation and [[Operations]] for the daily workflow.
 
 ## Quick Reference
 
-| Task | Command |
-|---|---|
-| Apply the current configuration | `just switch` |
-| Build without activating | `just build` |
-| Show generations | `just generations` |
-| Inspect flake outputs | `just show` |
-| Update locked inputs | `just update` |
-| Run tests | `just test` |
-| Configure the macOS Nix daemon proxy | `just nix-proxy` |
+The usual command is:
 
-The first switch may require macOS permissions for application management. Machine-local shell and identity settings remain outside the declarative files; see [[Operations]] and [[Operations|Operations#Configuration-Boundaries]].
+```sh
+just switch
+```
+
+Other useful recipes are `just build`, `just generations`, `just show`, `just update`, and `just test`. On macOS, `just nix-proxy` configures daemon downloads through the proxy in [`lib/proxy.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/lib/proxy.nix) and requires `sudo`.
+
+Source: [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile)

@@ -1,11 +1,18 @@
-## Package Categories
+## Managed Package Categories
 
-Each directory under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) is a Home Manager module. The modules cover AI agents, terminals, editors, development tools, browsers, screen capture, networking, utilities, and platform integration. The authoritative user-facing inventory is the managed-packages table in [`README.md`](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md).
+Application modules in [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) declare packages and settings. The README is the authoritative managed-package inventory. Broad categories include AI agents, terminal tools, editors, development toolchains, browsers, screen capture, networking, and desktop utilities.
 
-Most CLI tools are shared across Linux and macOS. Examples include Git, Nix, shells, terminal tools, language toolchains, AI clients, and network utilities. macOS-specific modules add GUI applications and integrations such as Colima, CocoaPods, Chrome, macOS launch agents, Tailscale’s app, and input or window utilities. Linux-only behavior includes the CopyQ module and the Linux Tailscale daemon package.
+Most command-line tools are shared across systems. macOS-only entries include Chrome, Ego Lite, JetBrains Air, Pulsar, Colima, CocoaPods, and several application bundles; Linux receives Linux-specific service integration such as the host-managed Tailscale daemon.
 
-Modules filter packages using platform predicates or package availability checks, allowing a single import graph to serve all three targets. macOS application bundles are copied by the shared activation logic; system-extension bundles go to `/Applications`, while ordinary bundles go to `~/Applications/Home Manager Apps`.
+Recent modules also manage Chrome external extensions for every Chrome profile and install Pi extensions during activation. These settings remain declarative while the applications themselves stay writable where their tools require it.
 
 ## External Package Sources
 
-Packages not provided by the pinned nixpkgs release are documented on [[External Package Sources]]. AI-agent packages are selected centrally in `llmAgentsPackages`; other missing packages are accessed as `pkgs.nosugarcoffee.<name>` and guarded with availability checks.
+Packages absent from stable nixpkgs are consumed from dedicated flake inputs rather than defined locally.
+
+| Source | Use | Platform behavior |
+|---|---|---|
+| [`llm-agents`](https://github.com/numtide/llm-agents.nix) | AI-agent binaries such as Claude Code, APM, ccstatusline, Claude Desktop, Grok Bot, Orca, and Paperclip | Missing systems are skipped; Intel macOS has no packages from this input |
+| [`nur-packages`](https://github.com/NoSugarCoffee/nur-packages) | macOS repacks and other packages nixpkgs lacks | Uses `pkgs.nosugarcoffee`; builds supported Intel-Mac packages locally through the overlay |
+
+The caches are `cache.numtide.com` for `llm-agents` and `nosugarcoffee.cachix.org` for NoSugarCoffee packages. Their own nixpkgs pins are retained so binary-cache hits remain possible.

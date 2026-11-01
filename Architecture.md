@@ -1,26 +1,27 @@
-## Design
+## System Design
 
-dotnix composes pinned Nix inputs into Home Manager configurations. `flake.nix` defines the username, supported systems, overlays, package sets, and one configuration per platform. `home.nix` imports every directory under `apps/`, so an app module owns its package, settings, launch agents, and activation logic.
-
-The package path is:
+dotnix combines pinned Nix inputs with Home Manager modules. `flake.nix` selects the target system, creates the matching package set and overlay, then passes the account and platform paths into `home.nix`. Home Manager imports every directory under `apps/`, so each application module owns its packages and related configuration.
 
 ```mermaid
 flowchart LR
-  Inputs["Pinned flake inputs"] --> Overlay["Platform package overlays"]
-  Overlay --> Pkgs["System package set"]
-  Pkgs --> Modules["apps modules"]
-  Modules --> Home["Home Manager configuration"]
-  Home --> Activation["Profile and activation"]
+  Inputs["Pinned flake inputs"] --> Flake["flake.nix"]
+  Flake --> Overlay["Package overlays"]
+  Flake --> HM["Home Manager configuration"]
+  Overlay --> HM
+  HM --> Apps["apps modules"]
+  Apps --> Home["User environment"]
 ```
 
-`nixpkgs` provides the main package set. `nixpkgs-unstable` supplies selected newer packages through the overlay, `pi` contributes its overlay, `llm-agents` supplies prebuilt AI-agent packages, and `nur-packages` supplies packages missing from nixpkgs or Linux-only packages repacked for supported systems.
+The overlay combines stable `nixpkgs`, selected packages from `nixpkgs-unstable`, the `pi.nix` overlay, and the `nur-packages` namespace. AI-agent packages are selected from `llm-agents` only when that system provides them.
+
+Sources: [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix), [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix)
 
 ## Supported Systems
 
-| Target | Home directory | Behavior |
+| Target | Home directory | Notable behavior |
 |---|---|---|
-| `x86_64-linux` | `/home/<username>` | Linux configuration; the default Home Manager output also targets this system. |
-| `aarch64-darwin` | `/Users/<username>` | Apple Silicon macOS configuration, including app copying, launch agents, and macOS settings. |
-| `x86_64-darwin` | `/Users/<username>` | Intel macOS configuration; packages unavailable for Intel are skipped or built through the configured overlay. |
+| `x86_64-linux` | `/home/<user>` | Linux packages and host-managed services such as `tailscaled` |
+| `aarch64-darwin` | `/Users/<user>` | macOS apps, launch agents, system-folder routing, and full supported package set |
+| `x86_64-darwin` | `/Users/<user>` | Intel macOS; packages unavailable for Intel are skipped or built through the overlay |
 
-The username is a single value in `flake.nix`; bootstrap rewrites it in a throwaway source copy for the current account. Platform-specific modules use `lib.optional`, `lib.optionals`, and availability checks so unsupported packages are omitted.
+The flake exposes a default Linux configuration plus explicit configurations named by username and system.
