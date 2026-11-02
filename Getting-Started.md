@@ -1,14 +1,18 @@
 ## Installation
 
-For a new macOS machine, run:
+### New macOS machine
+
+The bootstrap script is macOS-only. It validates the CPU (`arm64` or `x86_64`), installs Determinate Nix when needed, downloads a temporary tarball, injects the current account, configures caches and trusted-user settings, and applies the matching Darwin Home Manager target:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
 ```
 
-The script installs Determinate Nix when needed, then applies the configuration for the current architecture. If Nix was just installed, open a new terminal and run the command again. If a proxy is not available, use `DOTNIX_DIRECT=1` with shell proxy variables unset, or start Clash Verge and rerun.
+If Nix was just installed, open a new terminal and run the command again. The first run may install Clash Verge separately and stop so a subscription and node can be selected. Use `DOTNIX_DIRECT=1` when downloads should bypass the proxy.
 
-With an existing Nix installation, run the matching command:
+### Existing Nix installation
+
+Run the target matching the host:
 
 ```sh
 nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-x86_64-linux"
@@ -16,10 +20,8 @@ nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-aarch64
 nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-x86_64-darwin"
 ```
 
-On the first switch, move an existing `~/.zshrc` aside; machine-local shell settings belong in the untracked `~/.zshrc-local`.
+After `just` is available, normal changes use `just switch`.
 
 ## Bootstrap Notes
 
-[`scripts/bootstrap-macos.sh`](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) accepts only Darwin, maps `arm64` to `aarch64-darwin` and `x86_64` to `x86_64-darwin`, downloads the repository tarball without requiring Git, and rewrites the account and home-directory lines in a temporary copy.
-
-It configures cache mirrors and the NoSugarCoffee cache, ensures the account is trusted by the daemon, and coordinates the Clash proxy. When the proxy is unavailable it can install/open Clash first and stop so the user can select a node before retrying. `DOTNIX_DIRECT=1` skips proxy routing and allows uncached downloads to go directly.
+The script avoids a local clone and git: it downloads the selected branch as a tarball, rewrites the account in a temporary directory, then removes that directory on exit. It adds mainland China mirrors and the NUR cache to the Determinate daemon configuration, ensures the user is trusted, and optionally configures the Nix daemon to use `(127.0.0.1/redacted) proxy-dependent full switch waits for Clash Verge. `DOTNIX_DIRECT=1` clears proxy environment variables, removes proxy daemon routing when present, and continues with direct downloads. A nonstandard proxy port requires changing [lib/proxy.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/lib/proxy.nix).
