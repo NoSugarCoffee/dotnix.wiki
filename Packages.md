@@ -1,12 +1,14 @@
-## Package Categories
+## Managed Package Categories
 
-Each directory under [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) is imported automatically by `home.nix`. Modules add packages and may also provide configuration, activation scripts, launchd agents, or systemd user services.
+Each directory under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) is a Home Manager module. The package inventory is summarized in the README and grouped as follows:
 
-- **Cross-platform tools:** Git, GitHub and GitLab CLIs, Docker client, just, pnpm, Python, Ruby, Rust, Nix completions, terminal tools, AI agents, Pi extensions, and network utilities.
-- **macOS applications:** Chrome, Cursor, JetBrains Air, Pulsar, Colima, CocoaPods, Tailscale, OBS, MacShot, 1Password, Albert, Maccy, Scroll Reverser, Cida, DigUp, and other Darwin-filtered bundles.
-- **Linux-specific applications:** CopyQ and Linux variants of services and command-line tools.
-- **Runtime tooling:** asdf activation installs pinned Go, Node, Java, Maven, and Lark CLI versions; Android SDK activation exports `ANDROID_HOME` and `ANDROID_SDK_ROOT`.
+| Category | Examples | Platform behavior |
+|---|---|---|
+| AI and agents | Codex, Claude Code, Pi, APM, Orca, Paperclip, CUA Driver | Mostly shared; agent availability follows upstream system builds. |
+| Terminal and development | Kitty, Zellij, Git, GitHub CLI, asdf, Rust, Android SDK, Just | Shared tools, with Colima and CocoaPods on macOS. |
+| Desktop and browsers | Chrome, JetBrains Air, Pulsar, Ego Lite, OBS, macshot | Primarily macOS; Intel omissions are filtered by package availability. |
+| Network and utilities | Clash Verge, Tailscale, inetutils, 1Password, Cida, DigUp | Tailscale uses an app on macOS and a CLI/host daemon on Linux. |
 
-Platform filters use `lib.optional`, `lib.optionals`, or `lib.meta.availableOn`, so unsupported packages are omitted rather than forcing a build. App bundles are copied and managed by the shared activation in [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
+Modules use `lib.optional` and platform predicates so unsupported packages do not enter a build. macOS app bundles are copied by the shared activation in [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix); bundles with system extensions are routed to `/Applications`, while ordinary apps use `~/Applications/Home Manager Apps`.
 
-The [External Package Sources](https://github.com/NoSugarCoffee/dotnix/wiki/External-Package-Sources) page describes packages supplied outside stable nixpkgs.
+Bundled agent skills are linked by the owning app module. dotnix manages programs, settings, and shipped skills; authored agent instructions, hooks, and MCP registrations belong to dotai.

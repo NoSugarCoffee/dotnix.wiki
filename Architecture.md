@@ -1,24 +1,26 @@
 ## System Design
 
-dotnix builds one Home Manager configuration per supported system. `flake.nix` pins stable nixpkgs and Home Manager, adds unstable nixpkgs for selected newer packages, and overlays Pi, `llm-agents`, and `nur-packages` sources. The account name is defined once as `username`; bootstrap can rewrite it in a temporary source copy for a new machine.
+The flake in [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) pins nixpkgs 26.05, Home Manager 26.05, `pi.nix`, `llm-agents.nix`, and `nur-packages`. It creates one Home Manager configuration per supported system and imports the shared [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix), which automatically imports each directory under `apps/`.
 
-The configuration selects the system-specific package set, computes the Darwin or Linux home directory, filters AI packages to those available on the target, and imports `home.nix`. That module imports every directory under `apps/`, so an app module is the unit of package and settings ownership.
+The package flow is:
 
 ```mermaid
 flowchart LR
-  Inputs[Flake inputs] --> Packages[System package set]
-  Packages --> Home[Home Manager configuration]
-  Apps[apps modules] --> Home
-  Home --> Activation[Packages settings and activation]
-  Activation --> Environment[User environment]
+  Inputs["Flake inputs"] --> Overlay["Package overlays"]
+  Overlay --> Pkgs["System package set"]
+  Pkgs --> Modules["Home Manager modules"]
+  Modules --> Activation["Home activation"]
+  Activation --> Desktop["Packages and settings"]
 ```
+
+`llm-agents` supplies selected prebuilt AI-agent packages when available for the target system. The `nur-packages` overlay is exposed as `pkgs.nosugarcoffee`; its own cache is used where available, while Intel macOS falls back to packages built against the stable nixpkgs pin. `nixpkgs-unstable` supplies newer packages such as `macshot`, Cursor, and Codex where needed.
 
 ## Supported Systems
 
-| Target | Home directory | Notable behavior |
-|---|---|---|
-| `x86_64-linux` | `/home/<username>` | Linux packages, user systemd maintenance, host-managed Tailscale daemon |
-| `aarch64-darwin` | `/Users/<username>` | Full macOS app set and launchd agents |
-| `x86_64-darwin` | `/Users/<username>` | Darwin configuration with packages filtered to Intel support; AI packages unavailable from `llm-agents` are skipped |
+| Target | Behavior |
+|---|---|
+| `x86_64-linux` | Stable nixpkgs packages plus supported agent and NUR packages; Tailscale uses the Linux CLI and host-managed daemon. |
+| `aarch64-darwin` | macOS applications, launchd integrations, and the full supported package set. |
+| `x86_64-darwin` | Uses stable nixpkgs attributes where unstable cannot evaluate; packages unavailable for Intel are omitted. `macshot` is therefore not installed there. |
 
-On macOS, app bundles are copied out of the Nix store. Bundles with system extensions, and module-listed apps such as 1Password, are routed to `/Applications`; other bundles go to `~/Applications/Home Manager Apps`.
+The overlay keeps the unstable import inside the non-Intel path because current unstable nixpkgs does not evaluate for `x86_64-darwin`. AI packages missing on a system are skipped rather than locally reimplemented.

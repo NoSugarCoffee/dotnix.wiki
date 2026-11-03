@@ -1,16 +1,19 @@
 ## Overview
 
-dotnix is a reproducible Home Manager configuration for personal Linux and macOS environments. It declares packages, application bundles, shell configuration, agent settings, launch agents, and maintenance tasks in one flake. Supported targets are `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`.
+`dotnix` is a reproducible Home Manager flake for personal Linux and macOS environments. It declares packages, dotfiles, and tool settings in one version-controlled configuration, targeting `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`.
 
-The [Getting Started](https://github.com/NoSugarCoffee/dotnix/wiki/Getting-Started) guide covers first installation; [Operations](https://github.com/NoSugarCoffee/dotnix/wiki/Operations) covers routine switches, builds, updates, and local configuration boundaries.
+The normal entry point is `just switch`; new Macs can use the remote [bootstrap script](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh). The configuration supports terminal and development tools, AI agents, desktop applications, browser extensions, proxy-aware Nix downloads, and platform-specific services.
 
 ## Quick Reference
 
-- New macOS machine: `curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash`
-- Apply the current configuration: `just switch`
-- Build without switching: `just build`
-- Inspect generations: `just generations`
-- Run tests: `just test`
-- Update flake inputs: `just update`
+| Task | Command |
+|---|---|
+| Apply configuration | `just switch` |
+| Build without activating | `just build` |
+| Inspect outputs | `just show` |
+| List generations | `just generations` |
+| Update inputs | `just update` |
+| Run tests | `just test` |
+| Configure the macOS daemon proxy | `just nix-proxy` |
 
-See the [README](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md), [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile), and [bootstrap script](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) for the canonical commands.
+The recipes are defined in [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile). The shared activation and package wiring live in [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
