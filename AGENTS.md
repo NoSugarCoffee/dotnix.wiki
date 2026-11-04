@@ -1,6 +1,6 @@
 You can add this to your repository root as `AGENTS.md` to give AI coding agents quick access to project documentation.
 
-```text
+```markdown
 # dotnix
 
 > Personal Home Manager dotfiles for Linux and macOS.
@@ -9,7 +9,7 @@ You can add this to your repository root as `AGENTS.md` to give AI coding agents
 
 Base URL: https://github.com/NoSugarCoffee/dotnix/wiki
 
-To read any page, append the slug to the base URL:
+To read any page, append its slug to the base URL:
   https://github.com/NoSugarCoffee/dotnix/wiki/{Page-Slug}
 To jump to a section within a page:
   https://github.com/NoSugarCoffee/dotnix/wiki/{Page-Slug}#{Section-Slug}

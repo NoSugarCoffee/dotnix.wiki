@@ -1,26 +1,25 @@
-## System Design
+## Flake and Home Manager design
 
-The flake in [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) pins nixpkgs 26.05, Home Manager 26.05, `pi.nix`, `llm-agents.nix`, and `nur-packages`. It creates one Home Manager configuration per supported system and imports the shared [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix), which automatically imports each directory under `apps/`.
+The flake pins nixpkgs and Home Manager to the 26.05 release line, then layers the `pi`, `llm-agents`, and `nur-packages` inputs through a platform-aware package import. `home.nix` imports every directory under `apps/`, so an app module owns its packages, configuration, launch agents, and activation behavior.
 
-The package flow is:
+The `username` value in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) is the account source of truth. Each system gets a Home Manager configuration with a matching home directory; bootstrap can rewrite the account in a temporary source copy.
 
 ```mermaid
 flowchart LR
-  Inputs["Flake inputs"] --> Overlay["Package overlays"]
-  Overlay --> Pkgs["System package set"]
-  Pkgs --> Modules["Home Manager modules"]
-  Modules --> Activation["Home activation"]
-  Activation --> Desktop["Packages and settings"]
+  Inputs["Pinned flake inputs"] --> Overlay["Platform package overlay"]
+  Overlay --> Packages["Home Manager package set"]
+  Packages --> Modules["apps modules"]
+  Modules --> Home["home.nix"]
+  Home --> Config["Home Manager configuration"]
+  Config --> Switch["Build or switch"]
 ```
-
-`llm-agents` supplies selected prebuilt AI-agent packages when available for the target system. The `nur-packages` overlay is exposed as `pkgs.nosugarcoffee`; its own cache is used where available, while Intel macOS falls back to packages built against the stable nixpkgs pin. `nixpkgs-unstable` supplies newer packages such as `macshot`, Cursor, and Codex where needed.
 
 ## Supported Systems
 
-| Target | Behavior |
+| System | Behavior |
 |---|---|
-| `x86_64-linux` | Stable nixpkgs packages plus supported agent and NUR packages; Tailscale uses the Linux CLI and host-managed daemon. |
-| `aarch64-darwin` | macOS applications, launchd integrations, and the full supported package set. |
-| `x86_64-darwin` | Uses stable nixpkgs attributes where unstable cannot evaluate; packages unavailable for Intel are omitted. `macshot` is therefore not installed there. |
+| `x86_64-linux` | Linux Home Manager configuration and Linux-native packages. |
+| `aarch64-darwin` | Apple Silicon macOS configuration, app copying, launchd integration, and macOS-only apps. |
+| `x86_64-darwin` | Intel macOS configuration evaluated against nixpkgs 26.05; unstable-only attributes such as `macshot` are omitted. |
 
-The overlay keeps the unstable import inside the non-Intel path because current unstable nixpkgs does not evaluate for `x86_64-darwin`. AI packages missing on a system are skipped rather than locally reimplemented.
+The unstable nixpkgs import is deliberately kept out of the Intel macOS evaluation path because that platform is no longer supported there. The `macshot` module also checks availability before adding the package.
