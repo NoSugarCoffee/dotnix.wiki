@@ -1,29 +1,29 @@
-## Routine commands
+## Daily Workflow
 
-The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives `USER`, CPU architecture, and OS to select the matching Home Manager output.
+Use the recipes in [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile):
 
-| Command | Effect |
+| Command | Result |
 |---|---|
-| `just switch` | Build and activate the current configuration, using `scripts/local-flake.sh` when local account injection is needed. |
-| `just build` | Build the activation package without changing the current environment. |
-| `just generations` | Show Home Manager generations. |
-| `just show` | Display flake outputs. |
-| `just update` | Update all flake inputs. |
-| `just nix-proxy` | Configure the Nix daemon's uncached-download proxy on macOS; requires sudo. |
-| `just test` | Run the Python test suite with the shell tools used by CI. |
+| `just switch` | Builds and activates the current platform configuration. |
+| `just build` | Builds the activation package without switching. |
+| `just generations` | Lists Home Manager generations. |
+| `just show` | Displays flake outputs. |
+| `just update` | Updates flake inputs. |
+| `just test` | Runs the Python test suite with the CI-compatible shell tools. |
+| `just nix-proxy` | Configures the macOS Nix daemon to use the configured proxy; requires sudo. |
 
-A normal update cycle is: inspect with `just show`, update with `just update`, run `just test`, build with `just build`, and activate with `just switch`.
+The `switch` and `build` recipes call [`scripts/local-flake.sh`](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/local-flake.sh), which allows a local account-injected flake to be used where needed.
 
 ## Configuration Boundaries
 
-The repository manages packages, shell setup, app configuration, launch agents, and selected settings. `home.nix` imports all app modules automatically. Activation also copies macOS bundles and refreshes app registration while preserving bundles it does not own.
+Home Manager owns packages, module configuration, application files, launch agents, and activation behavior. Every directory under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) is imported automatically by [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
 
-Machine-local values remain outside the declarative files where they are intentionally mutable:
+Some state intentionally remains writable or machine-local:
 
-- `~/.zshrc-local` is for shell additions; the managed zsh configuration owns the main shell setup.
-- Git identity is supplied through a user-local `~/.gitconfig-local` include rather than committed configuration.
-- Codex and Claude Code settings are seeded and selectively merged; keys outside the managed declarations remain writable.
-- Claude profiles keep per-account state under `~/.claude-profiles/NAME` while sharing the rest of `~/.claude`.
-- asdf installs pinned Go, Node, Java, and Maven versions during activation; project-specific versions can still come from `.tool-versions`.
+- Git identity is supplied through an optional untracked `~/.gitconfig-local` include.
+- Existing zsh customization belongs in `~/.zshrc-local`.
+- Codex and Claude Code settings are seeded and selectively managed, leaving other keys writable.
+- asdf installs pinned Go, Node, Java, and Maven runtimes under the user environment.
+- macOS app placement, code signing, system extensions, and permissions are handled during activation and by the operating system.
 
-Platform-specific services remain host responsibilities where required: Linux must provide the system `tailscaled` service, while macOS permissions for VPN, Accessibility, Screen Recording, and app management must be granted by the user.
+For proxy-dependent macOS downloads, the daemon configuration is separate from the shell environment; use the bootstrap flow or `just nix-proxy` to configure it.

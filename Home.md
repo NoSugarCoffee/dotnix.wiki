@@ -1,17 +1,23 @@
 ## Overview
 
-dotnix is a Home Manager flake for a reproducible, declarative Linux and macOS home environment. It manages packages, application bundles, shell setup, and selected tool settings from one version-controlled configuration. The flake targets Linux, Apple Silicon macOS, and Intel macOS.
+dotnix is a reproducible Home Manager flake for personal Linux and macOS environments. It declares packages, application bundles, shell configuration, and tool settings as code, with targets for x86_64-linux, aarch64-darwin, and x86_64-darwin.
 
-Use [[Getting Started]] for first setup, then [[Operations]] for routine switches and maintenance. The package inventory is summarized in [[Packages]].
+The configured account is defined once in [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix). The macOS bootstrap script can inject the current account into a temporary source tree, so a new machine does not require editing or cloning the repository.
+
+## Capabilities
+
+The modules under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) manage terminal tools, development runtimes, browsers, AI tools, desktop applications, and platform services. Home Manager also manages selected settings and activation steps, while machine-local identity and writable agent settings remain outside the declarative baseline.
+
+See [[Getting Started]] for installation and [[Operations]] for routine commands.
 
 ## Quick Reference
 
-| Command | Purpose |
-|---|---|
-| `just switch` | Apply the current platform's Home Manager configuration. |
-| `just build` | Build the activation package without switching. |
-| `just generations` | List Home Manager generations. |
-| `just update` | Update flake inputs. |
-| `just test` | Run the Python test suite with CI-compatible tools. |
+- New macOS machine: `curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash`
+- Existing installation: `nix run .#home-manager -- switch --flake .#$(nix eval --raw .#username)-<system>`
+- Apply daily changes: `just switch`
+- Build without activation: `just build`
+- Inspect outputs: `just show`
+- Update inputs: `just update`
+- Run tests: `just test`
 
-The command definitions live in [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile), while the supported outputs are defined in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix).
+The corresponding recipes are defined in [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile).

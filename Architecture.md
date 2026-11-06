@@ -1,25 +1,27 @@
-## Flake and Home Manager design
+## System Design
 
-The flake pins nixpkgs and Home Manager to the 26.05 release line, then layers the `pi`, `llm-agents`, and `nur-packages` inputs through a platform-aware package import. `home.nix` imports every directory under `apps/`, so an app module owns its packages, configuration, launch agents, and activation behavior.
-
-The `username` value in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) is the account source of truth. Each system gets a Home Manager configuration with a matching home directory; bootstrap can rewrite the account in a temporary source copy.
+dotnix combines stable nixpkgs, Home Manager, the `pi` overlay, `llm-agents`, and `nur-packages` into one Home Manager configuration. `flake.nix` creates a package set per target system, adds the overlays, imports every app module through [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix), and exposes both Home Manager apps and activation packages.
 
 ```mermaid
 flowchart LR
-  Inputs["Pinned flake inputs"] --> Overlay["Platform package overlay"]
-  Overlay --> Packages["Home Manager package set"]
-  Packages --> Modules["apps modules"]
-  Modules --> Home["home.nix"]
-  Home --> Config["Home Manager configuration"]
-  Config --> Switch["Build or switch"]
+  Inputs["Flake inputs"] --> Packages["System package set"]
+  Packages --> Overlay["Overlays"]
+  Overlay --> Home["Home Manager configuration"]
+  Apps["apps modules"] --> Home
+  Home --> Activation["Activation package"]
+  Activation --> User["Managed home"]
 ```
+
+`llm-agents` supplies selected AI-agent packages from its own pinned package set. `nur-packages` supplies packages nixpkgs lacks or does not build for a target, including application repacks. Their caches are kept independent because cache hits depend on their own nixpkgs revisions.
 
 ## Supported Systems
 
+The flake evaluates three systems:
+
 | System | Behavior |
 |---|---|
-| `x86_64-linux` | Linux Home Manager configuration and Linux-native packages. |
-| `aarch64-darwin` | Apple Silicon macOS configuration, app copying, launchd integration, and macOS-only apps. |
-| `x86_64-darwin` | Intel macOS configuration evaluated against nixpkgs 26.05; unstable-only attributes such as `macshot` are omitted. |
+| `x86_64-linux` | Linux Home Manager configuration; the `username` shorthand points here. |
+| `aarch64-darwin` | Apple Silicon macOS configuration, including supported GUI applications and macOS activation. |
+| `x86_64-darwin` | Intel macOS configuration; packages unavailable for Intel are skipped or built through the compatible overlay path. |
 
-The unstable nixpkgs import is deliberately kept out of the Intel macOS evaluation path because that platform is no longer supported there. The `macshot` module also checks availability before adding the package.
+The unstable nixpkgs import is kept inside the non-Intel path for packages such as newer `macshot`, `code-cursor`, and `codex`. `llm-agents` package names are selected only when the input publishes them for the current system.

@@ -1,12 +1,14 @@
-## Package sources outside nixpkgs
+## Package Inputs
 
-The flake uses two external sources for packages that nixpkgs lacks or does not support on the required platform.
+The flake keeps packages outside stable nixpkgs in two inputs, each using its own package set and cache:
 
-| Source | Contents | Platform behavior | Cache |
+| Source | Purpose | Selection | Cache |
 |---|---|---|---|
-| [llm-agents.nix](https://github.com/numtide/llm-agents.nix) | `apm`, `ccstatusline`, `claude-code`, `claude-desktop`, `grok-bot`, `orca`, and `paperclip` | Names are selected only when the input publishes them for the target system; Intel macOS has no packages from this input. | `cache.numtide.com` |
-| [NoSugarCoffee/nur-packages](https://github.com/NoSugarCoffee/nur-packages) | Apps and tools such as Cida, Clash Verge, OBS repacks, Pulsar, and CuaDriver | Uses published packages where available; the overlay filters by host platform and builds Intel macOS packages against nixpkgs 26.05 when necessary. | `nosugarcoffee.cachix.org` |
+| [`llm-agents.nix`](https://github.com/numtide/llm-agents.nix) | AI-agent packages such as APM, Claude Code, Claude Desktop, Orca, Paperclip, and ccstatusline | Names in `llmAgentsPackages` are included only when published for the target system. | `cache.numtide.com` |
+| [`nur-packages`](https://github.com/NoSugarCoffee/nur-packages) | Packages nixpkgs lacks or ships only for Linux, including macOS application repacks | Available packages are exposed as `pkgs.nosugarcoffee.<name>` and guarded with `lib.optional`. | `nosugarcoffee.cachix.org` |
 
-The package set is exposed as `pkgs.nosugarcoffee`. Modules use optional attribute checks, so unsupported packages are skipped rather than replacing the platform's package set with a local derivation.
+Neither input follows this flake’s nixpkgs revision: their prebuilt artifacts require their own pinned revisions for cache hits. `nur-packages` publishes Apple Silicon and Linux builds; its overlay supplies compatible Intel macOS packages against the project’s 26.05 nixpkgs where possible. The `llm-agents` input does not provide Intel macOS builds, so those names are omitted there.
 
-The lock file pins the exact revisions. Run `just update` or `nix flake update` to advance them; the automated flake-update workflow opens a PR for review and CI.
+## Updating
+
+A normal `nix flake update` refreshes both inputs. The repository’s scheduled update workflow opens a PR and relies on CI before squash auto-merge.
