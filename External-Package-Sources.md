@@ -1,14 +1,9 @@
-## Package Inputs
+## Package Selection and Caching
 
-The flake keeps packages outside stable nixpkgs in two inputs, each using its own package set and cache:
+The package overlays are defined in [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix). `nur-packages` is imported under the `nosugarcoffee` namespace. On systems with published packages, the flake uses `nur-packages.packages.${system}`; otherwise it filters the overlay for packages available on the host platform. This is why modules can use expressions such as `lib.optional (pkgs.nosugarcoffee ? heyclicky)` without creating platform failures.
 
-| Source | Purpose | Selection | Cache |
-|---|---|---|---|
-| [`llm-agents.nix`](https://github.com/numtide/llm-agents.nix) | AI-agent packages such as APM, Claude Code, Claude Desktop, Orca, Paperclip, and ccstatusline | Names in `llmAgentsPackages` are included only when published for the target system. | `cache.numtide.com` |
-| [`nur-packages`](https://github.com/NoSugarCoffee/nur-packages) | Packages nixpkgs lacks or ships only for Linux, including macOS application repacks | Available packages are exposed as `pkgs.nosugarcoffee.<name>` and guarded with `lib.optional`. | `nosugarcoffee.cachix.org` |
+The AI package list is kept in `llmAgentsPackages` and filtered against the selected system. It includes `apm`, `ccstatusline`, `claude-code`, `claude-desktop`, `grok-bot`, `orca`, and `paperclip`. The input follows its own nixpkgs-unstable pin so its binary cache can match its builds.
 
-Neither input follows this flake’s nixpkgs revision: their prebuilt artifacts require their own pinned revisions for cache hits. `nur-packages` publishes Apple Silicon and Linux builds; its overlay supplies compatible Intel macOS packages against the project’s 26.05 nixpkgs where possible. The `llm-agents` input does not provide Intel macOS builds, so those names are omitted there.
+`flake.lock` pins all input revisions. Run `just update` to refresh those pins; CI builds the resulting configurations before an automated update can merge.
 
-## Updating
-
-A normal `nix flake update` refreshes both inputs. The repository’s scheduled update workflow opens a PR and relies on CI before squash auto-merge.
+On macOS, bootstrap adds cache.nixos.org mirrors and the NoSugarCoffee Cachix cache to the system daemon configuration. The normal user configuration also manages cache ordering. The README documents the proxy path for uncached release assets and unfree packages.

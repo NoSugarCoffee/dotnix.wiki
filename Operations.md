@@ -1,29 +1,30 @@
 ## Daily Workflow
 
-Use the recipes in [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile):
+The [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives `USER`, host architecture, operating system, and the configuration name. The normal lifecycle is:
 
-| Command | Result |
-|---|---|
-| `just switch` | Builds and activates the current platform configuration. |
-| `just build` | Builds the activation package without switching. |
-| `just generations` | Lists Home Manager generations. |
-| `just show` | Displays flake outputs. |
-| `just update` | Updates flake inputs. |
-| `just test` | Runs the Python test suite with the CI-compatible shell tools. |
-| `just nix-proxy` | Configures the macOS Nix daemon to use the configured proxy; requires sudo. |
+```sh
+just build        # validate and build without activation
+just switch       # activate the current configuration
+just generations  # inspect Home Manager generations
+just show         # inspect flake outputs
+just update       # update flake.lock inputs
+just test         # run the Python test suite
+```
 
-The `switch` and `build` recipes call [`scripts/local-flake.sh`](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/local-flake.sh), which allows a local account-injected flake to be used where needed.
+`just switch` and `just build` use [`scripts/local-flake.sh`](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/local-flake.sh), allowing a local account-injected flake when needed. On macOS, `just nix-proxy` configures the Nix daemon’s uncached downloads through the proxy in [`lib/proxy.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/lib/proxy.nix) and requires `sudo`.
+
+For CI-equivalent checks, use `nix develop -c just test`. A Linux activation package can be evaluated with the `homeConfigurations.<user>-x86_64-linux.activationPackage` output. Avoid `just switch` in a headless environment where the configured personal account or proxy is unavailable.
 
 ## Configuration Boundaries
 
-Home Manager owns packages, module configuration, application files, launch agents, and activation behavior. Every directory under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) is imported automatically by [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
+The repository manages the reproducible baseline: package installation, zsh, application settings, launch agents, Home Manager links, platform-specific app placement, and selected agent settings. Every directory under `apps/` is imported automatically by [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
 
-Some state intentionally remains writable or machine-local:
+Some state intentionally remains local:
 
-- Git identity is supplied through an optional untracked `~/.gitconfig-local` include.
-- Existing zsh customization belongs in `~/.zshrc-local`.
-- Codex and Claude Code settings are seeded and selectively managed, leaving other keys writable.
-- asdf installs pinned Go, Node, Java, and Maven runtimes under the user environment.
-- macOS app placement, code signing, system extensions, and permissions are handled during activation and by the operating system.
+- Git identity is supplied through an untracked local include rather than the repository.
+- Machine-specific shell additions belong in `~/.zshrc-local`; the managed zsh configuration owns the main file.
+- Codex and Claude Code settings remain writable. Activation seeds missing files and reconciles only keys declared by the managed configuration.
+- asdf manages pinned Go, Node.js, Java, and Maven versions; Python is supplied by nixpkgs.
+- macOS permissions, VPN approval, Accessibility and Screen Recording grants, and Linux system services are host responsibilities.
 
-For proxy-dependent macOS downloads, the daemon configuration is separate from the shell environment; use the bootstrap flow or `just nix-proxy` to configure it.
+On macOS, activation copies application bundles into the Home Manager application directory, routing system-extension bundles and explicitly listed system-folder apps to `/Applications`. Ownership is tracked with a bundle sentinel so unrelated applications are not overwritten.
