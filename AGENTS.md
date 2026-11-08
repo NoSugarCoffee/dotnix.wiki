@@ -1,6 +1,6 @@
 You can add this to your repository root as `AGENTS.md` to give AI coding agents quick access to project documentation.
 
-```markdown
+```
 # dotnix
 
 > Personal Home Manager dotfiles for Linux and macOS.

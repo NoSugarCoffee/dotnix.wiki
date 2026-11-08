@@ -1,3 +1,3 @@
-These pages provide compact documentation indexes for AI coding agents.
+## Agent Documentation Indexes
 
-The ready-to-use files are [[AGENTS.md]] and [[llms.txt]]. Read the relevant project page before changing the corresponding flake, module, bootstrap, or operations behavior.
+These pages provide compact entry points for AI coding agents. [[AGENTS.md]] contains a ready-to-use repository instruction index, while [[llms.txt]] provides a plain-text sitemap for documentation discovery.
