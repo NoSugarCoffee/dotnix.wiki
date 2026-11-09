@@ -1,27 +1,32 @@
-## System Design
+## Overview
 
-The flake imports stable nixpkgs 26.05, nixpkgs-unstable, Home Manager, `pi.nix`, `llm-agents.nix`, and `nur-packages`. `mkPkgs` imports nixpkgs with unfree software enabled and applies the local overlay plus the Pi overlay. The Home Manager configuration imports every directory under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps), so an app module is added by creating a directory.
+dotnix is a Nix flake that composes pinned package inputs with Home Manager. The flake selects a system, builds an overlayed package set, and creates a per-user activation package from the modules imported by [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
+
+The main evaluation path is:
 
 ```mermaid
 flowchart LR
-  Inputs["Pinned flake inputs"] --> Overlay["Package overlays"]
-  Overlay --> Pkgs["System package set"]
-  Pkgs --> Home["Home Manager configuration"]
-  Apps["apps modules"] --> Home
-  Home --> Activation["Packages, links, launch agents, activation"]
-  System["Linux or macOS target"] --> Home
+  I["Pinned flake inputs"] --> P["System package set"]
+  P --> H["Home Manager configuration"]
+  H --> M["home.nix and apps modules"]
+  M --> A["Activation package"]
+  A --> E["Packages settings and app placement"]
 ```
 
-`mkHomeConfiguration` derives the home directory from the target system, passes the username and platform package set to `home.nix`, and exposes one configuration for each supported system. The `username` output is also used by bootstrap and CI.
+`flake.nix` exposes Home Manager configurations, Home Manager apps, the username, and a development shell. `home.nix` discovers every directory under `apps/`, so an app module becomes part of the configuration by being added there.
 
-## Supported Systems
+## Platform Selection
 
-| System | Behavior |
-|---|---|
-| `x86_64-linux` | Linux Home Manager configuration and Linux-compatible packages; host services such as `tailscaled` remain outside this repository. |
-| `aarch64-darwin` | Apple Silicon macOS configuration, including copied application bundles, launchd integration, and macOS-only apps. |
-| `x86_64-darwin` | Intel macOS configuration; packages unavailable on Intel are skipped or built through the compatible overlay path. |
+The supported targets are `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. Home Manager uses `/home/<username>` on Linux and `/Users/<username>` on macOS. The username is defined once in `flake.nix` and is used to name configurations such as `<username>-aarch64-darwin`.
 
-`llm-agents.nix` packages are selected only when that input publishes the requested system. The flake avoids evaluating nixpkgs-unstable on Intel macOS and uses the stable package set there when necessary.
+`mkPkgs` imports stable `nixpkgs` with unfree packages enabled, then applies the local external-package overlay and `pi.nix` overlay. The unstable package set is imported only where needed. Intel macOS keeps stable attributes because current nixpkgs-unstable does not evaluate there; packages unavailable on that platform are omitted by their modules.
 
-On macOS, Home Manager copies app bundles into `~/Applications/Home Manager Apps`. Bundles with system extensions, and modules explicitly requiring the system folder, are routed to `/Applications` with ownership sentinels.
+#### Supported Systems
+
+| System | Home path | Notable behavior |
+|---|---|---|
+| `x86_64-linux` | `/home/<username>` | Full Linux configuration; host services such as the Tailscale daemon remain system-managed. |
+| `aarch64-darwin` | `/Users/<username>` | macOS app placement, launchd modules, and external packages built or cached for Apple Silicon. |
+| `x86_64-darwin` | `/Users/<username>` | Uses stable attributes for Intel compatibility; unsupported packages are skipped. |
+
+[flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) defines the inputs, systems, overlays, and outputs. [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix) imports app modules and defines shared activation behavior.
