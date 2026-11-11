@@ -1,3 +1,9 @@
-## Agent Documentation Indexes
+These pages provide compact documentation indexes for AI coding agents.
 
-These pages provide compact entry points for AI coding agents. [[AGENTS.md]] contains a ready-to-use repository instruction index, while [[llms.txt]] provides a plain-text sitemap for documentation discovery.
+## Documentation Index
+
+Use [[Home]] for the project overview, [[Architecture]] for the flake and module design, [[Getting Started]] for installation, [[Packages]] for managed software, and [[Operations]] for daily maintenance.
+
+## Agent Guidance
+
+Read the relevant page before modifying related Nix modules or activation logic. Source links in each page point to the `main` branch of the repository.

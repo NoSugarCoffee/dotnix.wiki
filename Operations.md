@@ -1,30 +1,29 @@
-## Daily Workflow
+## Applying and Inspecting
 
-The [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives `USER`, host architecture, operating system, and the configuration name. The normal lifecycle is:
+The [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives `SYSTEM` from the host architecture and operating system, combines it with `USER`, and selects the matching Home Manager configuration.
 
-```sh
-just build        # validate and build without activation
-just switch       # activate the current configuration
-just generations  # inspect Home Manager generations
-just show         # inspect flake outputs
-just update       # update flake.lock inputs
-just test         # run the Python test suite
-```
+| Recipe | Effect |
+|---|---|
+| `just switch` | Build and activate the current target using `scripts/local-flake.sh`. |
+| `just build` | Build the activation package without activating it. |
+| `just generations` | Show Home Manager generations. |
+| `just show` | Inspect flake outputs. |
+| `just update` | Update all flake inputs and the lock file. |
+| `just test` | Run Python unit tests with the Nix-provided bash, rsync, and coreutils. |
+| `just nix-proxy` | Configure or remove macOS daemon proxy routing; this operation may require `sudo`. |
 
-`just switch` and `just build` use [`scripts/local-flake.sh`](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/local-flake.sh), allowing a local account-injected flake when needed. On macOS, `just nix-proxy` configures the Nix daemon’s uncached downloads through the proxy in [`lib/proxy.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/lib/proxy.nix) and requires `sudo`.
-
-For CI-equivalent checks, use `nix develop -c just test`. A Linux activation package can be evaluated with the `homeConfigurations.<user>-x86_64-linux.activationPackage` output. Avoid `just switch` in a headless environment where the configured personal account or proxy is unavailable.
+For a Linux closure build equivalent to CI, build the target's `activationPackage` directly. Review the resulting generation before switching when changing activation or app-placement code.
 
 ## Configuration Boundaries
 
-The repository manages the reproducible baseline: package installation, zsh, application settings, launch agents, Home Manager links, platform-specific app placement, and selected agent settings. Every directory under `apps/` is imported automatically by [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
+The declarative layer owns packages, zsh setup, session paths, proxy variables, launchd/systemd maintenance jobs, Nix garbage collection, and managed portions of Codex and Claude Code configuration. macOS activation also owns Home Manager app copies and LaunchServices refresh behavior.
 
-Some state intentionally remains local:
+Machine-local state remains intentionally writable:
 
-- Git identity is supplied through an untracked local include rather than the repository.
-- Machine-specific shell additions belong in `~/.zshrc-local`; the managed zsh configuration owns the main file.
-- Codex and Claude Code settings remain writable. Activation seeds missing files and reconciles only keys declared by the managed configuration.
-- asdf manages pinned Go, Node.js, Java, and Maven versions; Python is supplied by nixpkgs.
-- macOS permissions, VPN approval, Accessibility and Screen Recording grants, and Linux system services are host responsibilities.
+- Git identity and checkout-specific `includeIf` configuration stay in `~/.gitconfig`.
+- Additional shell settings belong in untracked `~/.zshrc-local`.
+- Codex and Claude Code files are seeded and only selected keys are synchronized, preserving account and user-owned data.
+- asdf installs pinned Go, Node, Java, Maven, and Lark versions during activation; Python comes from nixpkgs.
+- Tailscale's Linux daemon and other host services are outside Home Manager's user scope.
 
-On macOS, activation copies application bundles into the Home Manager application directory, routing system-extension bundles and explicitly listed system-folder apps to `/Applications`. Ownership is tracked with a bundle sentinel so unrelated applications are not overwritten.
+On macOS, app bundles with system extensions or modules that require `/Applications` are copied there and marked as Home Manager-owned. Other bundles stay under `~/Applications/Home Manager Apps`.
