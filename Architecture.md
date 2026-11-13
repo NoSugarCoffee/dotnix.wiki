@@ -1,28 +1,25 @@
-## System Design
+## Flake and Home Manager flow
 
-`flake.nix` imports stable nixpkgs 26.05, Home Manager 26.05, `pi.nix`, `llm-agents.nix`, and `nur-packages`. It builds a package set per target system, applies overlays, and constructs one Home Manager configuration per supported platform. The username and derived home directory are passed as module arguments.
+dotnix pins stable `nixos-26.05` nixpkgs, nixpkgs-unstable, Home Manager `release-26.05`, `pi.nix`, `llm-agents.nix`, and `nur-packages` in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix). The lockfile records exact revisions and nar hashes for reproducible evaluation.
 
-The configuration uses stable nixpkgs for the base, imports nixpkgs-unstable only where needed, and adds the `pi.nix` overlay. `nur-packages` is exposed as `pkgs.nosugarcoffee`; selected AI packages are taken from `llm-agents` when that system provides them.
-
-The main module, [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix), imports every directory under `apps/`. Each app module contributes packages, settings, activation, or launch services. On macOS, activation copies app bundles into the Home Manager app directory, routing system-extension bundles and explicitly listed apps to `/Applications`.
-
-The flake's inputs and exact revisions are recorded in [`flake.lock`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock).
+The flake builds each target with stable nixpkgs, the `pi` overlay, and an overlay that exposes NoSugarCoffee packages and selected unstable packages. Home Manager receives the resulting package set plus the account name and home directory, then imports every directory under [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps).
 
 ```mermaid
-flowchart TD
-  Inputs["Flake inputs"] --> Packages["Platform package set"]
-  Packages --> Modules["Home Manager modules"]
-  Modules --> Activation["Activation package"]
-  Activation --> Desktop["Linux or macOS home"]
-  Modules --> Apps["Packages and app configuration"]
+flowchart LR
+  Inputs["Pinned flake inputs"] --> Overlay["Package overlays"]
+  Overlay --> Pkgs["System package set"]
+  Pkgs --> HM["Home Manager configuration"]
+  HM --> Target["Linux or macOS home"]
 ```
+
+`username` is the single source of truth for output names and home paths. The macOS bootstrap script can rewrite it in a throwaway checkout for the current account.
 
 ## Supported Systems
 
-| Target | Platform behavior |
+| Target | Package/configuration behavior |
 |---|---|
-| `x86_64-linux` | Linux Home Manager configuration; host services such as `tailscaled` remain system-managed. |
-| `aarch64-darwin` | Apple Silicon macOS configuration, including macOS apps, launchd agents, app placement, and Darwin-only packages. |
-| `x86_64-darwin` | Intel macOS configuration; packages absent from the Intel-compatible inputs are omitted or built through the fallback overlay. |
+| `x86_64-linux` | Default Home Manager target; uses stable nixpkgs plus overlays and Linux services. |
+| `aarch64-darwin` | Apple Silicon macOS target; uses macOS packages and launchd configuration. |
+| `x86_64-darwin` | Intel macOS target; keeps the 26.05 package attributes where unstable no longer evaluates and builds supported overlay packages locally. |
 
-The flake exports `homeConfigurations` for all three target names and a username-only Linux alias. `llm-agents` packages are filtered by platform, so unavailable AI packages are skipped rather than locally reimplemented.
+`llm-agents.nix` packages are selected only when that input provides the target system. Intel macOS therefore skips those agent packages. Platform-specific app placement and activation are handled by [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix), while each app module owns its package and settings.
