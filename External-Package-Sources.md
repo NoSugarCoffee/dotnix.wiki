@@ -1,12 +1,19 @@
-## Package sources
+## Package Sources
 
-Packages are normally taken from nixpkgs. Packages that nixpkgs lacks, ships late, or does not build for a target come from two independent flake inputs. Their pins are updated in [flake.lock](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock).
+Most packages come from the stable nixpkgs input. Packages absent from that release are supplied through overlays rather than local derivations.
 
-| Source | Contents | Target behavior | Cache |
-|---|---|---|---|
-| [llm-agents.nix](https://github.com/numtide/llm-agents.nix) | `apm`, `ccstatusline`, `claude-code`, `claude-desktop`, `grok-bot`, `orca`, and `paperclip` | Packages are included only when the input exposes the current system; it has no Intel macOS packages. | `cache.numtide.com` |
-| [NoSugarCoffee/nur-packages](https://github.com/NoSugarCoffee/nur-packages) | macOS repacks and other packages missing from nixpkgs, under `pkgs.nosugarcoffee` | Prebuilt for the systems it supports; on `x86_64-darwin`, its overlay builds against the repository’s 26.05 nixpkgs. | `nosugarcoffee.cachix.org` |
+| Source | Used for | Platform behavior | Cache |
+| --- | --- | --- | --- |
+| `llm-agents` | AI-agent packages such as Claude Code, Claude Desktop, `apm`, `ccstatusline`, Grok Bot, Orca, and Paperclip | Packages are selected only when the input ships them; Intel macOS is skipped | `cache.numtide.com` |
+| `nur-packages` | NoSugarCoffee’s packages, including applications not in nixpkgs or packages that are Linux-only upstream | Uses the published package set where available; Intel macOS applies the overlay against stable nixpkgs | `nosugarcoffee.cachix.org` |
+| `nixpkgs-unstable` | Selected newer packages such as `macshot`, `code-cursor`, and `codex` | Not evaluated for Intel macOS; stable fallbacks or omission apply there | `cache.nixos.org` and configured mirrors |
 
-These inputs intentionally do not follow dotnix’s nixpkgs pin: their binary caches are keyed to their own package revisions and dependency pins. Updating them is therefore a flake-lock operation, not a local package definition. The package overlay also selects `macshot`, `code-cursor`, and `codex` from nixpkgs-unstable on non-Intel targets when needed.
+### AI-agent packages
 
-The Nix module configures additional trusted caches for pi and its bun2nix toolchain (`pi.cachix.org` and `nix-community.cachix.org`), as well as the two sources above. On macOS, bootstrap also configures the TUNA and USTC mirrors.
+[`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) defines `llmAgentsPackages` by filtering the requested names against `llm-agents.packages.<system>`. This keeps platform gaps explicit and avoids vendoring replacements. The input intentionally does not follow dotnix’s nixpkgs pin: its binaries are built against its own pin, which is required for cache hits.
+
+### NoSugarCoffee packages
+
+The `nur-packages` overlay is exposed as `pkgs.nosugarcoffee`. Modules use optional lookups so a package is included only on systems that support it. Like `llm-agents`, this input keeps its own nixpkgs pin because the published binaries and hashes depend on it.
+
+The configured substituters in [`apps/nix/default.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/nix/default.nix) include the Numtide and NoSugarCoffee caches, along with the pi and nix-community caches used by other flake inputs. The daemon must trust the user for user-level substituters to take effect.
