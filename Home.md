@@ -1,21 +1,20 @@
 ## Overview
 
-[dotnix](https://github.com/NoSugarCoffee/dotnix) is a Nix flake that applies a reproducible Home Manager environment across Linux and macOS. It manages packages, shell configuration, application settings, launch agents, and activation-time integration from one version-controlled configuration.
+dotnix is a reproducible Home Manager flake for a personal Linux and macOS desktop. It declares packages, dotfiles, shell configuration, application settings, launch agents, and activation tasks as code. The supported targets are x86_64-linux, aarch64-darwin, and x86_64-darwin.
 
-The flake targets `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. The account name is defined once in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix); the macOS bootstrap script can inject the current account into a temporary source copy.
+The account name is centralized in `flake.nix`; on a new Mac, the bootstrap script injects the current account into a temporary source copy before the first switch. Daily changes are applied with `just switch`.
 
-Start with [[Getting Started]] for installation, then use [[Operations]] for routine switches and builds. [[Packages]] summarizes what the modules install.
+See [[Getting Started]] for installation, [[Packages]] for the managed software inventory, and [[Operations]] for routine commands.
 
 ## Quick Reference
 
 | Command | Purpose |
 |---|---|
-| `just switch` | Build and activate the current platform configuration |
-| `just build` | Build the activation package without changing the system |
+| `curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh \| bash` | Bootstrap a new Mac |
+| `just switch` | Apply the current platform configuration |
+| `just build` | Build the activation package without switching |
 | `just generations` | List Home Manager generations |
 | `just update` | Update flake inputs |
-| `just show` | Inspect flake outputs |
-| `just test` | Run the Python activation tests with CI-compatible tools |
-| `just nix-proxy` | Configure the macOS Nix daemon proxy; requires `sudo` |
+| `just test` | Run the Python test suite |
 
-The command definitions live in [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile). The main Home Manager module is [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
+Source: [README.md](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md), [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile).
