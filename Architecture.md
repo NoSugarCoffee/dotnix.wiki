@@ -1,26 +1,27 @@
 ## System Design
 
-dotnix evaluates one Home Manager configuration for each supported system. `flake.nix` selects `nixpkgs-26.05-darwin` for macOS and `nixpkgs-26.05` for Linux, then applies overlays for Pi and additional package sets. `home.nix` imports every directory under `apps/`, so an app module carries its own packages, configuration, and activation behavior.
+dotnix is a flake-backed Home Manager configuration. The account name is defined once in `flake.nix`; each output combines that account with one of three supported systems and imports the modules under `apps/` through `home.nix`.
+
+The flake keeps separate package sources for different needs: the stable 26.05 channel for the main configuration, the 26.05 Darwin channel for macOS binaries, unstable nixpkgs for selected newer tools, `pi.nix` for Pi integration, `llm-agents.nix` for prebuilt AI-agent packages, and `nur-packages` for packages maintained outside nixpkgs. The lockfile pins all inputs.
 
 ```mermaid
 flowchart LR
-  Inputs["Flake inputs"] --> Packages["Platform package set"]
-  Packages --> Overlay["Pi and external overlays"]
-  Overlay --> Home["Home Manager configuration"]
-  Home --> Activation["Packages links and activation"]
-  Activation --> Desktop["User environment"]
+  Inputs["Flake inputs"] --> Overlay["Platform overlays"]
+  Overlay --> Packages["System package set"]
+  Packages --> Modules["Home Manager modules"]
+  Modules --> Activation["Activation and user environment"]
+  Account["Single username"] --> Config["System configuration"]
+  Config --> Modules
 ```
 
-`llm-agents.nix` supplies prebuilt AI-agent packages where available. `nur-packages` supplies packages absent from nixpkgs, especially repacked macOS applications. The overlay filters packages by host platform; Intel macOS retains compatible 26.05 attributes when upstream inputs do not provide builds.
+`extraPackagesOverlay` adds the NoSugarCoffee package namespace and selected unstable packages, while `mkPkgs` selects the Darwin or Linux base channel and applies the Pi overlay. The Intel Darwin path avoids evaluating unstable nixpkgs and uses the supported stable attributes instead.
 
-The username is exposed as the `username` flake output. Home configurations are emitted for Linux, Apple Silicon macOS, and Intel macOS, with home directories derived from the selected system.
+## Configuration Flow
 
-## Supported Systems
+`mkHomeConfiguration` passes the selected package set and system to Home Manager. The resulting configuration includes shared packages and settings, platform-specific modules, shell environment, scheduled maintenance, and macOS application placement. `home.nix` discovers every `apps/*` module, so adding an app module extends the generated home environment without editing a central import list.
 
-| Target | Package base | Notable behavior |
-|---|---|---|
-| `x86_64-linux` | `nixpkgs` 26.05 | Linux-only utilities and systemd user services are available. |
-| `aarch64-darwin` | `nixpkgs-26.05-darwin` | Full macOS application set and launchd agents. |
-| `x86_64-darwin` | `nixpkgs-26.05-darwin` | Intel-compatible attributes; packages unavailable for Intel are omitted. |
+The macOS activation phase copies application bundles out of the Nix store. Bundles containing system extensions, and explicitly designated system-folder apps, are placed in `/Applications`; other bundles go to `~/Applications/Home Manager Apps`. Ownership markers make later cleanup safe.
 
-Source: [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix), [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
+#### Supported Systems
+
+The flake exposes `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. Linux uses the stable nixpkgs package set and host-managed services where required. Apple Silicon uses the Darwin channel and can consume the published NoSugarCoffee and AI-agent caches. Intel macOS retains stable attributes where unstable evaluation is unsupported; packages unavailable for that platform are omitted or built locally when the overlay provides them.
