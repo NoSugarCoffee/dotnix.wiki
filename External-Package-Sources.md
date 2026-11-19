@@ -1,23 +1,12 @@
-## Package Providers
+Packages missing from nixpkgs come from dedicated flake inputs rather than local derivations. Their revisions are pinned in [flake.lock](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock), and the configured substituters in [apps/nix/default.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/nix/default.nix) keep normal activation from compiling cached packages unnecessarily.
 
-Packages are selected in `flake.nix` and exposed to app modules through the package set. The repository does not define local package derivations for software already provided by these inputs.
+| Source | Used for | Platform behavior | Cache |
+| --- | --- | --- | --- |
+| `llm-agents` (`github:numtide/llm-agents.nix`) | `apm`, `ccstatusline`, `claude-code`, `claude-desktop`, `grok-bot`, `orca`, and `paperclip` | Packages are selected only when the input publishes them for the target; x86_64-darwin has no packages from this input. | `cache.numtide.com` |
+| `nur-packages` (`github:NoSugarCoffee/nur-packages`) | Packages nixpkgs lacks or ships only for Linux, especially macOS app repacks | Exposed as `pkgs.nosugarcoffee`; supported systems use published packages, while Intel macOS uses the overlay against the project’s 26.05 package set. | `nosugarcoffee.cachix.org` |
 
-| Source | Role | Cache and platform behavior |
-|---|---|---|
-| `nixpkgs` 26.05 | Stable base for Linux and shared packages | `cache.nixos.org`; Linux uses the stable channel |
-| `nixpkgs-darwin` 26.05 | Darwin base package set | Darwin-specific binaries are selected through the overlay |
-| `nixpkgs-unstable` | Selected newer packages such as `macshot`, Cursor, and Codex on supported Darwin systems | Intel Darwin avoids evaluating this input |
-| `numtide/llm-agents.nix` | Prebuilt AI-agent packages | `cache.numtide.com`; packages are filtered by system |
-| `NoSugarCoffee/nur-packages` | Packages nixpkgs lacks or ships only for Linux, including macOS repacks | `nosugarcoffee.cachix.org`; Intel Darwin may build against the 26.05 overlay |
+The `llmAgentsPackages` list lives in `flake.nix`. `lib.optionals` and attribute checks remove names unavailable on the selected system, so app modules can consume the resulting list without platform-specific package declarations.
 
-### AI-Agent Packages
+`nur-packages` is kept on its own nixpkgs pin because its cache is built against that input. The same principle applies to `llm-agents`: following the project’s nixpkgs would make the package revision mismatch its cache. The lockfile is updated independently as upstream inputs advance.
 
-The `llmAgentsPackages` list in `flake.nix` names the AI packages consumed by the configuration: `apm`, `ccstatusline`, `claude-code`, `claude-desktop`, `grok-bot`, `orca`, and `paperclip`. Missing attributes are skipped on systems where the upstream flake does not publish them.
-
-### NoSugarCoffee Packages
-
-The `nosugarcoffee` overlay is used for packages such as app repacks and tools absent from the stable channel. The module checks package availability before adding optional attributes, so a platform gap does not make evaluation fail. The upstream package set is updated independently and its binaries are served from the Cachix cache when available.
-
-### Substituter Order
-
-Home Manager configures TUNA and USTC mirrors first, followed by the Pi, nix-community, Numtide, NoSugarCoffee, and NixOS caches. The macOS bootstrap adds the China mirrors and NoSugarCoffee cache at daemon level before the first switch. The daemon must trust the configured user for user-level substituter ordering to take effect.
+Additional caches serve related overlays: `pi.cachix.org` and `nix-community.cachix.org` support `pi.nix` and its bun2nix toolchain. On macOS, bootstrap configures trust for these substituters; on other machines, the user must be trusted by the Nix daemon for user-level substituter settings to take effect.
