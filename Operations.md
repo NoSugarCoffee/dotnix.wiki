@@ -1,33 +1,29 @@
-## Daily Commands
+## Daily Workflow
 
-Run these from the flake root after `just` is available:
+Use the [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) recipes from the repository root:
 
-| Command | Purpose |
-|---|---|
-| `just switch` | Build and activate the current user/system configuration |
-| `just build` | Build the activation package without changing the home environment |
-| `just show` | Inspect flake outputs |
+| Command | Effect |
+| --- | --- |
+| `just switch` | Build and activate the current account and platform configuration |
+| `just build` | Build the Home Manager activation package without switching |
 | `just generations` | List Home Manager generations |
-| `just update` | Update all flake inputs and the lockfile |
-| `just test` | Run the Python test suite with the CI-compatible shell tools |
-| `just nix-proxy` | Configure the macOS Nix daemon to use the configured proxy; requires `sudo` |
+| `just show` | Display flake outputs |
+| `just update` | Update all flake inputs |
+| `just test` | Run the Python tests with CI-compatible Bash, rsync, and coreutils |
+| `just nix-proxy` | Configure the macOS Nix daemon to use the proxy; requires `sudo` |
 
-The target is derived from `$USER`, CPU architecture, and operating system. `scripts/local-flake.sh` creates a temporary account-adjusted flake when the checkout account differs from the configured username.
+The target is derived from `$USER` (or the flake username), machine architecture, and operating system. `scripts/local-flake.sh` supplies a temporary account-adjusted source when needed.
 
-## Applying Changes
+## Configuration Boundaries
 
-Use `just build` to evaluate and build before activation. Use `just switch` for the normal update path; Home Manager then links configuration files, runs activation steps, updates scheduled jobs, and refreshes macOS application placement. Inspect or roll back generations with the Home Manager command exposed by `just generations` and the standard Home Manager generation tools.
+Home Manager owns declared packages, application settings shipped with those packages, shell setup, launch agents, Nix garbage collection, and macOS app placement. `home.nix` imports every application module and performs shared activation.
 
-Flake updates are also opened as automated pull requests. CI evaluates Linux and macOS closures and lint checks before the update can merge.
+Some state remains intentionally writable or machine-local:
 
-## Managed and Local Settings
+- Git identity and checkout-specific includes stay in a hand-written `~/.gitconfig`.
+- Codex and Claude Code settings are seeded and selectively merged; unmanaged keys remain writable.
+- asdf installs pinned Go, Node, Java, Maven, and Lark versions during activation; Python comes from nixpkgs.
+- macOS app copies are placed in `~/Applications/Home Manager Apps`, except bundles with system extensions, which require `/Applications`.
+- Tailscale's Linux daemon is host-managed. Colima is the macOS Docker runtime.
 
-The repository manages packages and program configuration, while state that must vary by machine remains writable or local. Git identity is kept in the user’s machine-local Git configuration. The shell is declarative, with additional local shell settings kept outside the managed file. Claude Code and Codex settings are seeded and selectively merged: only keys declared by the repository are reset, so user state remains writable.
-
-Codex’s managed keys are `model = "gpt-6.2-sol"`, `approval_policy = "never"`, `sandbox_mode = "danger-full-access"`, file-backed MCP OAuth credentials, and disabled memories. Claude settings similarly manage selected model, proxy, and UI behavior. asdf runtimes are pinned and installed during activation, while Python and Rust tools come from nixpkgs.
-
-#### Configuration Boundaries
-
-Platform-specific behavior is intentional. macOS uses launchd, app-bundle placement, system-extension routing, and a daemon proxy path; Linux uses systemd user jobs where configured and expects services such as Docker or Tailscale’s daemon to be host-managed. Nix garbage collection runs weekly and retains the newest two generations of writable profiles.
-
-The `dotnix` boundary covers installed programs, their settings, and bundled skills. Agent instructions, authored skills, hooks, and MCP server lists belong to the separate `dotai` project.
+For uncached macOS downloads, the daemon uses the proxy from [lib/proxy.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/lib/proxy.nix). Use `DOTNIX_DIRECT=1` with bootstrap or proxy setup when direct access is intended.

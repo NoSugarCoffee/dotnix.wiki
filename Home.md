@@ -1,20 +1,27 @@
 ## Overview
 
-dotnix is a reproducible Home Manager flake for a personal Linux and macOS desktop. It declares packages, dotfiles, shell configuration, application settings, launch agents, and activation tasks as code. The supported targets are x86_64-linux, aarch64-darwin, and x86_64-darwin.
+dotnix is a reproducible Home Manager flake for personal Linux and macOS environments. It declares packages, shell configuration, application settings, launch agents, and platform-specific activation in one version-controlled configuration. The supported targets are `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`.
 
-The account name is centralized in `flake.nix`; on a new Mac, the bootstrap script injects the current account into a temporary source copy before the first switch. Daily changes are applied with `just switch`.
+The configuration installs terminal, development, desktop, networking, and AI-agent tools. Packages are selected by platform and sourced from nixpkgs plus the `llm-agents` and `nur-packages` flake inputs.
 
-See [[Getting Started]] for installation, [[Packages]] for the managed software inventory, and [[Operations]] for routine commands.
+See [[Getting Started]] for installation and [[Operations]] for routine commands.
 
 ## Quick Reference
 
-| Command | Purpose |
-|---|---|
-| `curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh \| bash` | Bootstrap a new Mac |
-| `just switch` | Apply the current platform configuration |
-| `just build` | Build the activation package without switching |
-| `just generations` | List Home Manager generations |
-| `just update` | Update flake inputs |
-| `just test` | Run the Python test suite |
+The usual day-to-day command is:
 
-Source: [README.md](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md), [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile).
+```sh
+just switch
+```
+
+Useful alternatives:
+
+```sh
+just build        # Build without activating
+just generations  # Show Home Manager generations
+just update       # Update flake inputs
+just test         # Run the Python test suite
+just show         # Show flake outputs
+```
+
+The command definitions are in [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile). The complete managed-package inventory is maintained in [README.md](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md).
