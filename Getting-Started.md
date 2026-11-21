@@ -1,32 +1,29 @@
-## Installation
+## Install and First Switch
 
-For a new Mac without Nix, run the bootstrap script:
+### New macOS machine
+
+The bootstrap script requires macOS and a supported Intel or Apple Silicon architecture. Run:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
 ```
 
-The script installs Determinate Nix when necessary, downloads a temporary copy of the flake, injects the current account, configures caches and proxy handling, and applies the matching Darwin Home Manager configuration. If Nix was just installed, open a new terminal and run the command again.
+It installs Determinate Nix when necessary, downloads a temporary source tree, injects the current account, configures caches, and applies the matching Darwin Home Manager configuration. If Nix was newly installed, open a new terminal and run the command again.
 
-For an existing Nix installation, run Home Manager directly with the target for the current platform:
+If no Clash Verge proxy is available, the script installs and opens Clash Verge first, then stops so a subscription and node can be selected. Use `DOTNIX_DIRECT=1` to skip proxy routing. The proxy port must match [lib/proxy.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/lib/proxy.nix).
+
+### Existing Nix installation
+
+From a checkout, select the target explicitly:
 
 ```sh
-# Linux
 nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-x86_64-linux"
-
-# Apple Silicon Mac
 nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-aarch64-darwin"
-
-# Intel Mac
 nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-x86_64-darwin"
 ```
 
-After the first activation, use `just switch`.
+After `just` is available, use `just switch` for normal updates.
 
 ## Bootstrap Notes
 
-The macOS script is intentionally usable through `curl | bash`: it needs no local clone or Git installation. It rejects non-macOS systems, maps `arm64` to `aarch64-darwin` and `x86_64` to `x86_64-darwin`, and rewrites the account and home-directory lines in a throwaway source copy.
-
-On a fresh machine, the script configures TUNA and USTC mirrors, the NoSugarCoffee cache, and trusted-user settings. It checks the Clash Verge proxy before the full switch. If no proxy is available, it installs and opens Clash Verge first, then asks for a rerun. Set `DOTNIX_DIRECT=1` to skip proxy routing and use direct downloads.
-
-The implementation is in [scripts/bootstrap-macos.sh](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh).
+[scripts/bootstrap-macos.sh](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh) rejects non-macOS systems and unsupported architectures. It requires the Determinate daemon on an existing macOS Nix install, configures binary-cache mirrors and trusted-user access, checks the Clash state, then runs Home Manager against a temporary tarball. The temporary source is removed on exit; no clone or local `git` checkout is required.

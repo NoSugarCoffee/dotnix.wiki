@@ -1,12 +1,25 @@
-Packages missing from nixpkgs come from dedicated flake inputs rather than local derivations. Their revisions are pinned in [flake.lock](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock), and the configured substituters in [apps/nix/default.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/nix/default.nix) keep normal activation from compiling cached packages unnecessarily.
+## Package Flow
 
-| Source | Used for | Platform behavior | Cache |
-| --- | --- | --- | --- |
-| `llm-agents` (`github:numtide/llm-agents.nix`) | `apm`, `ccstatusline`, `claude-code`, `claude-desktop`, `grok-bot`, `orca`, and `paperclip` | Packages are selected only when the input publishes them for the target; x86_64-darwin has no packages from this input. | `cache.numtide.com` |
-| `nur-packages` (`github:NoSugarCoffee/nur-packages`) | Packages nixpkgs lacks or ships only for Linux, especially macOS app repacks | Exposed as `pkgs.nosugarcoffee`; supported systems use published packages, while Intel macOS uses the overlay against the project’s 26.05 package set. | `nosugarcoffee.cachix.org` |
+`flake.nix` keeps two non-nixpkgs sources separate from the stable package set:
 
-The `llmAgentsPackages` list lives in `flake.nix`. `lib.optionals` and attribute checks remove names unavailable on the selected system, so app modules can consume the resulting list without platform-specific package declarations.
+```mermaid
+flowchart LR
+  Flake["flake inputs"] --> Agents["llm-agents"]
+  Flake --> NUR["nur-packages"]
+  Agents --> AgentList["Filtered agent packages"]
+  NUR --> Namespace["pkgs.nosugarcoffee"]
+  AgentList --> Home["Home Manager apps"]
+  Namespace --> Home
+```
 
-`nur-packages` is kept on its own nixpkgs pin because its cache is built against that input. The same principle applies to `llm-agents`: following the project’s nixpkgs would make the package revision mismatch its cache. The lockfile is updated independently as upstream inputs advance.
+### AI agents
 
-Additional caches serve related overlays: `pi.cachix.org` and `nix-community.cachix.org` support `pi.nix` and its bun2nix toolchain. On macOS, bootstrap configures trust for these substituters; on other machines, the user must be trusted by the Nix daemon for user-level substituter settings to take effect.
+The `llm-agents` input is preferred for agents that nixpkgs does not carry or carries late. `llmAgentsPackages` filters the maintained attribute list against the selected system, so missing platform builds are skipped instead of replaced with local derivations. Its packages are built against the input's own pin and served from `cache.numtide.com`.
+
+### Other missing packages
+
+`nur-packages` is the NoSugarCoffee package set for missing or Linux-only nixpkgs packages, especially macOS application repacks. The overlay exposes it under `pkgs.nosugarcoffee` and filters packages by platform. Its releases are cached at `nosugarcoffee.cachix.org`.
+
+### Cache order
+
+[apps/nix/default.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/nix/default.nix) configures Tsinghua and USTC mirrors first, followed by `pi.cachix.org`, `nix-community.cachix.org`, `cache.numtide.com`, `nosugarcoffee.cachix.org`, and `cache.nixos.org`. The bootstrap adds the required system-level mirrors, cache key, and trusted-user setting on macOS.

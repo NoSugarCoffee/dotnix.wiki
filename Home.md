@@ -1,27 +1,20 @@
 ## Overview
 
-dotnix is a reproducible Home Manager flake for personal Linux and macOS environments. It declares packages, shell configuration, application settings, launch agents, and platform-specific activation in one version-controlled configuration. The supported targets are `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`.
+dotnix is a reproducible Home Manager flake for personal Linux and macOS environments. It declares packages, shell configuration, dotfiles, and agent settings in one version-controlled configuration, pinned to nixpkgs and Home Manager 26.05.
 
-The configuration installs terminal, development, desktop, networking, and AI-agent tools. Packages are selected by platform and sourced from nixpkgs plus the `llm-agents` and `nur-packages` flake inputs.
+Supported targets are `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. The default account is declared once in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix); the macOS bootstrap can rewrite it in a temporary source copy for the current user.
 
-See [[Getting Started]] for installation and [[Operations]] for routine commands.
+Start with [[Getting Started]] and use [[Operations]] for the normal build and switch cycle.
 
 ## Quick Reference
 
-The usual day-to-day command is:
+| Command | Purpose |
+|---|---|
+| `just switch` | Apply the Home Manager configuration for the current platform. |
+| `just build` | Build the activation package without changing the live profile. |
+| `just generations` | List Home Manager generations. |
+| `just show` | Inspect flake outputs. |
+| `just update` | Update all flake inputs. |
+| `just test` | Run the Python test suite with CI-compatible tools. |
 
-```sh
-just switch
-```
-
-Useful alternatives:
-
-```sh
-just build        # Build without activating
-just generations  # Show Home Manager generations
-just update       # Update flake inputs
-just test         # Run the Python test suite
-just show         # Show flake outputs
-```
-
-The command definitions are in [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile). The complete managed-package inventory is maintained in [README.md](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md).
+The recipes are defined in [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile). `just nix-proxy` changes the macOS Nix daemon configuration and requires `sudo`.
