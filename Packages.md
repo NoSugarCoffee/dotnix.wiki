@@ -1,16 +1,17 @@
-## Managed Categories
+## Package Organization
 
-App modules under [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) contribute packages and, where needed, configuration or activation logic. The current set covers AI agents, terminal tools, editors, development toolchains, browsers, screen recording, networking, and desktop utilities.
+Each directory under [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) is a Home Manager module. A module may add packages, link configuration, define activation, or configure a launchd/systemd service. `home.nix` imports the app directories automatically, so adding an app does not require a central import list.
 
-Most CLI tools are shared across Linux and macOS. Examples include Git, GitHub and GitLab CLIs, Docker client, `asdf`, Python, Rust, Ruby, `just`, Android SDK, Kitty, Zellij, Yazi, and agent tools. Darwin adds desktop applications such as Chrome, OBS helpers, Colima, CIDA, DigUp, and Tailscale's GUI. Linux adds utilities such as CopyQ; some applications are unavailable on Intel macOS and are conditionally omitted.
+The README’s managed-package table groups the current environment into AI, terminal, editors, development, browsers, screen capture, networking, and utilities. Most command-line tools are cross-platform; GUI applications and services use platform conditions in their modules.
 
-Platform selection is expressed in modules rather than separate package lists. `home.nix` imports every app directory, while modules use Home Manager and package-platform predicates to select compatible packages.
+## Platform Selection
 
-## External Package Sources
+`flake.nix` evaluates `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. Modules use package availability and platform predicates rather than forcing unsupported packages into a target. Examples include macOS-only GUI applications, Colima on macOS, and the Linux Tailscale daemon boundary.
 
-| Source | Used for | Distribution |
-|---|---|---|
-| `llm-agents` | `apm`, `ccstatusline`, `claude-code`, `claude-desktop`, `grok-bot`, `orca`, and `paperclip` | Names are filtered by the target system; Intel macOS is skipped when the source has no packages. |
-| `nur-packages` | Packages nixpkgs lacks or ships only for Linux, including macOS repacks | Exposed as `pkgs.nosugarcoffee`; unsupported packages are filtered or omitted. |
+macOS bundles are copied during activation. Ordinary bundles go to `~/Applications/Home Manager Apps`; bundles containing system extensions are routed to `/Applications` so macOS can activate them. The copy logic and ownership markers live in [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
 
-See [[External Package Sources]] for overlays, pins, and caches.
+## Agent Tooling
+
+The AI group includes Codex, Claude Code, Pi, Claude Desktop, APM, ccstatusline, Grok Bot, Orca, Paperclip, Agent Access, Bitwarden CLI, CUA Driver, and related settings where the selected system provides them. Pi is supplied by `llm-agents` when available; its activation installs the configured Pi extensions and applies managed settings.
+
+Tools that ship capabilities with an installed program can link those bundled skills from the module. Agent instructions, hooks, and MCP server lists belong to the separate dotai boundary.

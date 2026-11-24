@@ -1,6 +1,6 @@
-You can add this to your repository root as `AGENTS.md` to give AI coding agents quick access to project documentation.
+You can add this to a repository root as `AGENTS.md` to give AI coding agents quick access to dotnix documentation.
 
-```markdown
+```text
 # dotnix
 
 > Personal Home Manager dotfiles for Linux and macOS.
@@ -9,21 +9,21 @@ You can add this to your repository root as `AGENTS.md` to give AI coding agents
 
 Base URL: https://github.com/NoSugarCoffee/dotnix/wiki
 
-Append a page slug to the base URL, or append `#Section-Slug` for a section anchor. Read the relevant wiki page before changing related code.
+To read a page, append its slug to the base URL. To jump to a section, append `#Section-Slug` after the page slug. Read the relevant wiki page before making related changes.
 
 ## Page Index
 
-|Home: project overview and commands
-|  Home#Quick-Reference: essential commands
-|Architecture: flake and Home Manager design
-|  Architecture#Supported-Systems: platform targets
-|Getting-Started: installation and first switch
+|Home: Project overview and quick reference
+|  Home#Quick-Reference: Essential commands
+|Architecture: Flake and Home Manager design
+|  Architecture#Supported-Systems: Platform targets
+|Getting-Started: Installation and first switch
 |  Getting-Started#Bootstrap-Notes: macOS bootstrap behavior
-|Packages: managed package categories
-|  External-Package-Sources: external package inputs and caches
-|Operations: routine configuration commands
-|  Operations#Configuration-Boundaries: managed and machine-local settings
-|For-Agents: agent documentation indexes
-|  AGENTS.md: ready-to-use agent index
-|  llms.txt: documentation sitemap
+|Packages: Managed package categories
+|  External-Package-Sources: Where packages nixpkgs lacks come from
+|Operations: Routine configuration commands
+|  Operations#Configuration-Boundaries: Managed and local settings
+|For-Agents: Agent documentation indexes
+|  AGENTS.md: Ready-to-use agent index
+|  llms.txt: Plain-text documentation sitemap
 ```

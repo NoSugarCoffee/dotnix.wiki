@@ -1,23 +1,25 @@
-## Daily Workflow
+## Routine Commands
 
-Use the recipes in [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile):
+The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives the target from the username, operating system, and architecture.
 
-| Recipe | Effect |
+| Command | Purpose |
 |---|---|
-| `just switch` | Build and activate the current user/platform configuration, using `scripts/local-flake.sh` when local account injection is needed. |
-| `just build` | Build the activation package without activating it. |
+| `just switch` | Build and activate the Home Manager configuration. |
+| `just build` | Build the activation package without switching. |
 | `just generations` | List Home Manager generations. |
-| `just show` | Display the flake outputs. |
-| `just update` | Update `flake.lock`. |
-| `just test` | Run Python tests with Nix-provided Bash, rsync, and coreutils. |
-| `just nix-proxy` | Configure the macOS Nix daemon to use the proxy; requires `sudo`. |
+| `just show` | Show flake outputs. |
+| `just update` | Update flake inputs. |
+| `just test` | Run the Python test suite with the repository’s development tools. |
+| `just nix-proxy` | Configure the macOS Nix daemon to use the configured Clash proxy; requires sudo. |
 
-For CI-equivalent validation, run `nix develop -c just test`. Linux closure builds use the target activation package under `homeConfigurations`.
+For a Linux closure check, use `nix build .#homeConfigurations.$(nix eval --raw .#username)-x86_64-linux.activationPackage`. The development shell supplies `just` via `nix develop`.
 
 ## Configuration Boundaries
 
-`home.nix` and the app modules manage packages, Home Manager links, shell behavior, platform application placement, and activation tasks. App bundles with system extensions are copied to `/Applications`; other macOS bundles go to `~/Applications/Home Manager Apps`.
+Home Manager owns packages, linked application configuration, shell setup, proxy environment values, launch agents, Nix garbage collection, and the managed keys in Codex, Claude Code, and Pi settings. The Pi activation installs missing extensions, removes superseded sources only after desired extensions are present, and then merges `apps/pi/managed.json`.
 
-The generated zsh configuration sources an optional untracked `~/.zshrc-local`. Git identity remains in a hand-written `~/.gitconfig` because `includeIf` paths are checkout-specific. Machine-owned agent files remain writable: activation seeds and updates only declared keys in Codex, Claude Code, and Pi settings, preserving trust decisions and other runtime state.
+Machine-local state remains deliberately writable: Git identity is supplied through a local include, selected agent settings can retain user values outside managed keys, and asdf installs pinned language runtimes during activation. The shell and app placement behavior is platform-specific. Linux services such as the Tailscale daemon remain host-managed; macOS uses launchd and app/system-extension placement.
 
-`asdf` activation installs the declared Go, Node, Java, and Maven versions; Python is provided by nixpkgs. Linux Tailscale expects a host-managed `tailscaled` service, while macOS uses the standalone app and its VPN extension. See [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix) for activation and app placement behavior.
+## Updating Safely
+
+Flake updates are opened by the scheduled workflow and pass CI before auto-merge. A manual `just update` changes the lock file locally. After changing app modules, keep the README managed-package table synchronized. Do not add package derivations here for software provided by `llm-agents` or `nur-packages`.

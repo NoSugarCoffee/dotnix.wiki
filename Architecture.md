@@ -1,24 +1,26 @@
-## System Design
+## Design
 
-The flake selects a platform-specific package set, applies the local overlays, and passes the resulting package set plus account paths to one Home Manager configuration. `home.nix` imports every directory under `apps/`, so an app module normally needs only its own directory and configuration.
+dotnix combines pinned Nix inputs with Home Manager modules discovered from `apps/*`. `flake.nix` selects a package set per system, overlays external package namespaces, and creates one Home Manager configuration for each supported target.
 
 ```mermaid
 flowchart LR
-  Inputs["Pinned flake inputs"] --> Packages["Platform package set"]
-  Packages --> Overlay["Local overlays"]
+  Inputs["Pinned flake inputs"] --> Packages["System package set"]
+  Packages --> Overlay["Platform overlays"]
   Overlay --> Home["Home Manager configuration"]
   Apps["apps modules"] --> Home
-  Home --> Activation["Profile and activation"]
+  Home --> Activation["Packages settings and services"]
 ```
 
-[flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) exposes Home Manager configurations, a Home Manager app, and a `just` development shell. Stable Linux packages use `nixpkgs`; Darwin uses `nixpkgs-darwin`; `nixpkgs-unstable` supplies selected newer packages where needed. The `pi` overlay is applied to every package set.
+The stable base is `nixpkgs-26.05`; Darwin uses the Darwin branch, while `nixpkgs-unstable` supplies selected newer packages on supported systems. Home Manager follows the stable nixpkgs input. AI-agent packages come from `llm-agents`; other missing packages come from the `nur-packages` overlay.
+
+The configuration exposes `apps`, `homeConfigurations`, `devShells`, and the `username` output. CI and bootstrap use that username output instead of duplicating the account name.
 
 ## Supported Systems
 
-| Target | Package base | Notable behavior |
-|---|---|---|
-| `x86_64-linux` | `nixpkgs` 26.05 | Linux-only modules and services are selected by platform. |
-| `aarch64-darwin` | `nixpkgs-darwin` 26.05 | macOS applications are copied into the Home Manager app directory or `/Applications` when a system extension requires it. |
-| `x86_64-darwin` | `nixpkgs-darwin` 26.05 | The unstable overlay is avoided where it cannot evaluate; unavailable packages are omitted. |
+| System | Behavior |
+|---|---|
+| `x86_64-linux` | Stable Linux package set; Home Manager and user services are evaluated for Linux. |
+| `aarch64-darwin` | Darwin package set plus supported unstable and external packages; macOS app activation and launchd jobs apply. |
+| `x86_64-darwin` | Darwin package set; packages absent from the Intel-compatible inputs are omitted or built through the NUR overlay. `llm-agents` packages such as Pi are skipped when unavailable. |
 
-`home.nix` supplies `/Users/<user>` on Darwin and `/home/<user>` on Linux, and automatically discovers app directories.
+The `llm-agents` input is intentionally not made to follow this flake's nixpkgs pin, because its binary cache depends on its own locked revisions. The same principle applies to `nur-packages`.
