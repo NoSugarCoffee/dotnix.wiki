@@ -1,26 +1,30 @@
-## Design
+## Flake Composition
 
-dotnix combines pinned Nix inputs with Home Manager modules discovered from `apps/*`. `flake.nix` selects a package set per system, overlays external package namespaces, and creates one Home Manager configuration for each supported target.
+[flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) pins stable `nixpkgs` and `home-manager` to the 26.05 release line, uses a Darwin-specific 26.05 package set, and imports `nixpkgs-unstable` only where newer packages are needed. The lock file records each input and its transitive revisions.
+
+`mkPkgs` selects `nixpkgs-darwin` for macOS and `nixpkgs` for Linux, enables unfree packages, and applies `extraPackagesOverlay`. The overlay exposes the `nosugarcoffee` package namespace and selects `macshot`, `code-cursor`, and `codex` from stable or unstable according to platform.
+
+The resulting Home Manager configuration receives the selected package set, account name, home directory, and platform-available AI packages. The `home.nix` module imports every directory under [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps), so each app module contributes its packages and settings.
+
+This flow shows how inputs become a platform-specific user environment.
 
 ```mermaid
 flowchart LR
-  Inputs["Pinned flake inputs"] --> Packages["System package set"]
-  Packages --> Overlay["Platform overlays"]
+  Inputs["Flake inputs"] --> Packages["Platform package set"]
+  Packages --> Overlay["Extra package overlay"]
   Overlay --> Home["Home Manager configuration"]
   Apps["apps modules"] --> Home
-  Home --> Activation["Packages settings and services"]
+  Home --> Outputs["Home configurations and activation"]
 ```
-
-The stable base is `nixpkgs-26.05`; Darwin uses the Darwin branch, while `nixpkgs-unstable` supplies selected newer packages on supported systems. Home Manager follows the stable nixpkgs input. AI-agent packages come from `llm-agents`; other missing packages come from the `nur-packages` overlay.
-
-The configuration exposes `apps`, `homeConfigurations`, `devShells`, and the `username` output. CI and bootstrap use that username output instead of duplicating the account name.
 
 ## Supported Systems
 
-| System | Behavior |
-|---|---|
-| `x86_64-linux` | Stable Linux package set; Home Manager and user services are evaluated for Linux. |
-| `aarch64-darwin` | Darwin package set plus supported unstable and external packages; macOS app activation and launchd jobs apply. |
-| `x86_64-darwin` | Darwin package set; packages absent from the Intel-compatible inputs are omitted or built through the NUR overlay. `llm-agents` packages such as Pi are skipped when unavailable. |
+The flake exposes these targets:
 
-The `llm-agents` input is intentionally not made to follow this flake's nixpkgs pin, because its binary cache depends on its own locked revisions. The same principle applies to `nur-packages`.
+| System | Package base | Platform behavior |
+| --- | --- | --- |
+| `x86_64-linux` | `nixpkgs` 26.05 | Linux packages, services, and CLI tooling |
+| `aarch64-darwin` | `nixpkgs-darwin` 26.05 | macOS apps, launchd agents, and Apple Silicon packages |
+| `x86_64-darwin` | `nixpkgs-darwin` 26.05 | Intel-compatible subset; unstable packages that cannot evaluate here are avoided |
+
+`llm-agents.nix` packages are filtered by availability, so unsupported agents are omitted instead of being built locally. The same pattern applies to packages in the NoSugarCoffee overlay.
