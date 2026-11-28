@@ -1,21 +1,31 @@
 ## Overview
 
-[dotnix](https://github.com/NoSugarCoffee/dotnix) is a Home Manager flake for a reproducible desktop environment on Linux and macOS. It combines packages, shell configuration, application settings, and activation tasks behind platform-specific configurations for `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`.
+dotnix is a reproducible Home Manager flake for a personal Linux and macOS environment. It declares packages, shell setup, application configuration, launch agents, and activation behavior in version-controlled Nix modules.
 
-The account name is defined once in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix). The macOS bootstrap script can rewrite that value in a temporary checkout for a new machine. Existing Nix installations can apply the matching Home Manager output directly; routine changes use `just switch`.
+Supported targets are `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. The account name is defined once in [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) and can be rewritten for a new Mac by the bootstrap script.
 
-See [[Getting Started]] for installation and [[Operations]] for the command workflow.
+The managed environment includes development tools, terminal applications, AI agents, browsers, networking tools, and platform-specific desktop applications. Settings that applications must keep writable are seeded and selectively managed rather than replaced by immutable links.
+
+## Quick Start
+
+For a new Mac without Nix:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
+```
+
+After Nix and Home Manager are available, apply the platform-specific configuration with `just switch`. See [[Getting Started]] for prerequisites and bootstrap behavior.
 
 ## Quick Reference
 
 | Task | Command |
-| --- | --- |
-| First switch on Linux | `nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-x86_64-linux"` |
-| First switch on Apple Silicon | `nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-aarch64-darwin"` |
-| Apply daily changes | `just switch` |
-| Build without switching | `just build` |
-| Inspect outputs | `just show` |
+|---|---|
+| Apply configuration | `just switch` |
+| Build without activation | `just build` |
+| List generations | `just generations` |
 | Update inputs | `just update` |
+| Inspect outputs | `just show` |
 | Run tests | `just test` |
+| Configure the macOS daemon proxy | `just nix-proxy` |
 
-These recipes are defined in [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile). macOS uncached downloads can be routed through Clash with `just nix-proxy`; that recipe requires sudo.
+The recipes are defined in [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile). Use `scripts/refresh-macos-apps.sh` to refresh macOS Launch Services registrations without switching.

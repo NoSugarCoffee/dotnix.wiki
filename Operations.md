@@ -1,25 +1,33 @@
 ## Routine Commands
 
-The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives the target from the username, operating system, and architecture.
+The [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives the current account from `$USER` and the platform from the host architecture and OS. It targets the corresponding `homeConfigurations.<user>-<system>` output.
 
 | Command | Purpose |
 |---|---|
-| `just switch` | Build and activate the Home Manager configuration. |
-| `just build` | Build the activation package without switching. |
+| `just switch` | Build and activate the current configuration, using `scripts/local-flake.sh` when a local account-specific source is needed. |
+| `just build` | Build the activation package without changing the home environment. |
 | `just generations` | List Home Manager generations. |
-| `just show` | Show flake outputs. |
-| `just update` | Update flake inputs. |
-| `just test` | Run the Python test suite with the repository’s development tools. |
-| `just nix-proxy` | Configure the macOS Nix daemon to use the configured Clash proxy; requires sudo. |
+| `just show` | Inspect flake outputs. |
+| `just update` | Update all flake inputs and the lock file. |
+| `just test` | Run the Python test suite with Nix-provided Bash, rsync, and GNU coreutils. |
+| `just nix-proxy` | Configure the macOS Nix daemon to route uncached downloads through the proxy; requires sudo. |
 
-For a Linux closure check, use `nix build .#homeConfigurations.$(nix eval --raw .#username)-x86_64-linux.activationPackage`. The development shell supplies `just` via `nix develop`.
+For a Linux closure without switching, use the activation package output directly:
+
+```sh
+nix build .#homeConfigurations.$(nix eval --raw .#username)-x86_64-linux.activationPackage
+```
+
+CI separately evaluates platform closures and runs Nix and Python lint/test checks. Flake updates are opened by the scheduled workflow and merge only after required checks pass.
 
 ## Configuration Boundaries
 
-Home Manager owns packages, linked application configuration, shell setup, proxy environment values, launch agents, Nix garbage collection, and the managed keys in Codex, Claude Code, and Pi settings. The Pi activation installs missing extensions, removes superseded sources only after desired extensions are present, and then merges `apps/pi/managed.json`.
+`home.nix` and the `apps/` modules own packages, links, shell configuration, launch agents, and application settings that can be safely declared. The app directory is the unit of composition.
 
-Machine-local state remains deliberately writable: Git identity is supplied through a local include, selected agent settings can retain user values outside managed keys, and asdf installs pinned language runtimes during activation. The shell and app placement behavior is platform-specific. Linux services such as the Tailscale daemon remain host-managed; macOS uses launchd and app/system-extension placement.
+Some tools write state that must remain mutable. Codex and Claude Code files are seeded on first use and only declared keys are reset on activation through [`lib/managed_settings.py`](https://github.com/NoSugarCoffee/dotnix/blob/main/lib/managed_settings.py). Pi and other agent settings follow the same installed-program boundary; authored rules, hooks, MCP server lists, and standalone skills belong to [dotai](https://github.com/NoSugarCoffee/dotai).
 
-## Updating Safely
+The shell is managed by the zsh module. Machine-local shell additions belong in an untracked `~/.zshrc-local`. Git identity remains local because checkout-specific `includeIf` paths cannot be represented as one shared immutable file; the repository conditionally includes an untracked `~/.gitconfig-local` when present.
 
-Flake updates are opened by the scheduled workflow and pass CI before auto-merge. A manual `just update` changes the lock file locally. After changing app modules, keep the README managed-package table synchronized. Do not add package derivations here for software provided by `llm-agents` or `nur-packages`.
+`asdf` installs and exposes Go, Node.js, Java, and Maven under `~/.asdf`; its activation is best-effort because language downloads may require network access or macOS command-line tools. Python is supplied by nixpkgs rather than asdf.
+
+On macOS, application placement, system-extension routing, local signing, and Launch Services refresh are centralized in `home.nix`. On Linux, host services such as `tailscaled` remain outside Home Manager.

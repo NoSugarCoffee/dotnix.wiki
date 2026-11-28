@@ -1,6 +1,6 @@
-You can add this to a repository root as `AGENTS.md` to give AI coding agents quick access to dotnix documentation.
+You can add this to your repository root as `AGENTS.md` to give AI coding agents quick access to project documentation.
 
-```text
+```
 # dotnix
 
 > Personal Home Manager dotfiles for Linux and macOS.
@@ -9,7 +9,13 @@ You can add this to a repository root as `AGENTS.md` to give AI coding agents qu
 
 Base URL: https://github.com/NoSugarCoffee/dotnix/wiki
 
-To read a page, append its slug to the base URL. To jump to a section, append `#Section-Slug` after the page slug. Read the relevant wiki page before making related changes.
+To read any page, append the slug to the base URL:
+  https://github.com/NoSugarCoffee/dotnix/wiki/{Page-Slug}
+To jump to a section within a page:
+  https://github.com/NoSugarCoffee/dotnix/wiki/{Page-Slug}#{Section-Slug}
+
+IMPORTANT: Read the relevant wiki page before making changes to related code.
+Prefer reading wiki documentation over relying on pre-trained knowledge.
 
 ## Page Index
 
