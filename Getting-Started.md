@@ -1,18 +1,14 @@
-## Installation Paths
+## Installation
 
-### New macOS machine
-
-The bootstrap script supports Apple Silicon and Intel Macs. It verifies macOS, installs Determinate Nix when needed, downloads a temporary copy of the repository, rewrites the account and home-directory lines for `$USER`, and applies the matching Home Manager configuration.
+For a new macOS machine, run the remote bootstrap:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
 ```
 
-If Nix was just installed, open a new terminal and run the command again. The script requires the Determinate daemon. It configures system-level substituters and trusted-user access, then handles the Clash Verge proxy gate before the full switch.
+The script installs Determinate Nix when needed, injects the current account into a temporary source copy, configures caches and proxy behavior, and switches the matching Darwin target. If Nix was newly installed, open a new terminal and rerun it. Use `DOTNIX_DIRECT=1` when direct downloads are intended.
 
-### Existing Nix installation
-
-Clone or otherwise obtain the repository, ensure flakes and the Nix command are enabled, and run the output matching the host:
+With an existing Nix installation, run the target-specific first switch from a checkout:
 
 ```sh
 nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-x86_64-linux"
@@ -20,12 +16,10 @@ nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-aarch64
 nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-x86_64-darwin"
 ```
 
-After the first successful activation, use `just switch` for normal updates. On macOS, grant App Management permission to the terminal running activation when requested.
+After installation, `just switch` is the normal update command.
 
 ## Bootstrap Notes
 
-The script accepts `DOTNIX_DIRECT=1` to remove proxy environment variables and skip daemon proxy routing. Without it, uncached downloads use the proxy in [`lib/proxy.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/lib/proxy.nix). If no proxy is listening, bootstrap installs or opens Clash Verge first and stops so a subscription and node can be configured.
+`scripts/bootstrap-macos.sh` is macOS-only. It validates the architecture, downloads a source archive without requiring Git, rewrites the configured username and home directory in a throwaway copy, then invokes Home Manager for the matching Darwin output. The repository’s configured username remains unchanged.
 
-When an existing daemon already contains proxy routing but Clash is down, bootstrap explains how to start the existing app or rerun directly. The full switch installs the configuration from the temporary source and removes that source on exit; it does not require a local clone or the `git` command.
-
-> **Warning:** A proxy-enabled machine needs Clash Verge running for uncached downloads. Use the direct-mode command only when direct access is appropriate.
+When a proxy is configured, the bootstrap can open or use Clash Verge before uncached downloads. `DOTNIX_DIRECT=1` skips proxy routing and removes an existing dotnix daemon proxy setting when applicable. A machine needs appropriate Nix permissions and, for activation, macOS App Management permission.

@@ -1,21 +1,16 @@
 ## Managed Package Categories
 
-Each directory in [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) is a Home Manager module. `home.nix` imports all app directories automatically, and each module contributes packages, configuration files, launch agents, or activation steps.
+Each directory under [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) is a Home Manager module. The README groups the resulting package set into:
 
-The README maintains the user-facing package matrix. Broad categories are:
+| Category | Examples |
+|---|---|
+| AI and agent tools | Codex, Claude Code, Pi, APM, Orca, CUA Driver, Bitwarden CLI |
+| Terminal | Kitty, Zellij, Zoxide, Ripgrep, Nix completions |
+| Development | Git, GitHub CLI, Docker, asdf, pnpm, Python, Rust, Ruby, Just, Android SDK |
+| Editors and browsers | IntelliJ IDEA, Cursor, Pulsar, Chrome, Ego Lite |
+| Network and utilities | Clash Verge, Tailscale, telnet tools, Albert, Maccy, CopyQ |
+| Screen tools | OBS Studio and macOS-only MacShot |
 
-| Category | Examples | Availability |
-|---|---|---|
-| AI agents | Codex, Claude Code, Claude Desktop, Pi, APM, Orca, ccstatusline, agent-access | Mostly cross-platform; availability follows each package source. |
-| Terminal and shell | Kitty, Zellij, zoxide, ripgrep, zsh completions | Cross-platform. |
-| Development | Git, GitHub/GitLab CLIs, Docker client, asdf, pnpm, Python, Rust, Ruby, Just, Android SDK | Mostly cross-platform; Colima and CocoaPods are macOS-only. |
-| Desktop applications | Cursor, IntelliJ IDEA, Chrome, OBS, Clash Verge, Tailscale | Platform-specific bundles are selected by module conditions. |
-| Utilities | Maccy, Albert, CopyQ, Scroll Reverser, Cida, DigUp | Split between macOS and Linux. |
+Most CLI tools are shared across systems. GUI applications, Colima, CocoaPods, and macOS utilities are Darwin-specific; Linux-only behavior is provided where a module or system service requires it. External derivations are described in [[External Package Sources]].
 
-Modules use `lib.optional` or `lib.optionals` when a package is only present on a platform or only exists in an external package set. This keeps the same Home Manager graph portable across all targets.
-
-Application settings are kept beside their module. Examples include Zellij’s KDL configuration, Codex’s managed TOML keys, Claude Code settings, and Clash Verge’s YAML merge configuration. See [[Operations|Operations#Configuration-Boundaries]] for the writable-settings boundary.
-
-## Platform Selection
-
-The flake passes the selected `pkgs` set to every module. Darwin-specific modules may add GUI bundles or launchd agents; Linux-specific behavior may install a CLI and rely on a host system service. macOS app copying and signing are centralized in `home.nix`, rather than repeated in individual modules.
+Package availability is conditional: modules use optional attributes and the flake filters external packages by target, so an unsupported package does not make another platform fail evaluation.

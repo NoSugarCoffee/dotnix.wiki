@@ -1,31 +1,21 @@
 ## Overview
 
-dotnix is a reproducible Home Manager flake for a personal Linux and macOS environment. It declares packages, shell setup, application configuration, launch agents, and activation behavior in version-controlled Nix modules.
+dotnix is a reproducible Home Manager flake for personal Linux and macOS environments. It declares packages, dotfiles, shell configuration, agent settings, and platform services in one repository, with nixpkgs and Home Manager pinned to the 26.05 release.
 
-Supported targets are `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. The account name is defined once in [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) and can be rewritten for a new Mac by the bootstrap script.
+The supported targets are x86_64-linux, aarch64-darwin, and x86_64-darwin. Platform-specific modules select the appropriate package set and omit packages unavailable on a target.
 
-The managed environment includes development tools, terminal applications, AI agents, browsers, networking tools, and platform-specific desktop applications. Settings that applications must keep writable are seeded and selectively managed rather than replaced by immutable links.
-
-## Quick Start
-
-For a new Mac without Nix:
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash
-```
-
-After Nix and Home Manager are available, apply the platform-specific configuration with `just switch`. See [[Getting Started]] for prerequisites and bootstrap behavior.
+Start with [[Getting Started]] and use [[Operations]] for routine switches, builds, and updates.
 
 ## Quick Reference
 
-| Task | Command |
-|---|---|
-| Apply configuration | `just switch` |
-| Build without activation | `just build` |
-| List generations | `just generations` |
-| Update inputs | `just update` |
-| Inspect outputs | `just show` |
-| Run tests | `just test` |
-| Configure the macOS daemon proxy | `just nix-proxy` |
+The most common commands are:
 
-The recipes are defined in [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile). Use `scripts/refresh-macos-apps.sh` to refresh macOS Launch Services registrations without switching.
+```sh
+just switch       # apply the Home Manager generation
+just build        # build without activating
+just generations  # inspect generations
+just update       # update flake inputs
+just test         # run the test suite
+```
+
+The development shell supplies `just`; `just show` displays flake outputs. Source: [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile).
