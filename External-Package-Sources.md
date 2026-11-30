@@ -1,16 +1,16 @@
-## Package Sources
+## Package sources outside nixpkgs
 
-Packages absent from nixpkgs are supplied by two flake inputs:
+Packages missing from nixpkgs, or available there only for Linux, come from two flake inputs. They are consumed as prebuilt packages when the selected system is supported; this repository does not add local `package.nix` definitions.
 
-| Source | Contents | Availability and cache |
-|---|---|---|
-| `llm-agents` | Prebuilt AI tools such as APM, Claude Code, Claude Desktop, Grok Bot, Orca, and Pi | Linux and supported Apple Silicon targets; `cache.numtide.com` |
-| `nur-packages` | macOS repacks and other packages nixpkgs lacks, under `pkgs.nosugarcoffee` | Apple Silicon and Linux from `nosugarcoffee.cachix.org`; Intel Mac uses the overlay against 26.05 and may build locally |
+| Source | Role | Systems and behavior | Cache |
+|---|---|---|---|
+| [`llm-agents.nix`](https://github.com/numtide/llm-agents.nix) | AI agents such as APM, ccstatusline, Claude Code, Claude Desktop, Grok Bot, Orca, and Pi | Linux and `aarch64-darwin`; no `x86_64-darwin` packages | `cache.numtide.com` |
+| [`NoSugarCoffee/nur-packages`](https://github.com/NoSugarCoffee/nur-packages) | Packages nixpkgs lacks or ships Linux-only, including macOS repacks | Uses its package set where available; Intel macOS falls back to its overlay against the repository's 26.05 nixpkgs | `nosugarcoffee.cachix.org` |
 
-`flake.nix` filters each source by the selected system. The `llmAgentsPackages` list contains the shared AI packages, while Pi is selected separately when the input exposes it. Modules use optional attributes for packages that are not available on every target.
+`flake.nix` keeps both inputs on independent revisions because their caches are built against their own dependency pins. The `llm-agentsPackages` list filters names missing from the selected system, while Pi is selected separately through `piPackage`. The NUR overlay is exposed as `pkgs.nosugarcoffee` and modules guard optional attributes with platform checks.
 
-Neither input follows dotnix’s nixpkgs pin: each is built against its own compatible revisions so its binary cache can be used. Updating the lock file updates these pins; no package definitions belong in this repository.
+The current lock pins `llm-agents` to `e9bd8390` and `nur-packages` to `6b758e93`. Run `nix flake update` (or `just update`) to advance them together with the other inputs, then build before switching.
 
-## Cache Behavior
+## Binary cache configuration
 
-The Nix module configures the external caches and their trusted keys. On macOS, bootstrap also configures TUNA and USTC mirrors and the daemon proxy when required. A cache miss on Intel macOS is expected to build locally where the source supports it.
+[apps/nix/default.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/nix/default.nix) orders the configured substituters for the managed Nix installation. It includes the agent and NUR caches above, plus the Pi, nix-community, and upstream Nix caches. The daemon must trust the user for user-level substituter settings to apply; macOS bootstrap configures that prerequisite.
