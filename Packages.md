@@ -1,21 +1,14 @@
-## Managed package categories
+## Managed Package Categories
 
-The `apps/` tree is the package manifest: each directory is a Home Manager module, and `home.nix` imports the directories automatically. The current set covers:
+The `apps/` modules assemble the user environment. The [managed package table](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md#managed-packages) is the user-facing inventory; modules are imported automatically by [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
 
 | Category | Examples | Availability |
 |---|---|---|
-| AI and agent tools | Codex, Claude Code, Claude Desktop, Pi, APM, ccstatusline, Orca, Grok Bot, agent-access, cua-driver | Mostly cross-platform; some agent packages are unavailable on Intel macOS |
-| Terminal and editors | Kitty, Zellij, zoxide, ripgrep, Cursor, IntelliJ IDEA, Pulsar | Pulsar is macOS-only; core terminal tools are cross-platform |
-| Development | Git, GitHub/GitLab CLIs, Docker client, asdf, pnpm, Python, Rust, Ruby, Just, Android SDK | Colima and CocoaPods are macOS-only |
-| Desktop and browsers | Google Chrome, ego-lite, Albert, Maccy, Scroll Reverser, CopyQ | Several utilities are platform-specific |
-| Network and screen tools | Clash Verge Rev, Tailscale, telnet tools, OBS Studio, macshot | macshot is Apple Silicon/macOS-only; OBS is cross-platform |
+| AI agents | Codex, Claude Code, Pi, APM, ccstatusline, Orca, Grok Bot, Agent Access | Mostly cross-platform; availability is filtered by the selected system |
+| Terminal and editors | Kitty, Zellij, zoxide, ripgrep, Cursor, IntelliJ IDEA, Pulsar | Core tools are shared; Pulsar is macOS-only |
+| Development | Git, GitHub/GitLab CLI, Docker client, asdf, pnpm, Python, Rust, Ruby, Just, Android SDK | Colima and CocoaPods are macOS-only |
+| Network and desktop | Clash Verge Rev, Tailscale, Chrome, OBS, macshot, Albert, Maccy, Cida, DigUp | Many are macOS-only; Linux receives the Tailscale CLI and daemon package |
 
-The authoritative per-package list is the [managed-packages table in README.md](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md). Package behavior is implemented in [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps), not in a local package overlay.
+Modules use `lib.optional` and platform predicates when a package is absent on a target. This lets one Home Manager graph cover all three systems without creating derivations for unsupported platform gaps.
 
-## Platform selection
-
-The flake selects `nixpkgs-darwin` for both macOS targets and regular `nixpkgs` for Linux. The overlay adds `nosugarcoffee` packages, selected unstable packages, and Intel fallbacks. Modules use conditional package lists and Home Manager platform options so unsupported packages are omitted instead of being fabricated locally.
-
-On macOS, activation copies app bundles into `~/Applications/Home Manager Apps`. Bundles containing `Contents/Library/SystemExtensions` are routed to `/Applications` so macOS can activate their extensions. Linux modules may instead configure systemd user services; macOS modules use launchd.
-
-See [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix), [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix), and [[External Package Sources]].
+macOS application placement is centralized in the `copyApps` activation in [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix). Ordinary bundles go to `~/Applications/Home Manager Apps`; bundles containing system extensions go to `/Applications`, where macOS can activate them. Ownership is tracked with a Home Manager sentinel.

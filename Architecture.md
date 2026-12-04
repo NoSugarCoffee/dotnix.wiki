@@ -1,34 +1,28 @@
-## Flake inputs and evaluation
+## System Design
 
-dotnix is a flake whose outputs are Home Manager configurations, apps, and a development shell. `flake.nix` imports the regular 26.05 nixpkgs branch for Linux, the Darwin-specific 26.05 branch for macOS, and nixpkgs-unstable only for selected packages. Home Manager follows the main nixpkgs input; `llm-agents` and `nur-packages` retain their own pins so their binary caches match.
-
-The evaluation path from a system target to an activated profile is:
+dotnix is a flake that turns a small set of platform-aware package sets into Home Manager configurations. The root flake selects the package source for each target, applies an overlay for packages outside the stable set, and passes agent packages plus account paths into `home.nix`.
 
 ```mermaid
 flowchart LR
-  Inputs["Flake inputs"] --> Overlay["Package overlay"]
-  Overlay --> Pkgs["System package set"]
-  Pkgs --> HM["Home Manager module"]
-  HM --> Config["Home configuration"]
-  Config --> Activation["Activation package"]
+  Inputs["Pinned flake inputs"] --> Packages["Platform package sets"]
+  Packages --> Overlay["Extra package overlay"]
+  Overlay --> Home["Home Manager configuration"]
+  Home --> Activation["Packages settings activation"]
+  Activation --> Targets["Linux and macOS homes"]
 ```
 
-The lock file records the evaluated revisions. The current lock includes `nixpkgs` and `nixpkgs-unstable` at `d9479961`, Home Manager at `6480d7d8`, `nixpkgs-darwin` at `54a944dd`, `llm-agents` at `e9bd8390`, and `nur-packages` at `6b758e93`.
+The implementation is in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) and [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
 
-See [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) and [flake.lock](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock).
+The stable `nixpkgs` input serves Linux, while `nixpkgs-darwin` serves both macOS architectures. `nixpkgs-unstable` is imported only where needed for packages such as macshot, code-cursor, and codex; Intel macOS keeps the stable attributes because unstable evaluation is unsupported there.
 
-## Home Manager composition
-
-`home.nix` discovers every directory under `apps/` and imports it as a module. Each module can contribute packages, configuration files, launch agents, activation logic, or platform conditions. The selected `pkgs` set receives the extra overlay before it is passed to Home Manager.
+The flake exposes `username`, Home Manager configurations for Linux, Apple Silicon macOS, and Intel macOS, plus a `just`-based development shell. `home.nix` imports every directory under `apps/`, so an app module contributes its packages, settings, launch services, and activation behavior.
 
 ## Supported Systems
 
-The flake exposes configurations for:
-
-| System | Configuration | Notable behavior |
+| Target | Package base | Notable behavior |
 |---|---|---|
-| `x86_64-linux` | `username-x86_64-linux` and the default `username` output | Uses the 26.05 Linux package set; Linux services such as systemd user units are available. |
-| `aarch64-darwin` | `username-aarch64-darwin` | Uses `nixpkgs-darwin`; macOS app placement, launchd agents, and Apple Silicon packages apply. |
-| `x86_64-darwin` | `username-x86_64-darwin` | Uses `nixpkgs-darwin`; Intel-specific overlay fallbacks build selected packages against 26.05. |
+| `x86_64-linux` | `nixpkgs` 26.05 | Linux packages and host-managed services such as `tailscaled` |
+| `aarch64-darwin` | `nixpkgs-darwin` 26.05 | macOS app copies, launchd services, and available agent packages |
+| `x86_64-darwin` | `nixpkgs-darwin` 26.05 | Uses stable attributes where unstable has no Intel evaluation; unsupported packages are omitted |
 
-`llm-agents` supplies packages on Linux and Apple Silicon but has no Intel-macOS package set. The module therefore skips unavailable agent packages; `macshot` is also omitted on Intel when it is unavailable from the stable package set. See [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
+The lock file pins the current input revisions, including nixpkgs `478c8314`, Darwin nixpkgs `52927b39`, Home Manager `8427ce84`, llm-agents `6a857f7c`, and nur-packages `97e952cb` in [flake.lock](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock).
