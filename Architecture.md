@@ -1,28 +1,25 @@
 ## System Design
 
-dotnix is a flake that turns a small set of platform-aware package sets into Home Manager configurations. The root flake selects the package source for each target, applies an overlay for packages outside the stable set, and passes agent packages plus account paths into `home.nix`.
+dotnix is a flake-driven Home Manager configuration. `flake.nix` selects the package set for each target, applies an overlay for packages supplied by the external inputs, and constructs a Home Manager configuration with the account and platform paths. The single `home.nix` module imports every directory under `apps/`, so an app module carries its packages, configuration, activation, and launch services together.
 
 ```mermaid
 flowchart LR
-  Inputs["Pinned flake inputs"] --> Packages["Platform package sets"]
-  Packages --> Overlay["Extra package overlay"]
-  Overlay --> Home["Home Manager configuration"]
-  Home --> Activation["Packages settings activation"]
-  Activation --> Targets["Linux and macOS homes"]
+  Inputs["Flake inputs"] --> Packages["Platform package set and overlay"]
+  Packages --> Home["Home Manager configuration"]
+  Home --> Apps["apps modules"]
+  Apps --> Environment["Packages settings and services"]
 ```
 
-The implementation is in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) and [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
+The flake keeps the main nixpkgs inputs independent where binary compatibility matters: `home-manager` follows the stable nixpkgs input, while `llm-agents` and `nur-packages` retain their own pins so their published caches remain usable. Home Manager receives `llmAgentsPackages` and the optional `piPackage` through `extraSpecialArgs`.
 
-The stable `nixpkgs` input serves Linux, while `nixpkgs-darwin` serves both macOS architectures. `nixpkgs-unstable` is imported only where needed for packages such as macshot, code-cursor, and codex; Intel macOS keeps the stable attributes because unstable evaluation is unsupported there.
-
-The flake exposes `username`, Home Manager configurations for Linux, Apple Silicon macOS, and Intel macOS, plus a `just`-based development shell. `home.nix` imports every directory under `apps/`, so an app module contributes its packages, settings, launch services, and activation behavior.
+[flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) defines inputs, overlays, systems, and outputs. [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix) imports the app modules and contains shared activation behavior.
 
 ## Supported Systems
 
-| Target | Package base | Notable behavior |
+| Target | Package base | Platform behavior |
 |---|---|---|
-| `x86_64-linux` | `nixpkgs` 26.05 | Linux packages and host-managed services such as `tailscaled` |
-| `aarch64-darwin` | `nixpkgs-darwin` 26.05 | macOS app copies, launchd services, and available agent packages |
-| `x86_64-darwin` | `nixpkgs-darwin` 26.05 | Uses stable attributes where unstable has no Intel evaluation; unsupported packages are omitted |
+| `x86_64-linux` | `nixpkgs` 26.05 | Linux packages and services; the Linux Home Manager path is `/home/<user>`. |
+| `aarch64-darwin` | `nixpkgs-darwin` 26.05 | macOS app copying, launchd agents, and packages from the external caches. |
+| `x86_64-darwin` | `nixpkgs-darwin` 26.05 | Uses stable 26.05 attributes where unstable has no Intel evaluation; packages absent on Intel are omitted. |
 
-The lock file pins the current input revisions, including nixpkgs `478c8314`, Darwin nixpkgs `52927b39`, Home Manager `8427ce84`, llm-agents `6a857f7c`, and nur-packages `97e952cb` in [flake.lock](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock).
+`nixpkgs-unstable` supplies selected newer packages such as `macshot`, `code-cursor`, and `codex` on non-Intel systems. The `llm-agents` set is filtered by target, so unsupported agent packages are skipped rather than locally rebuilt. The current lock revisions are recorded in [flake.lock](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock).

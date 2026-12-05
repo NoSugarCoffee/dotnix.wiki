@@ -1,14 +1,18 @@
-## Managed Package Categories
+## Package Layout
 
-The `apps/` modules assemble the user environment. The [managed package table](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md#managed-packages) is the user-facing inventory; modules are imported automatically by [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
+Each directory under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) is a Home Manager module. `home.nix` discovers those directories automatically, and each module can contribute packages, dotfiles, launchd or systemd services, activation hooks, and program configuration. The repository does not define package derivations; packages come from nixpkgs or the external overlays described in [[External Package Sources]].
 
-| Category | Examples | Availability |
+The managed set is organized in the README by capability:
+
+| Category | Examples | Platform scope |
 |---|---|---|
-| AI agents | Codex, Claude Code, Pi, APM, ccstatusline, Orca, Grok Bot, Agent Access | Mostly cross-platform; availability is filtered by the selected system |
-| Terminal and editors | Kitty, Zellij, zoxide, ripgrep, Cursor, IntelliJ IDEA, Pulsar | Core tools are shared; Pulsar is macOS-only |
-| Development | Git, GitHub/GitLab CLI, Docker client, asdf, pnpm, Python, Rust, Ruby, Just, Android SDK | Colima and CocoaPods are macOS-only |
-| Network and desktop | Clash Verge Rev, Tailscale, Chrome, OBS, macshot, Albert, Maccy, Cida, DigUp | Many are macOS-only; Linux receives the Tailscale CLI and daemon package |
+| AI and terminal | Codex, Claude Code, Pi, Kitty, Zellij, ripgrep | Mostly cross-platform; agent availability follows the target system. |
+| Development | Git, GitHub CLI, asdf, Python, Rust, Ruby, Android SDK, Just | Cross-platform tools plus macOS-only Colima and CocoaPods. |
+| Desktop apps | Chrome, Cursor, OBS Studio, Pulsar, macOS utilities | Primarily macOS; Linux-only utilities include CopyQ. |
+| Network and services | Clash Verge Rev, Tailscale, inetutils, Docker client | Tailscale uses the standalone app on macOS and CLI/daemon packages on Linux. |
 
-Modules use `lib.optional` and platform predicates when a package is absent on a target. This lets one Home Manager graph cover all three systems without creating derivations for unsupported platform gaps.
+`flake.nix` exposes Home Manager configurations for all three supported targets. Platform-specific modules use `lib.mkIf`, optional package attributes, and the selected package set to avoid installing software that the target cannot run.
 
-macOS application placement is centralized in the `copyApps` activation in [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix). Ordinary bundles go to `~/Applications/Home Manager Apps`; bundles containing system extensions go to `/Applications`, where macOS can activate them. Ownership is tracked with a Home Manager sentinel.
+On macOS, `home.nix` copies app bundles out of the Nix store into `~/Applications/Home Manager Apps`. Bundles containing `Contents/Library/SystemExtensions` are routed to `/Applications`, where macOS can activate their extensions; ownership is tracked by a bundle sentinel. The same activation also refreshes LaunchServices registrations.
+
+[README.md](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md) is the authoritative managed-package inventory. [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix) implements automatic module discovery and macOS app placement.
