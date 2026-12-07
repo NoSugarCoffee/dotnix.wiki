@@ -1,21 +1,17 @@
 ## Overview
 
-dotnix is a reproducible Home Manager flake for personal Linux and macOS environments. It declares packages, dotfiles, shell configuration, agent settings, and platform services in one repository, with nixpkgs and Home Manager pinned to the 26.05 release.
+dotnix is a reproducible Home Manager flake for a personal Linux and macOS environment. It declares packages, dotfiles, and tool settings for x86_64 Linux, Apple Silicon macOS, and Intel macOS. The account name is centralized in `flake.nix`; the macOS bootstrap can rewrite it for a new machine.
 
-The supported targets are x86_64-linux, aarch64-darwin, and x86_64-darwin. Platform-specific modules select the appropriate package set and omit packages unavailable on a target.
-
-Start with [[Getting Started]] and use [[Operations]] for routine switches, builds, and updates.
+Start with [[Getting Started]] and use [[Operations]] for routine switches, builds, and updates. The managed package inventory is summarized in [[Packages]].
 
 ## Quick Reference
 
-The most common commands are:
+| Command | Purpose |
+|---|---|
+| `just switch` | Apply the current platform configuration. |
+| `just build` | Build the activation package without switching. |
+| `just generations` | List Home Manager generations. |
+| `just update` | Update flake inputs. |
+| `just test` | Run the Python test suite with CI-compatible tools. |
 
-```sh
-just switch       # apply the Home Manager generation
-just build        # build without activating
-just generations  # inspect generations
-just update       # update flake inputs
-just test         # run the test suite
-```
-
-The development shell supplies `just`; `just show` displays flake outputs. Source: [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile).
+The command definitions are in [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile). The main Home Manager module is [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).

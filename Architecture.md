@@ -1,25 +1,24 @@
 ## System Design
 
-dotnix is a flake-driven Home Manager configuration. `flake.nix` selects the package set for each target, applies an overlay for packages supplied by the external inputs, and constructs a Home Manager configuration with the account and platform paths. The single `home.nix` module imports every directory under `apps/`, so an app module carries its packages, configuration, activation, and launch services together.
+dotnix composes pinned nixpkgs and Home Manager inputs with two external package sources. `flake.nix` selects a package set per target system, applies an overlay, and creates a Home Manager configuration that imports every directory under `apps/` through [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
 
 ```mermaid
 flowchart LR
-  Inputs["Flake inputs"] --> Packages["Platform package set and overlay"]
-  Packages --> Home["Home Manager configuration"]
-  Home --> Apps["apps modules"]
-  Apps --> Environment["Packages settings and services"]
+  Inputs["Pinned flake inputs"] --> Overlay["System package overlay"]
+  Overlay --> Packages["Platform package set"]
+  Packages --> HM["Home Manager configuration"]
+  Apps["apps modules"] --> HM
+  HM --> Activation["Activation package"]
 ```
 
-The flake keeps the main nixpkgs inputs independent where binary compatibility matters: `home-manager` follows the stable nixpkgs input, while `llm-agents` and `nur-packages` retain their own pins so their published caches remain usable. Home Manager receives `llmAgentsPackages` and the optional `piPackage` through `extraSpecialArgs`.
-
-[flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) defines inputs, overlays, systems, and outputs. [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix) imports the app modules and contains shared activation behavior.
+The `username` value in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) drives configuration names and home directories. The `systems` list exposes `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin` outputs.
 
 ## Supported Systems
 
-| Target | Package base | Platform behavior |
+| Target | Package base | Notable behavior |
 |---|---|---|
-| `x86_64-linux` | `nixpkgs` 26.05 | Linux packages and services; the Linux Home Manager path is `/home/<user>`. |
-| `aarch64-darwin` | `nixpkgs-darwin` 26.05 | macOS app copying, launchd agents, and packages from the external caches. |
-| `x86_64-darwin` | `nixpkgs-darwin` 26.05 | Uses stable 26.05 attributes where unstable has no Intel evaluation; packages absent on Intel are omitted. |
+| `x86_64-linux` | nixpkgs 26.05 | Linux CLI and desktop packages; Tailscale provides the CLI and daemon. |
+| `aarch64-darwin` | nixpkgs 26.05-darwin | macOS apps, system-extension placement, and Apple Silicon packages. |
+| `x86_64-darwin` | nixpkgs 26.05-darwin | Intel-compatible subset; packages absent from Intel are skipped or built through the compatible overlay. |
 
-`nixpkgs-unstable` supplies selected newer packages such as `macshot`, `code-cursor`, and `codex` on non-Intel systems. The `llm-agents` set is filtered by target, so unsupported agent packages are skipped rather than locally rebuilt. The current lock revisions are recorded in [flake.lock](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock).
+The unstable nixpkgs import is kept inside non-Intel branches because the current unstable set does not evaluate on Intel macOS. `llm-agents` packages are selected only when the input ships them for the target system.
