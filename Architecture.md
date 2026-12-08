@@ -1,24 +1,26 @@
 ## System Design
 
-dotnix composes pinned nixpkgs and Home Manager inputs with two external package sources. `flake.nix` selects a package set per target system, applies an overlay, and creates a Home Manager configuration that imports every directory under `apps/` through [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
+The flake keeps stable packages, Darwin-specific packages, and unstable packages as separate inputs, then composes them into platform-aware Home Manager configurations. `home.nix` imports every module under `apps/`, so an app directory is the unit of installation and configuration.
 
 ```mermaid
 flowchart LR
-  Inputs["Pinned flake inputs"] --> Overlay["System package overlay"]
-  Overlay --> Packages["Platform package set"]
-  Packages --> HM["Home Manager configuration"]
-  Apps["apps modules"] --> HM
-  HM --> Activation["Activation package"]
+  Inputs["Flake inputs"] --> Overlay["Platform overlay"]
+  Overlay --> Pkgs["Selected package set"]
+  Pkgs --> HM["Home Manager configuration"]
+  HM --> Activation["Packages, settings, services"]
+  Activation --> Home["User environment"]
 ```
 
-The `username` value in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) drives configuration names and home directories. The `systems` list exposes `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin` outputs.
+`flake.nix` exposes one Linux and two Darwin configurations, plus matching development shells. The username is a single flake output; bootstrap can rewrite it in a temporary checkout for a new account.
+
+The `llm-agents` input supplies prebuilt AI-agent packages where available. `nur-packages` supplies NoSugarCoffee’s repacks and other packages absent from nixpkgs. Intel macOS uses the 26.05 package set for the overlay fallback because current unstable evaluation does not support that platform.
 
 ## Supported Systems
 
-| Target | Package base | Notable behavior |
+| Target | Base packages | Notable behavior |
 |---|---|---|
-| `x86_64-linux` | nixpkgs 26.05 | Linux CLI and desktop packages; Tailscale provides the CLI and daemon. |
-| `aarch64-darwin` | nixpkgs 26.05-darwin | macOS apps, system-extension placement, and Apple Silicon packages. |
-| `x86_64-darwin` | nixpkgs 26.05-darwin | Intel-compatible subset; packages absent from Intel are skipped or built through the compatible overlay. |
+| `x86_64-linux` | nixpkgs 26.05 | Linux Home Manager configuration; host owns services such as `tailscaled`. |
+| `aarch64-darwin` | nixpkgs-darwin 26.05 | Full Darwin app support and llm-agents packages. |
+| `x86_64-darwin` | nixpkgs-darwin 26.05 | Uses stable attributes where unstable cannot evaluate; unsupported agent packages are skipped. |
 
-The unstable nixpkgs import is kept inside non-Intel branches because the current unstable set does not evaluate on Intel macOS. `llm-agents` packages are selected only when the input ships them for the target system.
+On macOS, Home Manager copies application bundles to the user Applications directory, routing bundles with system extensions to `/Applications` when possible.
