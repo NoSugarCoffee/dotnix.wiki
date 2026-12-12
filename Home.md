@@ -1,27 +1,19 @@
 ## Overview
 
-dotnix is a reproducible Home Manager flake for Linux and macOS. It declares packages, shell configuration, application settings, launch services, proxy behavior, and activation tasks in version-controlled Nix modules. The flake targets `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`, while filtering packages that are unavailable on a selected platform.
+dotnix is a reproducible Home Manager flake for personal Linux and macOS environments. It declares packages, shell configuration, application settings, services, and activation tasks in one version-controlled configuration. The flake targets `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`, with package availability filtered by platform.
 
-The [README quick start](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md#-quick-start) covers new macOS bootstrap and first-switch commands. The [flake](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) selects the account and platform outputs; [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix) assembles the Home Manager profile.
-
-## User-facing capabilities
-
-- Declarative command-line tools, development runtimes, terminals, browsers, and desktop applications through `apps/` modules.
-- Automatic importing of app modules, shared shell paths and proxy variables, and platform-specific launch agents.
-- Home Manager activation for macOS app placement, agent settings, Pi extensions, asdf runtimes, and scheduled Nix garbage collection.
-- Appearance-aware terminal tooling: Kitty selects Catppuccin Latte or Mocha with the OS appearance, Zellij follows the same light/dark choice, and Claude Code uses its automatic theme.
+The quickest macOS path is the remote [bootstrap script](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh). Existing Nix installations can use the platform-specific Home Manager commands in [[Getting Started]]. Routine changes use the recipes in [[Operations]].
 
 ## Quick Reference
 
-| Task | Command | Source |
-|---|---|---|
-| Apply the profile | `just switch` | [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) |
-| Build without switching | `just build` | [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) |
-| Inspect generations | `just generations` | [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) |
-| Inspect flake outputs | `just show` | [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) |
-| Update inputs | `just update` | [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) |
-| Run tests | `just test` | [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) |
-| Configure the macOS Nix proxy | `just nix-proxy` | [`scripts/nix-daemon-proxy.sh`](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/nix-daemon-proxy.sh) |
-| Refresh macOS app registrations | `bash scripts/refresh-macos-apps.sh` | [`scripts/refresh-macos-apps.sh`](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/refresh-macos-apps.sh) |
+| Task | Command |
+|---|---|
+| Apply the current platform configuration | `just switch` |
+| Build without activating | `just build` |
+| Show generations | `just generations` |
+| Run tests | `just test` |
+| Update flake inputs | `just update` |
+| Inspect outputs | `just show` |
+| Configure the macOS daemon proxy | `just nix-proxy` |
 
-`just switch` resolves the current account and architecture through `scripts/local-flake.sh`; the explicit first-switch commands are documented in [[Getting Started]].
+The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives the target from `$USER`, CPU architecture, and operating system. The [flake](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) exposes the username and Home Manager configurations used by those recipes.
