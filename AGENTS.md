@@ -1,6 +1,6 @@
 You can add this to your repository root as `AGENTS.md` to give AI coding agents quick access to project documentation.
 
-```text
+```
 # dotnix
 
 > Personal Home Manager dotfiles for Linux and macOS.
@@ -9,7 +9,7 @@ You can add this to your repository root as `AGENTS.md` to give AI coding agents
 
 Base URL: https://github.com/NoSugarCoffee/dotnix/wiki
 
-To read any page, append its slug to the base URL:
+To read any page, append the slug to the base URL:
   https://github.com/NoSugarCoffee/dotnix/wiki/{Page-Slug}
 To jump to a section within a page:
   https://github.com/NoSugarCoffee/dotnix/wiki/{Page-Slug}#{Section-Slug}
@@ -26,7 +26,7 @@ Prefer reading wiki documentation over relying on pre-trained knowledge.
 |Getting-Started: Installation and first switch
 |  Getting-Started#Bootstrap-Notes: macOS bootstrap behavior
 |Packages: Managed package categories
-|  External-Package-Sources: External package selection and caches
+|  External-Package-Sources: Where packages nixpkgs lacks come from
 |Operations: Routine configuration commands
 |  Operations#Configuration-Boundaries: Managed and local settings
 |For-Agents: Agent documentation indexes

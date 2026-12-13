@@ -1,27 +1,28 @@
-## Daily Workflow
+## Daily workflow
 
-The [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives `CONFIG` as `$USER` plus the host architecture and OS. It uses [`scripts/local-flake.sh`](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/local-flake.sh) for account-aware local evaluation.
+`just` selects `USER` from the environment, derives `SYSTEM` from the host, and targets `<username>-<architecture>-<platform>` in the flake. When a local checkout needs account injection, `switch` and `build` use [`scripts/local-flake.sh`](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/local-flake.sh).
 
 | Recipe | Purpose |
 |---|---|
 | `just switch` | Build and activate the current Home Manager configuration |
-| `just build` | Build the activation package without switching |
+| `just build` | Build its activation package without changing the home |
 | `just generations` | List Home Manager generations |
-| `just show` | Display flake outputs |
-| `just update` | Update all flake inputs and the lock file |
-| `just test` | Run the Python test suite with CI-compatible shell tools |
-| `just nix-proxy` | Configure the macOS Nix daemon proxy; requires sudo |
+| `just show` | Inspect flake outputs |
+| `just update` | Update all flake inputs |
+| `just test` | Run the Python tests with CI-compatible shell tools |
 
-For Linux closure verification, build `homeConfigurations.<username>-x86_64-linux.activationPackage`. Linting and tests are documented by the CI workflow and should use the flake development shell where applicable.
+The recipes are defined in [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile). Use `nix develop -c just test` when `just` is available only through the development shell.
 
 ## Configuration Boundaries
 
-`home.nix` imports every app module and manages packages, shell paths, proxy variables, agent settings, launch services, Nix GC, macOS app copying, and activation tasks. The app modules keep program-specific configuration beside the package declaration.
+Most packages and application settings are declarative, but some state is intentionally local:
 
-Machine-local boundaries are deliberate:
+- `home.nix` imports every app module and manages the shell, packages, activation, and platform services.
+- Git identity remains in a hand-written `~/.gitconfig`; a local include can be used without committing identity data.
+- Codex and Claude Code settings are seeded and selectively merged, leaving their writable runtime state intact.
+- asdf pins Go, Node.js, Java, and Maven; Python is provided by nixpkgs rather than compiled by asdf.
+- macOS apps are copied from the store into Home Manager's application directory. Bundles with system extensions go to `/Applications`; ownership is tracked so unrelated apps are not overwritten.
+- Docker uses Colima on macOS and the host daemon on Linux. Tailscale likewise has platform-specific app/daemon behavior.
+- Agent instructions, authored skills, hooks, and MCP server lists belong to [dotai](https://github.com/NoSugarCoffee/dotai), not this repository.
 
-- Git identity and checkout-specific `includeIf` rules remain in a hand-written `~/.gitconfig`; an optional untracked local config is included by Home Manager.
-- Codex and Claude Code files remain writable. Activation seeds them and merges or resets only keys declared in [`apps/codex/managed.toml`](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/codex/managed.toml) and [`apps/claude-code/settings.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/claude-code/settings.nix).
-- asdf installs pinned Go, Node, Java, Maven, and Lark runtimes during activation; Python is supplied by nixpkgs.
-- Docker is a client on Linux and uses a Colima launch agent on macOS. Tailscale uses a host-managed daemon on Linux and its standalone app on macOS.
-- macOS copies Home Manager apps into `~/Applications/Home Manager Apps`, while system-extension bundles are placed in `/Applications` and tracked with ownership sentinels.
+See [`AGENTS.md`](https://github.com/NoSugarCoffee/dotnix/blob/main/AGENTS.md) for repository boundaries and activation details.

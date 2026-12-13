@@ -1,13 +1,23 @@
-## Package Selection
+## Package provenance
 
-The flake imports three main nixpkgs variants: stable `nixos-26.05` for Linux, `nixpkgs-26.05-darwin` for macOS, and `nixpkgs-unstable` for selected packages that are newer or absent from the stable pin. An overlay adds the external package namespaces and platform-specific fallbacks.
+The flake combines three package sources:
 
-`llmAgentsPackages` is built from the names declared in `flake.nix`: `antigravity-cli`, `apm`, `ccstatusline`, `claude-code`, `claude-desktop`, `cursor-agent`, `grok-bot`, and `orca`. The list is filtered against the package attributes available for each system. Pi is handled separately with `piPackage` because its platform coverage differs.
+| Source | Role | Platform notes |
+|---|---|---|
+| `nixpkgs` / `nixpkgs-darwin` | Standard packages and the Home Manager base | Stable 26.05; the darwin branch is selected on macOS |
+| `llm-agents` | Prebuilt AI-agent packages such as Codex, Pi, Claude Code, Orca, and Cursor Agent | Only names shipped for the selected system are included; there are no Intel macOS builds for this set |
+| `nur-packages` | Packages nixpkgs lacks or ships only for Linux, including macOS app repacks | Prebuilt for supported systems; Intel macOS falls back to an overlay against 26.05 |
 
-`nur-packages` is exposed as `pkgs.nosugarcoffee`. On systems with published packages, the flake uses that package set directly; on Intel macOS, where the upstream unstable evaluation has no package set, the overlay is filtered and evaluated against the project’s 26.05 package set.
+The input definitions and overlay are in [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix). `llmAgentsPackages` lists agent attributes and skips missing platform attributes. Modules consume NUR packages through `pkgs.nosugarcoffee` with availability checks.
 
-## Binary Caches
+## Binary caches
 
-Home Manager writes substituters for the TUNA and USTC mirrors, Pi, nix-community, Numtide, NoSugarCoffee, and the NixOS cache. The macOS bootstrap adds the required system-level mirrors and trusted user before the first switch, because the daemon does not use user-level substituters until the user is trusted.
+[`apps/nix/default.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/nix/default.nix) orders the configured substituters and trusts their public keys:
 
-The [Nix module](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/nix/default.nix) keeps the cache keys and weekly garbage-collection settings. The [flake](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) keeps package selection and input relationships.
+- `cache.numtide.com` for `llm-agents` builds.
+- `nosugarcoffee.cachix.org` for the NUR packages.
+- `pi.cachix.org` and `nix-community.cachix.org` for other community builds.
+- `cache.nixos.org` as the general fallback.
+- TUNA and USTC mirrors are preferred on the configured desktop setup.
+
+The macOS bootstrap adds system-level cache and trusted-user settings before the first switch, because a per-user configuration is too late for daemon downloads.

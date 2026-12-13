@@ -1,1 +1,5 @@
-These pages provide compact documentation indexes for AI coding agents. Read the page relevant to a change before editing the corresponding Nix module, script, or configuration.
+These pages provide compact documentation indexes for AI coding agents.
+
+## Agent entry points
+
+Use [[AGENTS.md]] as a drop-in repository index and [[llms.txt]] as a plain-text documentation sitemap. The main technical pages are [[Home]], [[Architecture]], [[Getting Started]], [[Packages]], [[External Package Sources]], and [[Operations]].

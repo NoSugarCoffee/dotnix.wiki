@@ -1,22 +1,17 @@
-## Managed Package Categories
+## Managed package categories
 
-Each directory under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) is a Home Manager module. The modules add packages and, where needed, config files, launch agents, activation logic, or platform filters.
+Each directory under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) is a Home Manager module. The managed set includes:
 
-| Category | Examples | Availability |
+| Category | Examples | Platform behavior |
 |---|---|---|
-| AI and agent tools | Codex, Claude Code, Pi, Cursor Agent, Orca, APM, CUA Driver | Mostly cross-platform; some `llm-agents` packages skip Intel macOS |
-| Terminal and development | Kitty, Zellij, Git, GitHub CLI, asdf, Python, Rust, Android SDK | Shared tools plus platform-specific Docker/Colima behavior |
-| Desktop applications | Chrome, IntelliJ IDEA, Pulsar, OBS, Cida, Albert, Maccy | Primarily Darwin; selected Linux utilities remain available |
-| Network and utilities | Clash Verge Rev, Tailscale, telnet, zoxide, CopyQ | Platform modules select the correct app, CLI, or daemon behavior |
+| AI agents | Codex, Claude Code, Pi, Cursor Agent, Orca, Antigravity CLI | Availability follows the upstream package set; Intel macOS has fewer agents |
+| Terminal and editors | Kitty, Zellij, zoxide, ripgrep, Cursor, IntelliJ IDEA | Mostly cross-platform |
+| Development | Git, GitHub CLI, Docker client, asdf, Python, Rust, Ruby, Android SDK | Colima and CocoaPods are macOS-specific |
+| Desktop and browsers | Chrome, OBS Studio, Maccy, Albert, Cida, DigUp | App modules select the supported systems |
+| Networking | Clash Verge Rev, Tailscale, inetutils | Tailscale is an app on macOS and daemon-capable on Linux |
 
-Platform checks use the selected package set and `lib.optional`/availability tests, so unsupported packages are omitted rather than forcing a build. macOS app bundles are copied by the activation in [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix); bundles with system extensions are routed to `/Applications`.
+The authoritative inventory and platform split are maintained in the [managed-packages table](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md#-managed-packages). App modules can also link program-provided skill packs into agent directories.
 
 ## External Package Sources
 
-| Source | Role | Cache and platform notes |
-|---|---|---|
-| [`llm-agents.nix`](https://github.com/numtide/llm-agents.nix) | Prebuilt AI-agent packages listed in `llmAgentsPackages` | `cache.numtide.com`; no Intel macOS package set |
-| [`nur-packages`](https://github.com/NoSugarCoffee/nur-packages) | `pkgs.nosugarcoffee`, including macOS repacks and packages missing from nixpkgs | `nosugarcoffee.cachix.org`; Intel macOS falls back to an overlay against the 26.05 pin |
-| nixpkgs and nixpkgs-darwin | Standard packages for Linux and Darwin | `cache.nixos.org` plus configured mirrors |
-
-The external inputs retain their own pins because their binary caches are built against those revisions. Update them with `nix flake update`; no local `package.nix` is added to dotnix for these packages.
+See [[External Package Sources]] for cache and overlay behavior. Packages absent from nixpkgs are not vendored in this repository; they arrive through the flake inputs described there.

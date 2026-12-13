@@ -1,3 +1,6 @@
+You can serve this at `yoursite.com/llms.txt` or include it in your repository to help LLMs discover your documentation.
+
+```
 # dotnix
 
 > Personal Home Manager dotfiles for Linux and macOS.
@@ -13,3 +16,4 @@
 - [For Agents](https://github.com/NoSugarCoffee/dotnix/wiki/For-Agents): Agent documentation indexes
 - [AGENTS.md](https://github.com/NoSugarCoffee/dotnix/wiki/AGENTS.md): Ready-to-use agent index
 - [llms.txt](https://github.com/NoSugarCoffee/dotnix/wiki/llms.txt): Plain-text documentation sitemap
+```
