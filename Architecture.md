@@ -1,30 +1,33 @@
-## Flake composition
+## Overview
 
-The flake pins stable `nixpkgs` and Home Manager to 26.05, uses the darwin-specific 26.05 branch for macOS, and imports unstable only for selected packages. `homeConfigurations` is generated for each supported system and passes platform package selections plus the username and home directory to [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
+dotnix evaluates one Home Manager configuration for each supported system. The flake selects the platform package set, overlays external packages, and passes the resulting package set plus agent packages into the shared [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix) module.
+
+The evaluation flow is:
 
 ```mermaid
 flowchart LR
-  Inputs["Flake inputs"] --> Overlay["System overlay"]
-  Overlay --> Packages["Home packages"]
-  Packages --> Apps["apps modules"]
-  Apps --> Home["Home Manager configuration"]
-  Home --> Activation["Activation and services"]
+  Inputs["Pinned flake inputs"] --> Packages["Platform package set"]
+  Packages --> Overlay["External package overlays"]
+  Overlay --> Home["Home Manager modules"]
+  Home --> Target["Linux or macOS activation"]
 ```
 
-`home.nix` imports every directory under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps), so each app module can contribute packages, configuration, launch agents, and activation behavior. Shared helpers live under [`lib/`](https://github.com/NoSugarCoffee/dotnix/tree/main/lib).
+## Inputs and evaluation
 
-The overlay exposes `pkgs.nosugarcoffee` from the external NUR input, selects `macshot` and `code-cursor` from unstable where appropriate, and prefers the `codex` build from `llm-agents`.
+[flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) pins stable Linux nixpkgs, a Darwin-specific nixpkgs branch, nixpkgs-unstable, Home Manager release 26.05, `llm-agents`, and `nur-packages`. [flake.lock](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock) records the exact revisions used by builds.
+
+For each target, `mkPkgs` selects `nixpkgs-darwin` on macOS and `nixpkgs` on Linux, enables unfree packages, and applies an overlay. The overlay exposes NoSugarCoffee packages under `pkgs.nosugarcoffee`, uses unstable packages where stable is behind, and supplies the `codex` package from `llm-agents` when available.
+
+The configuration passes `llmAgentsPackages`, the optional Pi package, the account name, and the platform-specific home directory to Home Manager. The same module is therefore reused by the Linux and both Darwin configurations.
 
 ## Supported Systems
 
-### x86_64-linux
+The flake exposes these targets:
 
-Uses stable `nixpkgs`, with Linux services such as systemd user units. Packages unavailable on Linux are omitted by their app modules.
+| System | Home directory | Platform behavior |
+| --- | --- | --- |
+| `x86_64-linux` | `/home/<user>` | Uses stable nixpkgs; host services such as `tailscaled` remain system-managed. |
+| `aarch64-darwin` | `/Users/<user>` | Uses the Darwin branch and macOS app/launchd behavior. |
+| `x86_64-darwin` | `/Users/<user>` | Uses the Darwin branch; unstable evaluation is avoided where it is unsupported. |
 
-### aarch64-darwin
-
-Uses `nixpkgs-darwin`; macOS application bundles are copied by the activation logic, and system-extension bundles are routed to `/Applications`.
-
-### x86_64-darwin
-
-Uses `nixpkgs-darwin` and keeps the 26.05 package attributes where unstable has no Intel macOS evaluation. The overlay skips unsupported `llm-agents` packages and omits unavailable packages such as `macshot`.
+`llm-agents` packages are filtered by system availability. Pi is omitted on Intel macOS when that input provides no package, while app modules similarly omit packages unavailable for the selected platform. macOS activation copies application bundles and routes bundles containing system extensions to `/Applications`; other bundles use the Home Manager applications directory. These behaviors are implemented in [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
