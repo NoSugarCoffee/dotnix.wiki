@@ -1,23 +1,20 @@
-## Package sources
+## Sources
 
-Packages are assembled by the overlay in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix). App modules under [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) consume the resulting package set and skip packages that are unavailable on the selected system.
+Packages that are absent from the selected nixpkgs branch are supplied by two flake inputs. They remain separate from the repository’s own modules so updates can be made with `nix flake update` and consumed from the corresponding binary cache.
 
-| Source | Role | Platform notes | Cache |
-| --- | --- | --- | --- |
-| nixpkgs 26.05 | Default Linux packages | Used for `x86_64-linux` | `cache.nixos.org` and configured mirrors |
-| nixpkgs 26.05 Darwin | Default macOS packages | Used for `aarch64-darwin` and `x86_64-darwin` | `cache.nixos.org` and configured mirrors |
-| nixpkgs-unstable | Packages newer than the stable branch, including `macshot` and `code-cursor` | Not evaluated for Intel macOS where the input is unsupported | Standard Nix caches |
-| `llm-agents` | Prebuilt AI-agent tools such as Claude Code, Codex, Pi, and Orca | Names are selected only when published for the target system | `cache.numtide.com` |
-| `nur-packages` | NoSugarCoffee packages missing from nixpkgs, mainly macOS repacks | Uses published platform packages; Intel macOS can build through its overlay against 26.05 | `nosugarcoffee.cachix.org` |
+| Source | Used for | Availability and cache |
+| --- | --- | --- |
+| [`llm-agents.nix`](https://github.com/numtide/llm-agents.nix) | AI-agent packages such as `antigravity-cli`, `apm`, `ccstatusline`, `claude-code`, `claude-desktop`, `cursor-agent`, `grok-bot`, `orca`, and `pi` | Packages are selected only when the target system exposes them. Builds are served from [`cache.numtide.com`]((cache.numtide.com/redacted) the input keeps its own nixpkgs pin so the cache can match. |
+| [`NoSugarCoffee/nur-packages`](https://github.com/NoSugarCoffee/nur-packages) | Packages nixpkgs lacks or ships only for Linux, including macOS app repacks | Exposed as `pkgs.nosugarcoffee`; Apple Silicon and Linux packages are cached at [`nosugarcoffee.cachix.org`]((nosugarcoffee.cachix.org/redacted) On x86_64 Darwin, the overlay builds supported packages against the repository’s 26.05 package base. |
 
-## `llm-agents` packages
+The exact revisions and hashes are locked in [`flake.lock`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock). The `llm-agents` lock entry was updated by the latest flake-update PR; changing that pin can change which agent versions and platform packages are available.
 
-The flake filters the `llm-agents` package set by both system and attribute name. Current names include `antigravity-cli`, `apm`, `ccstatusline`, `claude-code`, `claude-desktop`, `cursor-agent`, `grok-bot`, and `orca`; Pi is handled separately because its availability differs by platform. This keeps unsupported packages out of a configuration instead of defining local replacements.
+## Integration
 
-## NoSugarCoffee packages
+The [`extraPackagesOverlay`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) adds the NUR namespace and target-specific packages to the selected package set. App modules use availability checks such as `lib.optional (pkgs.nosugarcoffee ? package) ...`, so a package missing on a platform is omitted instead of forcing an unsupported derivation.
 
-The overlay exposes `nur-packages` as `pkgs.nosugarcoffee`. On systems with a published package set, it uses those packages directly. When the upstream set lacks `x86_64-darwin`, the overlay filters its package definitions against the Darwin host and builds them with the stable 26.05 package set.
+The [`llm-agents` module](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/llm-agents/default.nix) receives the filtered `llmAgentsPackages` list from the flake. The Pi module receives `piPackage` separately because Pi has a narrower platform matrix. This keeps platform gaps explicit while allowing one Home Manager module layout across Linux and macOS.
 
-## Substituters
+## Cache configuration
 
-[apps/nix/default.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/nix/default.nix) configures ordered substituters for the Tsinghua and USTC mirrors, Pi, Nix community, Numtide, NoSugarCoffee, and the upstream Nix cache. The Numtide and NoSugarCoffee caches are most useful when the lockfile revisions match the package flake revisions. The Nix daemon must trust the user for these user-level substituter settings to take effect.
+[`apps/nix/default.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/nix/default.nix) configures trusted substituters and public keys for the Nix cache sources. The cache order is part of the managed Nix configuration; if a package is not available from a configured cache, Nix falls back to the normal substituters or builds it locally according to the package’s platform support.
