@@ -1,28 +1,40 @@
-## Daily workflow
+## Daily Workflow
 
-`just` selects `USER` from the environment, derives `SYSTEM` from the host, and targets `<username>-<architecture>-<platform>` in the flake. When a local checkout needs account injection, `switch` and `build` use [`scripts/local-flake.sh`](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/local-flake.sh).
+The repository exposes Home Manager configurations through `just` recipes. The target is derived from the current `$USER`, CPU architecture, and operating system; `scripts/local-flake.sh` supplies a temporary account-specific flake when needed.
 
-| Recipe | Purpose |
+```mermaid
+flowchart LR
+  A[Edit configuration] --> B[just test]
+  B --> C[just build]
+  C --> D[just switch]
+  D --> E[Home Manager generation]
+```
+
+| Command | Purpose |
 |---|---|
-| `just switch` | Build and activate the current Home Manager configuration |
-| `just build` | Build its activation package without changing the home |
-| `just generations` | List Home Manager generations |
-| `just show` | Inspect flake outputs |
-| `just update` | Update all flake inputs |
-| `just test` | Run the Python tests with CI-compatible shell tools |
+| `just switch` | Apply the current platform's Home Manager configuration. |
+| `just build` | Build the activation package without changing the active generation. |
+| `just generations` | List Home Manager generations available for rollback. |
+| `just show` | Inspect the flake's exported apps, configurations, and development shells. |
+| `just update` | Update all flake inputs and the lock file. |
+| `just test` | Run the Python test suite with the CI-compatible Bash, rsync, and coreutils. |
 
-The recipes are defined in [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile). Use `nix develop -c just test` when `just` is available only through the development shell.
+See the [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) for recipe definitions and [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix) for the Home Manager module assembled by each target.
 
-## Configuration Boundaries
+## Verification and Maintenance
 
-Most packages and application settings are declarative, but some state is intentionally local:
+Use `just build` to validate an activation package before switching. Flake input updates are also performed by the repository's automated update workflow; the resulting lock-file changes should be reviewed together with CI results. Home Manager schedules weekly Nix garbage collection and retains the newest two generations per writable profile.
 
-- `home.nix` imports every app module and manages the shell, packages, activation, and platform services.
-- Git identity remains in a hand-written `~/.gitconfig`; a local include can be used without committing identity data.
-- Codex and Claude Code settings are seeded and selectively merged, leaving their writable runtime state intact.
-- asdf pins Go, Node.js, Java, and Maven; Python is provided by nixpkgs rather than compiled by asdf.
-- macOS apps are copied from the store into Home Manager's application directory. Bundles with system extensions go to `/Applications`; ownership is tracked so unrelated apps are not overwritten.
-- Docker uses Colima on macOS and the host daemon on Linux. Tailscale likewise has platform-specific app/daemon behavior.
-- Agent instructions, authored skills, hooks, and MCP server lists belong to [dotai](https://github.com/NoSugarCoffee/dotai), not this repository.
+#### Configuration Boundaries
 
-See [`AGENTS.md`](https://github.com/NoSugarCoffee/dotnix/blob/main/AGENTS.md) for repository boundaries and activation details.
+Most applications, shell behavior, proxy values, launch agents, and platform package selection are declared in Nix and applied by Home Manager. The activation logic also copies macOS application bundles, routes system-extension bundles to `/Applications`, and manages agent configuration files.
+
+Some state intentionally remains writable or machine-local:
+
+- Git identity and checkout-specific includes remain in a hand-written `~/.gitconfig`.
+- Local zsh additions belong in the untracked `~/.zshrc-local`; Home Manager owns the generated shell configuration.
+- Claude Code and Codex settings are seeded and selectively merged, so user-owned keys remain editable. Codex-managed keys include the `gpt-6.2-sol` model, an 872,000-token context window, no approval prompts, `danger-full-access`, file-backed MCP OAuth credentials, and disabled memories.
+- asdf installs the pinned language runtimes during activation; Python is supplied by nixpkgs instead.
+- On macOS, app copies, signing identity, keychain access, system extensions, and privacy approvals depend on the local machine. On Linux, services such as `tailscaled` remain host-managed.
+
+The managed Codex values are defined in [apps/codex/managed.toml](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/codex/managed.toml), while the merge behavior is implemented by Home Manager activation.
