@@ -1,38 +1,32 @@
-## Design
+## Overview
 
-dotnix is a flake-driven Home Manager configuration. The root flake selects the package set for each target, overlays packages from the external sources, and creates a Home Manager configuration that imports the app modules.
+dotnix is a Nix flake that evaluates one Home Manager configuration for Linux and both Intel and Apple Silicon macOS. The flake selects the platform package set, adds the repository’s overlays, and exposes a matching `homeConfigurations` target for each supported system.
+
+The evaluation and activation path is:
 
 ```mermaid
 flowchart LR
-  Inputs["Flake inputs"] --> Packages["Platform package set"]
-  Packages --> Overlay["Extra package overlay"]
-  Overlay --> Home["Home Manager configuration"]
-  Home --> Apps["apps modules"]
-  Apps --> Activation["User environment and activation"]
+  I[Flake inputs] --> P[Platform selection]
+  P --> O[Package overlays]
+  O --> H[Home Manager configuration]
+  H --> A[Activation package]
+  A --> U[User environment]
 ```
 
-The root configuration exposes a username, system-specific Home Manager configurations, a Home Manager app, and a development shell. App modules under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) provide packages and program configuration; [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix) imports them and handles shared activation behavior.
+## Flake Inputs and Outputs
 
-## Inputs and package selection
+[`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) pins stable Linux nixpkgs, a Darwin-specific nixpkgs branch, nixpkgs-unstable, Home Manager 26.05, `llm-agents`, and `nur-packages`. Home Manager follows the stable nixpkgs input; the two external package sources retain their own pins so their binary caches remain usable. The current revisions are recorded in [`flake.lock`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock).
 
-The flake pins stable nixpkgs, a Darwin-specific nixpkgs branch, nixpkgs-unstable, Home Manager, [`llm-agents.nix`](https://github.com/numtide/llm-agents.nix), and [`nur-packages`](https://github.com/NoSugarCoffee/nur-packages). Home Manager follows the stable nixpkgs input. The agent and NUR inputs retain their own pins so their binary caches match the package builds.
-
-For each target, `mkPkgs` imports `nixpkgs-darwin` on Darwin and `nixpkgs` on Linux, with unfree packages enabled and the `extraPackagesOverlay` applied. The overlay exposes the `nosugarcoffee` package namespace, selects `macshot` and `code-cursor` according to the target, and prefers the `codex` package from `llm-agents` when available.
-
-## Configuration generation
-
-`mkHomeConfiguration` derives the home directory from the target OS and passes the filtered agent package list, optional Pi package, username, and home directory to Home Manager. `homeConfigurations` covers x86_64 Linux, aarch64 Darwin, and x86_64 Darwin; the unnamed configuration aliases the default Linux account. The flake also exposes per-system `apps` and `devShells`.
+The outputs include Home Manager apps, the configured username, one Linux and two Darwin home configurations, and a `just`-based development shell for every supported system. The username is the single input used to construct home paths and configuration attribute names.
 
 ## Supported Systems
 
-The declared targets are:
+The configuration targets:
 
-| Target | Package base | Notable behavior |
-| --- | --- | --- |
-| `x86_64-linux` | `nixpkgs` 26.05 | Linux Home Manager configuration; agent packages are included when shipped for the system. |
-| `aarch64-darwin` | `nixpkgs-darwin` 26.05-darwin | Apple Silicon macOS configuration with Darwin app and launchd behavior. |
-| `x86_64-darwin` | `nixpkgs-darwin` 26.05-darwin | Intel macOS configuration; the unstable import is avoided because current nixpkgs-unstable does not evaluate there. |
+| System | Package base | Notable behavior |
+|---|---|---|
+| `x86_64-linux` | `nixpkgs` 26.05 | Linux Home Manager configuration; host services such as `tailscaled` remain outside this repository. |
+| `aarch64-darwin` | `nixpkgs-darwin` 26.05 | Full macOS app support, including packages and bundles supplied by the overlay. |
+| `x86_64-darwin` | `nixpkgs-darwin` 26.05 | Uses the stable package attributes where unstable evaluation is unavailable; packages missing for Intel are omitted. |
 
-`llm-agents.nix` packages are filtered by attribute availability. Its `pi` package is passed separately and is omitted when unavailable; the agent input currently has no x86_64-Darwin package set. NUR packages are selected from its per-system package set or from its overlay filtered for the host platform.
-
-The current dependency revisions are recorded in [`flake.lock`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock), including the `llm-agents` revision refreshed by the latest automated flake update.
+The overlay imports nixpkgs-unstable only for non-Intel Darwin systems. It also filters external packages by availability, so an agent or app package that has no build for a selected system is skipped rather than re-created locally. Shared and platform-specific Home Manager behavior is assembled by [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix), which imports the modules under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps).
