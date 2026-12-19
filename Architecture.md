@@ -1,32 +1,26 @@
-## Overview
+## Flake and Home Manager design
 
-dotnix is a Nix flake that evaluates one Home Manager configuration for Linux and both Intel and Apple Silicon macOS. The flake selects the platform package set, adds the repository’s overlays, and exposes a matching `homeConfigurations` target for each supported system.
-
-The evaluation and activation path is:
+The flake pins stable nixpkgs 26.05, a Darwin-specific 26.05 branch, nixpkgs-unstable for selected packages, Home Manager, `llm-agents`, and `nur-packages`. `mkPkgs` selects the Darwin or Linux package set and applies an overlay; `mkHomeConfiguration` supplies the account and platform paths to the shared Home Manager module.
 
 ```mermaid
 flowchart LR
-  I[Flake inputs] --> P[Platform selection]
-  P --> O[Package overlays]
-  O --> H[Home Manager configuration]
-  H --> A[Activation package]
-  A --> U[User environment]
+  Inputs["Pinned flake inputs"] --> Overlay["Platform package overlay"]
+  Overlay --> Config["Home Manager configuration"]
+  Config --> Modules["apps modules"]
+  Modules --> Home["User home and services"]
+  Config --> CI["Build and activation checks"]
 ```
 
-## Flake Inputs and Outputs
+`home.nix` imports every directory under [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps), so an app module carries its package, configuration, activation, and launch-service behavior. Shared helpers live under [lib/](https://github.com/NoSugarCoffee/dotnix/tree/main/lib).
 
-[`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) pins stable Linux nixpkgs, a Darwin-specific nixpkgs branch, nixpkgs-unstable, Home Manager 26.05, `llm-agents`, and `nur-packages`. Home Manager follows the stable nixpkgs input; the two external package sources retain their own pins so their binary caches remain usable. The current revisions are recorded in [`flake.lock`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock).
-
-The outputs include Home Manager apps, the configured username, one Linux and two Darwin home configurations, and a `just`-based development shell for every supported system. The username is the single input used to construct home paths and configuration attribute names.
+The `llm-agents` package list is filtered by system availability; `pi` is passed separately because Intel macOS has no upstream package. Pull-request builds expose `pullRequestHomeConfigurations` with CI stand-ins for large vendor packages.
 
 ## Supported Systems
 
-The configuration targets:
+| Target | Behavior |
+|---|---|
+| `x86_64-linux` | Stable nixpkgs packages, Linux services, and Linux-supported agent packages. |
+| `aarch64-darwin` | Darwin package set, macOS app placement, launchd agents, and available AI-agent packages. |
+| `x86_64-darwin` | Darwin package set without unstable evaluation; unsupported overlay packages are omitted or built locally against 26.05. |
 
-| System | Package base | Notable behavior |
-|---|---|---|
-| `x86_64-linux` | `nixpkgs` 26.05 | Linux Home Manager configuration; host services such as `tailscaled` remain outside this repository. |
-| `aarch64-darwin` | `nixpkgs-darwin` 26.05 | Full macOS app support, including packages and bundles supplied by the overlay. |
-| `x86_64-darwin` | `nixpkgs-darwin` 26.05 | Uses the stable package attributes where unstable evaluation is unavailable; packages missing for Intel are omitted. |
-
-The overlay imports nixpkgs-unstable only for non-Intel Darwin systems. It also filters external packages by availability, so an agent or app package that has no build for a selected system is skipped rather than re-created locally. Shared and platform-specific Home Manager behavior is assembled by [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix), which imports the modules under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps).
+On macOS, bundles containing system extensions are copied to `/Applications`; other Home Manager apps use `~/Applications/Home Manager Apps`. The routing and ownership logic is in [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).

@@ -1,20 +1,17 @@
 ## Overview
 
-[dotnix](https://github.com/NoSugarCoffee/dotnix) is a Home Manager flake for a reproducible Linux and macOS home environment. It declares packages, dotfiles, shell behavior, and application settings, then applies them with one platform-aware configuration.
+`dotnix` is a pinned Nix flake that applies a reproducible Home Manager environment to Linux and macOS. It manages packages, shell configuration, application bundles, and selected agent settings from one checkout.
 
-The flake targets x86_64 Linux, Apple Silicon macOS, and Intel macOS. The account name is defined once in [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix); the macOS bootstrap script can inject the current account into a throwaway source copy.
+Supported targets are `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. The account name is defined once in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix); the macOS bootstrap can inject the current account into a temporary copy.
 
-Start with [[Getting Started]] and use [[Operations]] for routine changes. [[Packages]] summarizes the managed software and external package sets.
+Start with [[Getting Started]] and use [[Operations]] for routine changes.
 
 ## Quick Reference
 
-| Task | Command |
-|---|---|
-| Apply the current platform | `just switch` |
-| Build without activating | `just build` |
-| Inspect generations | `just generations` |
-| Show flake outputs | `just show` |
-| Update inputs | `just update` |
-| Run tests | `just test` |
+- New macOS machine: `curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash`
+- Existing Nix installation: `nix run .#home-manager -- switch --flake ".#$(nix eval --raw .#username)-<system>"`
+- Daily application: `just switch`
+- Build without activation: `just build`
+- Run tests: `just test`
 
-The recipes are defined in [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile). On a new Mac, use the bootstrap command in [[Getting Started]].
+The commands are defined in [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile). Package and platform details are listed in [[Packages]].

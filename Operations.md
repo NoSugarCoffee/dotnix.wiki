@@ -1,45 +1,22 @@
-## Applying the configuration
+## Routine workflow
 
-`just` derives the target from the current user, CPU architecture, and operating system. Apply the Home Manager configuration with:
-
-```sh
-just switch
-```
-
-The switch resolves account-specific settings through [`scripts/local-flake.sh`](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/local-flake.sh) and activates the selected Home Manager output.
-
-```mermaid
-flowchart LR
-  A[Edit modules] --> B[just build] --> C[just switch] --> D[Generation]
-```
-
-Use `just build` to build without activating. `just generations` lists generations; `just show` lists flake outputs.
-
-## Just recipes
+The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives the target from `USER`, CPU architecture, and operating system. Run commands from the flake root:
 
 | Command | Purpose |
 |---|---|
-| `just switch` | Apply the configuration. |
-| `just build` | Build without switching. |
+| `just switch` | Build and activate the current target. |
+| `just build` | Build its Home Manager activation package without switching. |
 | `just generations` | List Home Manager generations. |
-| `just show` | Display flake outputs. |
-| `just update` | Update flake inputs. |
-| `just test` | Run Python tests with CI-compatible Bash, rsync, and GNU coreutils. |
+| `just show` | Inspect flake outputs. |
+| `just update` | Update all flake inputs. |
+| `just test` | Run the Python test suite with CI-compatible shell tools. |
 
-The recipes are defined in [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile). Input updates are also automated by [`.github/workflows/flake-update.yml`](https://github.com/NoSugarCoffee/dotnix/blob/main/.github/workflows/flake-update.yml).
+For a Linux closure, CI builds `homeConfigurations.<username>-x86_64-linux.activationPackage`. `nix flake check` alone does not instantiate all `home.packages`; package evaluation is covered separately by CI.
 
-## Managed agent settings
+## Configuration Boundaries
 
-Agent settings remain writable because applications store their own state. Activation seeds missing files and synchronizes only explicitly managed keys. [`apps/codex/default.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/codex/default.nix) merges [`apps/codex/managed.toml`](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/codex/managed.toml) into `~/.codex/config.toml`, preserving other user settings. The managed Codex profile selects `gpt-6.2-sol`, sets an 872,000-token context window, disables approval prompts and memories, uses `danger-full-access`, and stores MCP OAuth credentials in a file.
+Declarative configuration covers packages, shell setup, proxy variables, app bundles, launch agents, Nix garbage collection, and selected Codex, Claude Code, and Pi settings. `home.nix` imports app modules automatically and coordinates activation ordering.
 
-## Configuration boundaries
+Machine-local state remains writable: Git identity is supplied through an optional local include, agent settings merge only managed keys, and asdf installs pinned Go, Node, Java, Maven, and Lark runtimes during activation. Docker uses Colima on macOS while the Linux daemon remains host-managed; Tailscale likewise uses the macOS app or a Linux host service.
 
-Home Manager owns packages, shell setup, activation tasks, proxy configuration, platform services, and settings declared by app modules. Machine-local state remains outside declarative links where applications need to write:
-
-- `~/.zshrc-local` contains local shell additions beside managed zsh configuration.
-- Git identity stays in a user-written `~/.gitconfig` and optional conditional includes.
-- Codex and Claude Code retain application-owned settings outside declared managed keys.
-- asdf installs and maintains pinned language runtimes during activation.
-- macOS app placement, system extensions, Launch Services, and permissions remain platform-specific.
-
-Top-level activation and platform routing are in [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix). Nix garbage collection and substituters are configured by [`apps/nix/default.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/nix/default.nix).
+The Nix module keeps the newest two generations per writable profile during its weekly GC job and configures caches for Pi, community builds, Numtide, NoSugarCoffee, and nixpkgs. User-level substituter ordering requires the account to be trusted by the Nix daemon.
