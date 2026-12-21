@@ -1,27 +1,26 @@
-## System Design
+## Design
 
-dotnix composes pinned Nix inputs into Home Manager configurations for one Linux target and two macOS targets. The root flake selects the platform package set, adds external overlays, and passes system-specific agent packages into the shared [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix) module. That module imports every directory under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps), so each app module contributes its packages and settings declaratively.
+dotnix combines pinned Nix flake inputs with Home Manager modules. `flake.nix` selects one account name and evaluates configurations for Linux, Apple Silicon macOS, and Intel macOS. `home.nix` imports every directory under `apps/`, so each application module contributes packages and its related settings or activation behavior.
 
-The main dependency and configuration flow is:
+The evaluation path is:
 
 ```mermaid
 flowchart LR
-  Inputs["Pinned flake inputs"] --> Platform["Platform package set"]
-  Agents["llm-agents packages"] --> Overlay["Extra package overlay"]
-  NUR["nur-packages overlay"] --> Overlay
-  Unstable["nixpkgs unstable"] --> Overlay
-  Platform --> Overlay
+  Inputs["Pinned flake inputs"] --> Packages["System package sets"]
+  Packages --> Overlay["Platform overlay"]
   Overlay --> Home["Home Manager configuration"]
-  Home --> Apps["apps modules"]
-  Apps --> Profile["User profile and activation"]
+  Apps["apps modules"] --> Home
+  Home --> Activation["Packages and activation"]
 ```
 
-The flake pins `nixpkgs` and Home Manager to the 26.05 release line. Darwin uses `nixpkgs-darwin`; Linux uses `nixpkgs`. `nixpkgs-unstable` supplies selected newer packages such as `code-cursor` and `macshot` where supported. The external package sets remain on their own pins so their binary caches match the package revisions.
+The main inputs are [nixpkgs](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix), the Darwin package set, `nixpkgs-unstable` for selected newer packages, [home-manager](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix), [llm-agents](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix), and [nur-packages](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix). Their exact revisions and hashes are recorded in [`flake.lock`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock).
 
-#### Supported Systems
+The overlay exposes `pkgs.nosugarcoffee` from the NUR input, selects `macshot` and `code-cursor` from the appropriate nixpkgs set, and prefers the llm-agents `codex` package. System-specific availability is filtered during evaluation rather than replaced with local derivations.
 
-- `x86_64-linux`: the default configuration and Linux-specific packages such as CopyQ.
-- `aarch64-darwin`: Apple Silicon macOS, including the available AI-agent and macOS application packages.
-- `x86_64-darwin`: Intel macOS; packages from `nur-packages` can build against the 26.05 package set because current nixpkgs unstable no longer evaluates for this target. `llm-agents` packages are omitted when that input has no package for the system.
+The account name is defined once in `flake.nix`; home paths are `/home/<user>` on Linux and `/Users/<user>` on macOS. The bootstrap script can rewrite that account in a throwaway checkout for a new machine.
 
-All configurations expose the same Home Manager entry point, while package availability and app activation are selected by the target system.
+## Supported Systems
+
+The flake evaluates `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. Darwin systems use `nixpkgs-darwin`; Linux uses the regular `nixpkgs` input. The unstable package set is not evaluated on Intel macOS because the current unstable input does not support that platform.
+
+`llm-agents` packages are included only when the selected system provides them. Intel macOS therefore omits agents that have no Intel build. The overlay similarly keeps Intel-compatible packages from the stable Darwin set and filters NUR packages by host availability. Application bundles with system extensions are placed in `/Applications` during macOS activation; other bundles go to Home Manager’s application directory. See [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) and [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
