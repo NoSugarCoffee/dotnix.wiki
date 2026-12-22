@@ -1,26 +1,26 @@
-## Design
+## Configuration Flow
 
-dotnix combines pinned Nix flake inputs with Home Manager modules. `flake.nix` selects one account name and evaluates configurations for Linux, Apple Silicon macOS, and Intel macOS. `home.nix` imports every directory under `apps/`, so each application module contributes packages and its related settings or activation behavior.
-
-The evaluation path is:
+The flake imports stable nixpkgs, a Darwin-specific nixpkgs branch, nixpkgs-unstable, Home Manager, [llm-agents.nix](https://github.com/numtide/llm-agents.nix), and [nur-packages](https://github.com/NoSugarCoffee/nur-packages). `mkPkgs` selects the Darwin or Linux base set and applies an overlay for external packages. `mkHomeConfiguration` passes the selected system and account paths into [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
 
 ```mermaid
 flowchart LR
-  Inputs["Pinned flake inputs"] --> Packages["System package sets"]
-  Packages --> Overlay["Platform overlay"]
-  Overlay --> Home["Home Manager configuration"]
-  Apps["apps modules"] --> Home
-  Home --> Activation["Packages and activation"]
+  Inputs[Flake inputs] --> Packages[Platform package set]
+  Packages --> Modules[Home Manager app modules]
+  Modules --> Home[home.nix]
+  Home --> Config[Home configuration]
+  Config --> Switch[Activation or build]
 ```
 
-The main inputs are [nixpkgs](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix), the Darwin package set, `nixpkgs-unstable` for selected newer packages, [home-manager](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix), [llm-agents](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix), and [nur-packages](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix). Their exact revisions and hashes are recorded in [`flake.lock`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.lock).
+The overlay exposes `pkgs.nosugarcoffee`, unstable-only tools such as `macshot` and `code-cursor`, and a `codex` fallback from llm-agents. AI package names are filtered by system availability; `pi` is passed separately because it is absent from Intel macOS.
 
-The overlay exposes `pkgs.nosugarcoffee` from the NUR input, selects `macshot` and `code-cursor` from the appropriate nixpkgs set, and prefers the llm-agents `codex` package. System-specific availability is filtered during evaluation rather than replaced with local derivations.
+#### Supported Systems
 
-The account name is defined once in `flake.nix`; home paths are `/home/<user>` on Linux and `/Users/<user>` on macOS. The bootstrap script can rewrite that account in a throwaway checkout for a new machine.
+The declared systems in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) are:
 
-## Supported Systems
+| System | Behavior |
+|---|---|
+| `x86_64-linux` | Linux base nixpkgs; Home Manager and host services use Linux paths. |
+| `aarch64-darwin` | Darwin package set; macOS applications, LaunchAgents, app copying, and system-extension routing are enabled. |
+| `x86_64-darwin` | Darwin package set; unstable evaluation is avoided where it cannot evaluate, and unavailable external packages are skipped. |
 
-The flake evaluates `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. Darwin systems use `nixpkgs-darwin`; Linux uses the regular `nixpkgs` input. The unstable package set is not evaluated on Intel macOS because the current unstable input does not support that platform.
-
-`llm-agents` packages are included only when the selected system provides them. Intel macOS therefore omits agents that have no Intel build. The overlay similarly keeps Intel-compatible packages from the stable Darwin set and filters NUR packages by host availability. Application bundles with system extensions are placed in `/Applications` during macOS activation; other bundles go to Home Manager’s application directory. See [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) and [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
+The flake exports matching Home Manager configurations, a Home Manager app, and a `just` development shell for each system.

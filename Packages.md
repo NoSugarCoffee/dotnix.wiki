@@ -1,17 +1,10 @@
-## Managed package categories
+## Package Categories
 
-Each directory under [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) is a Home Manager module. The modules cover AI agents, terminal tools, editors, development runtimes, browsers, screen capture, chat, networking, and desktop utilities.
+Each directory under [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) is automatically imported by [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix). Modules add packages and, where needed, settings, launch services, activation logic, or platform filters.
 
-The README’s managed-package table is the authoritative compact inventory. Cross-platform examples include Kitty, Zellij, Git, Python, Rust, Android SDK command-line tools, Codex, Pi, and network utilities. macOS adds GUI apps such as Chrome, Colima, Tailscale, Cida, and Doubao input method; Linux provides host-oriented utilities such as CopyQ. Discord is available except on ARM Linux. The Android SDK no longer installs an emulator or system image.
+- Cross-platform: terminal tools (Kitty, Zellij, ripgrep), Git and hosting CLIs, Docker client, Python, Ruby, Rust, just, Android SDK command-line tools, and the common AI-agent set.
+- macOS-only: GUI applications such as Chrome, Pulsar, macshot, Colima, CocoaPods, Tailscale GUI, and input methods. System-extension bundles are routed to `/Applications` during activation.
+- Linux-only or Linux-specialized: CopyQ and the host-managed Tailscale daemon behavior.
+- External or optional: packages are guarded by availability checks, so unsupported systems omit them instead of building a local substitute.
 
-Modules use platform predicates and optional attributes so packages unavailable for a target are skipped rather than locally reimplemented. Settings that need activation-time work—such as Pi extensions, asdf runtimes, app copying, and managed agent files—are declared beside the relevant module.
-
-## External Package Sources
-
-| Source | Role | Availability and cache |
-|---|---|---|
-| `llm-agents` | Prebuilt AI-agent packages selected by `llmAgentsPackages` in `flake.nix`; Pi is selected separately. | Packages vary by system; builds are served by `cache.numtide.com`. |
-| `nur-packages` | `pkgs.nosugarcoffee` packages missing from nixpkgs, especially macOS repacks. | Prebuilt for supported systems at `nosugarcoffee.cachix.org`; Intel macOS falls back to an overlay built against 26.05. |
-| nixpkgs-unstable | Selected newer packages such as macshot and code-cursor on non-Intel systems. | Imported only where evaluation is supported. |
-
-New package definitions belong in the external package repository, not this one. This repository wires them through the flake overlay and optional module attributes.
+The managed package matrix and platform exceptions are maintained in [README.md](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md#managed-packages).
