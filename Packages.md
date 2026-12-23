@@ -1,10 +1,17 @@
-## Package Categories
+## Managed Categories
 
-Each directory under [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) is automatically imported by [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix). Modules add packages and, where needed, settings, launch services, activation logic, or platform filters.
+Application modules under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) declare package installation and related settings. The README is the authoritative managed-package table. Broad categories include:
 
-- Cross-platform: terminal tools (Kitty, Zellij, ripgrep), Git and hosting CLIs, Docker client, Python, Ruby, Rust, just, Android SDK command-line tools, and the common AI-agent set.
-- macOS-only: GUI applications such as Chrome, Pulsar, macshot, Colima, CocoaPods, Tailscale GUI, and input methods. System-extension bundles are routed to `/Applications` during activation.
-- Linux-only or Linux-specialized: CopyQ and the host-managed Tailscale daemon behavior.
-- External or optional: packages are guarded by availability checks, so unsupported systems omit them instead of building a local substitute.
+| Category | Examples | Platform notes |
+|---|---|---|
+| AI and agent tools | Codex, Claude Code, Pi, Claude Desktop, Cursor Agent, Orca, CUA Driver | Agent packages are filtered by the systems supplied upstream |
+| Terminal and editors | Kitty, Zellij, ripgrep, zoxide, Cursor, IntelliJ IDEA | Mostly cross-platform; Pulsar is macOS-only |
+| Development | Git, GitHub CLI, Docker client, asdf, pnpm, Python, Rust, Android SDK | Colima supplies the macOS Docker VM; Linux uses the host daemon |
+| Desktop and browsers | Chrome, Ego Lite, OBS, Vicinae, Maccy | Several are macOS-only or Apple Silicon-only |
+| Network and utility tools | Clash Verge, Tailscale, inetutils, Cida, DigUp | Tailscale uses the standalone app on macOS and daemon packages on Linux |
 
-The managed package matrix and platform exceptions are maintained in [README.md](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md#managed-packages).
+Vicinae is the Apple Silicon launcher replacing Albert. Its module installs managed shortcuts and provider settings, including the `gg` Google Search script, browser integration, and an OpenRouter-backed AI provider. Chrome installs the Vicinae browser extension alongside the other configured external extensions.
+
+## External Package Sources
+
+Packages not available in the selected nixpkgs set are supplied through the two overlay namespaces described on [[External Package Sources]]. Application modules use optional attributes so unsupported systems remain evaluable.

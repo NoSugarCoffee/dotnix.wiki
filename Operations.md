@@ -1,30 +1,30 @@
-## Daily Commands
+## Routine Commands
 
-The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives the current target from `USER`, architecture, and operating system.
+The [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) is the normal interface:
 
 | Command | Effect |
 |---|---|
-| `just switch` | Build and activate the current Home Manager configuration. |
-| `just build` | Build the activation package without switching. |
-| `just generations` | List Home Manager generations. |
-| `just show` | Show flake outputs. |
-| `just update` | Update flake inputs. |
-| `just test` | Run the Python test suite with CI-compatible tools. |
+| `just switch` | Build and activate the host configuration |
+| `just build` | Build the activation package without changing the home |
+| `just generations` | Show Home Manager generations |
+| `just update` | Run `nix flake update` |
+| `just show` | Display flake outputs |
+| `just test` | Run the test suite in the development shell |
 
-A successful activation retains the current and previous Home Manager and user-profile generations. The weekly Nix job prunes older generations per writable profile and then collects unreferenced store paths. Use `nix store gc` for an immediate store cleanup.
+Use `nix build` or `nix run .#home-manager` when selecting a target explicitly. CI builds the Linux activation package and platform-specific pull-request configurations, then runs fresh-home activation and smoke checks.
 
-## Inspection and recovery
+Each switch retains the current and previous Home Manager generations. The user profile also keeps its pre-switch version, so an intermediate package removal does not consume the rollback slot. The weekly Nix job reclaims unreferenced store paths; `nix store gc` performs an earlier local cleanup.
 
-Use `just build` or `nix flake show` before activation. `just generations` identifies rollback targets. On macOS, [scripts/refresh-macos-apps.sh](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/refresh-macos-apps.sh) refreshes LaunchServices registrations without switching.
+## Configuration Boundaries
 
-#### Configuration Boundaries
+`home.nix` imports each app module automatically. Declaratively managed state includes packages, zsh, launch agents, macOS app placement, Nix cache settings, and selected Codex, Claude Code, Pi, Vicinae, and Chrome settings. Agent rules, hooks, MCP server lists, and authored skills belong to [dotai](https://github.com/NoSugarCoffee/dotai), not this repository.
 
-Declarative state includes app packages, zsh, proxy variables, Nix settings, macOS LaunchAgents, app placement, and selected Codex/Claude/Pi keys. The following remain machine- or user-controlled:
+Some state remains intentionally writable or machine-local:
 
-- Git identity and checkout-specific includes in `~/.gitconfig`.
-- Unmanaged shell additions in `~/.zshrc-local` and the existing macOS login profile.
-- Unmanaged or undeclared agent settings; activation merges only keys declared by the modules.
-- Runtime installations under `~/.asdf`; the asdf module installs Go 1.27.1, Node 26.7.0, Java Temurin JRE 26.0.2+10 plus a Temurin 21 JDK, Maven 3.9.16, and the Lark CLI on activation.
-- Host services such as Linux `tailscaled`; macOS permissions for VPN, Accessibility, Screen Recording, and app management.
+- Git identity is supplied by a local `~/.gitconfig-local` include rather than the repository.
+- Codex and Claude Code settings are seeded and selectively merged, so user changes outside managed keys survive.
+- asdf installs Go, Node, Java, and Maven into `~/.asdf`; activation retries these best-effort and exposes the shims on PATH.
+- On macOS, app bundles with system extensions are copied to `/Applications`; other bundles go to `~/Applications/Home Manager Apps`. Tailscale, OBS, and similar bundles can require relaunch or reboot after replacement.
+- Chrome external extensions are seeded to profiles but each profile controls whether they are enabled or removed.
 
-See [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix) for shared activation and platform behavior, and [apps/asdf/default.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/asdf/default.nix) for runtime installation details.
+See the source-level activation logic in [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix) and the app modules under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps).

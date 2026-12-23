@@ -1,22 +1,20 @@
 ## Overview
 
-[dotnix](https://github.com/NoSugarCoffee/dotnix) is a reproducible Home Manager flake for Linux and macOS. It declares packages, shell configuration, agent settings, desktop applications, launch services, and activation-time setup in one version-controlled home environment.
+[dotnix](https://github.com/NoSugarCoffee/dotnix) is a declarative Home Manager flake for reproducible Linux and macOS workstations. It manages packages, shell configuration, desktop applications, launch agents, and selected tool settings from one repository. The flake targets NixOS-style Linux environments, Apple Silicon macOS, and Intel macOS, with packages omitted automatically when an upstream source does not support a platform.
 
-The supported targets are x86_64 Linux, Apple Silicon macOS, and Intel macOS. The account name is defined once in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix); the macOS bootstrap can inject the current account into a temporary source copy.
+The primary workflow is to bootstrap or install Nix, then apply the matching Home Manager configuration with `just switch`. The [Getting Started](https://github.com/NoSugarCoffee/dotnix/wiki/Getting-Started) page covers installation; [Operations](https://github.com/NoSugarCoffee/dotnix/wiki/Operations) covers routine changes and rollback-related commands.
 
-Use [[Getting Started]] for installation and [[Operations]] for routine switches, builds, and updates.
+## Quick Reference
 
-## Capabilities
+| Command | Purpose |
+|---|---|
+| `just switch` | Build and activate the current configuration |
+| `just build` | Build without activating |
+| `just generations` | List Home Manager generations |
+| `just update` | Update flake inputs |
+| `just show` | Inspect flake outputs |
+| `just test` | Run the repository's Python and shell integration tests |
 
-App modules under [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) install terminal tools, development runtimes, AI agents, and desktop applications. Home Manager also manages zsh, proxy variables, Nix caches, macOS app placement, LaunchAgents, and writable Codex/Claude/Pi settings.
+The command definitions live in [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile). The account name is exposed as the `username` flake output and is consumed by bootstrap and CI; its default value is declared in [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix).
 
-#### Quick Reference
-
-- New macOS machine: `curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash`
-- Existing Nix installation: `nix run .#home-manager -- switch --flake .#$(nix eval --raw .#username)-<system>`
-- Apply normally: `just switch`
-- Build without activation: `just build`
-- Inspect generations: `just generations`
-- Run tests: `just test`
-
-See [README.md](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md) for the managed-package table and machine-local caveats.
+Each successful switch retains the current and previous Home Manager generations, while the user profile retains its pre-switch version. `just generations` shows the available rollback points.
