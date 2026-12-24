@@ -1,26 +1,24 @@
 ## Design
 
-dotnix composes a platform-specific nixpkgs set with Home Manager. `flake.nix` selects `nixpkgs-darwin` for macOS and `nixpkgs` for Linux, adds an overlay for external packages, and constructs Home Manager configurations for each supported system. `home.nix` imports every directory under `apps/`, so an application module owns its packages and configuration while the root module provides shared activation behavior.
+dotnix builds Home Manager configurations from a flake. `flake.nix` selects the package set by system, adds overlays for packages outside the stable nixpkgs release, and passes the selected packages and account paths to [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix). Home Manager imports every directory under `apps/`, making each app module responsible for its packages, configuration, activation, and services.
 
-This is the high-level evaluation flow:
+The flake uses nixpkgs 26.05 for Linux and a Darwin-specific 26.05 branch for macOS. `nixpkgs-unstable` supplies newer packages such as macshot and code-cursor where needed. The `llm-agents` and `nur-packages` inputs remain on their own pins so their binary caches match.
 
 ```mermaid
 flowchart LR
-  Inputs[Flake inputs] --> Pkgs[Platform package set]
-  Pkgs --> Overlay[External package overlay]
-  Overlay --> HM[Home Manager configuration]
-  Apps[apps modules] --> HM
-  HM --> Profile[User profile and activation]
+  I[Flake inputs] --> O[System overlays]
+  O --> P[Selected package set]
+  P --> H[Home Manager configuration]
+  H --> A[apps modules]
+  A --> G[Activation and user environment]
 ```
-
-The configuration uses one username value for home directories, configuration names, CI expressions, and bootstrap. It exposes `homeConfigurations` for Linux, Apple Silicon macOS, and Intel macOS, plus pull-request configurations that substitute expensive packages with CI stubs.
 
 ## Supported Systems
 
-| System | Package base | Notable behavior |
+| System | Home path | Notable behavior |
 |---|---|---|
-| `x86_64-linux` | `nixpkgs` 26.05 | Linux applications and services; Home Manager home is `/home/<user>` |
-| `aarch64-darwin` | `nixpkgs-darwin` 26.05 | Full macOS app set, including Apple Silicon-only utilities |
-| `x86_64-darwin` | `nixpkgs-darwin` 26.05 | Intel-compatible subset; packages absent from upstream are omitted or built locally |
+| `x86_64-linux` | `/home/<user>` | Linux packages and user services; selected desktop apps such as CopyQ |
+| `aarch64-darwin` | `/Users/<user>` | Native Apple Silicon apps, launchd agents, and macOS app copying |
+| `x86_64-darwin` | `/Users/<user>` | Intel-compatible subset; packages absent from upstream are skipped or built through the fallback overlay |
 
-On Intel macOS, nixpkgs-unstable is not evaluated because it no longer supports that target. The overlay retains stable attributes there; on other systems it supplies newer `macshot` and `code-cursor` packages. See [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) and [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
+AI-agent packages are included only when `llm-agents` publishes them for the selected system. Intel macOS deliberately does not receive packages unavailable for that platform.

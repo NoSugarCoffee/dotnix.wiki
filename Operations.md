@@ -1,30 +1,25 @@
-## Routine Commands
+## Daily Workflow
 
-The [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) is the normal interface:
+The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives the current user and system, then selects the matching Home Manager output.
 
-| Command | Effect |
+| Command | Purpose |
 |---|---|
-| `just switch` | Build and activate the host configuration |
+| `just switch` | Build and activate the current platform configuration |
 | `just build` | Build the activation package without changing the home |
-| `just generations` | Show Home Manager generations |
-| `just update` | Run `nix flake update` |
+| `just generations` | List Home Manager generations |
 | `just show` | Display flake outputs |
-| `just test` | Run the test suite in the development shell |
+| `just update` | Update all flake inputs and `flake.lock` |
+| `just test` | Run the Python test suite with CI-compatible shell tools |
+| `just lint` | Run statix, deadnix, nixfmt, ruff, and shellcheck |
 
-Use `nix build` or `nix run .#home-manager` when selecting a target explicitly. CI builds the Linux activation package and platform-specific pull-request configurations, then runs fresh-home activation and smoke checks.
-
-Each switch retains the current and previous Home Manager generations. The user profile also keeps its pre-switch version, so an intermediate package removal does not consume the rollback slot. The weekly Nix job reclaims unreferenced store paths; `nix store gc` performs an earlier local cleanup.
+For a direct build, use `nix build .#homeConfigurations.$(nix eval --raw .#username)-x86_64-linux.activationPackage` on Linux. Home Manager retains the current and previous working generations; `just generations` shows rollback targets.
 
 ## Configuration Boundaries
 
-`home.nix` imports each app module automatically. Declaratively managed state includes packages, zsh, launch agents, macOS app placement, Nix cache settings, and selected Codex, Claude Code, Pi, Vicinae, and Chrome settings. Agent rules, hooks, MCP server lists, and authored skills belong to [dotai](https://github.com/NoSugarCoffee/dotai), not this repository.
+The repository manages packages and program settings declaratively, while preserving selected machine-local state. [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix) imports every app module and handles shared macOS application placement.
 
-Some state remains intentionally writable or machine-local:
-
-- Git identity is supplied by a local `~/.gitconfig-local` include rather than the repository.
-- Codex and Claude Code settings are seeded and selectively merged, so user changes outside managed keys survive.
-- asdf installs Go, Node, Java, and Maven into `~/.asdf`; activation retries these best-effort and exposes the shims on PATH.
-- On macOS, app bundles with system extensions are copied to `/Applications`; other bundles go to `~/Applications/Home Manager Apps`. Tailscale, OBS, and similar bundles can require relaunch or reboot after replacement.
-- Chrome external extensions are seeded to profiles but each profile controls whether they are enabled or removed.
-
-See the source-level activation logic in [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix) and the app modules under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps).
+- zsh is managed; place machine-specific additions in an untracked `~/.zshrc-local`.
+- Git identity is local. `~/.gitconfig` is hand-written so `includeIf` can select per-checkout identities.
+- Codex and Claude Code settings remain writable. Activation seeds missing files and resets only keys declared in the managed configuration.
+- `asdf` installs the configured language runtimes during activation; Go and Node track the selected latest versions, while Java and Maven use explicit versions.
+- macOS uses launchd and copied app bundles; Linux uses user systemd where modules define services. Tailscale requires the host daemon on Linux and system-extension approval on macOS.

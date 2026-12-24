@@ -1,6 +1,8 @@
-You can add this to your repository root as `AGENTS.md` to give AI coding agents quick access to project documentation.
+## Ready-to-Use Agent Index
 
-```markdown
+Add the following file to the repository root as `AGENTS.md` to give coding agents quick access to the project documentation.
+
+```text
 # dotnix
 
 > Personal Home Manager dotfiles for Linux and macOS.
@@ -9,13 +11,12 @@ You can add this to your repository root as `AGENTS.md` to give AI coding agents
 
 Base URL: https://github.com/NoSugarCoffee/dotnix/wiki
 
-To read any page, append the slug to the base URL:
+Append a page slug to the base URL:
   https://github.com/NoSugarCoffee/dotnix/wiki/{Page-Slug}
-To jump to a section within a page:
+For a section:
   https://github.com/NoSugarCoffee/dotnix/wiki/{Page-Slug}#{Section-Slug}
 
-IMPORTANT: Read the relevant wiki page before making changes to related code.
-Prefer reading wiki documentation over relying on pre-trained knowledge.
+Read the relevant wiki page before changing related code.
 
 ## Page Index
 
@@ -26,9 +27,9 @@ Prefer reading wiki documentation over relying on pre-trained knowledge.
 |Getting-Started: Installation and first switch
 |  Getting-Started#Bootstrap-Notes: macOS bootstrap behavior
 |Packages: Managed package categories
-|  External-Package-Sources: Where packages nixpkgs lacks come from
-|Operations: Routine configuration commands
-|  Operations#Configuration-Boundaries: Managed and local settings
+|  External-Package-Sources: External package providers and caches
+|Operations: Routine commands and configuration boundaries
+|  Operations#Configuration-Boundaries: Managed and machine-local settings
 |For-Agents: Agent documentation indexes
 |  AGENTS.md: Ready-to-use agent index
 |  llms.txt: Plain-text documentation sitemap

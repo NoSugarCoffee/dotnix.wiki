@@ -1,20 +1,16 @@
 ## Overview
 
-[dotnix](https://github.com/NoSugarCoffee/dotnix) is a declarative Home Manager flake for reproducible Linux and macOS workstations. It manages packages, shell configuration, desktop applications, launch agents, and selected tool settings from one repository. The flake targets NixOS-style Linux environments, Apple Silicon macOS, and Intel macOS, with packages omitted automatically when an upstream source does not support a platform.
+[dotnix](https://github.com/NoSugarCoffee/dotnix) is a Nix flake that applies a reproducible Home Manager environment to Linux and macOS. It manages packages, application bundles, shell configuration, developer tools, and selected agent settings from version-controlled Nix modules under `apps/`.
 
-The primary workflow is to bootstrap or install Nix, then apply the matching Home Manager configuration with `just switch`. The [Getting Started](https://github.com/NoSugarCoffee/dotnix/wiki/Getting-Started) page covers installation; [Operations](https://github.com/NoSugarCoffee/dotnix/wiki/Operations) covers routine changes and rollback-related commands.
+The flake targets `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. The configured account is defined once in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix); macOS bootstrap can rewrite it for a new machine.
 
 ## Quick Reference
 
-| Command | Purpose |
-|---|---|
-| `just switch` | Build and activate the current configuration |
-| `just build` | Build without activating |
-| `just generations` | List Home Manager generations |
-| `just update` | Update flake inputs |
-| `just show` | Inspect flake outputs |
-| `just test` | Run the repository's Python and shell integration tests |
+- New macOS machine: `curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash`
+- Apply the current platform: `just switch`
+- Build without activation: `just build`
+- Inspect generations: `just generations`
+- Update inputs: `just update`
+- Run tests and lint: `just test` and `just lint`
 
-The command definitions live in [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile). The account name is exposed as the `username` flake output and is consumed by bootstrap and CI; its default value is declared in [`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix).
-
-Each successful switch retains the current and previous Home Manager generations, while the user profile retains its pre-switch version. `just generations` shows the available rollback points.
+See [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) for recipes and [README.md](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md) for the managed-package catalog.

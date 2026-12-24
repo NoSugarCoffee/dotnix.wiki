@@ -1,9 +1,25 @@
-## Agent Scope
+## Agent Documentation
 
-This repository installs programs and their settings. It does not own the instructions agents follow: global rules, authored skills, hooks, and MCP server lists are maintained by [dotai](https://github.com/NoSugarCoffee/dotai).
+These pages provide compact documentation indexes for AI coding agents. Read the relevant project page before changing related configuration.
 
-The root [`AGENTS.md`](https://github.com/NoSugarCoffee/dotnix/blob/main/AGENTS.md) is the detailed contributor and agent guide. It documents the `apps/` module layout, macOS app ownership rules, package-source boundaries, CI checks, and constraints around activation and commits.
+## Wiki URL Construction
 
-## Documentation Index
+Base URL: https://github.com/NoSugarCoffee/dotnix/wiki
 
-Use [[Home]] for a project overview, [[Architecture]] for flake evaluation and platform behavior, [[Getting Started]] for bootstrap, [[Packages]] for managed applications, [[External Package Sources]] for overlays and caches, and [[Operations]] for switches, generations, and configuration boundaries.
+Append a page slug to read a page, for example `/Home` or `/External-Package-Sources`. Append `#Section-Slug` for a section anchor.
+
+## Page Index
+
+|Home: Project overview and quick reference
+|  Home#Quick-Reference: Essential commands
+|Architecture: Flake and Home Manager design
+|  Architecture#Supported-Systems: Platform targets
+|Getting-Started: Installation and first switch
+|  Getting-Started#Bootstrap-Notes: macOS bootstrap behavior
+|Packages: Managed package categories
+|  External-Package-Sources: External package providers and caches
+|Operations: Routine commands and configuration boundaries
+|  Operations#Configuration-Boundaries: Managed and machine-local settings
+|For-Agents: Agent documentation indexes
+|  AGENTS.md: Ready-to-use agent index
+|  llms.txt: Plain-text documentation sitemap
