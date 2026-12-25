@@ -1,15 +1,11 @@
 ## Managed Package Categories
 
-Each directory under [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) is imported automatically by [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix). Modules cover AI agents, terminals, editors, development languages and CLIs, browsers, screen and chat tools, networking, and desktop utilities. The README is the authoritative package matrix for cross-platform and platform-specific entries.
+The package table in [`README.md`](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md) is the user-facing inventory. Each [`apps/<name>/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) module contributes packages, configuration, activation, or launch services. `home.nix` imports all app directories automatically.
 
-Most modules use conditional package expressions so unsupported software is omitted on systems where its package is unavailable. macOS application bundles are copied into `~/Applications/Home Manager Apps`; bundles containing system extensions are routed to `/Applications` so macOS can activate them.
+The categories include AI agents, terminal tools, editors, development runtimes, browsers, screen tools, chat, networking, and utilities. Most CLI tools are cross-platform; graphical apps and system integrations use `lib.mkIf`, platform predicates, or package availability checks.
 
-## External Package Sources
+Examples include Kitty/Zellij/ripgrep on both platforms, Chrome and Vicinae on supported macOS hosts, CopyQ on Linux, and Tailscale with a host-managed `tailscaled` on Linux versus an app and CLI on macOS. Obsidian is now provided by [`apps/obsidian/default.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/apps/obsidian/default.nix) through nixpkgs.
 
-| Source | Role | Platform behavior | Cache |
-|---|---|---|---|
-| `llm-agents` | AI-agent packages such as codex, Claude Code, pi, orca, and ccstatusline | Only names published for the selected system are added; no Intel macOS fallback is vendored | `cache.numtide.com`, plus `pi.cachix.org` |
-| `nur-packages` | Packages nixpkgs lacks or ships only for Linux, including macOS app repacks | Uses published system packages; Intel macOS uses its overlay against nixpkgs 26.05 where required | `nosugarcoffee.cachix.org` |
-| `nixpkgs-unstable` | Newer packages such as macshot and code-cursor | Imported selectively; Intel macOS avoids the unstable package set | Standard nixpkgs caches |
+## Platform Selection
 
-These inputs are intentionally not made to follow dotnix's nixpkgs pin, because their caches depend on their own revisions. Updating them is handled by `nix flake update`.
+Modules omit packages that are absent on the selected system. Optional NoSugarCoffee packages are guarded with `pkgs.nosugarcoffee` availability checks; AI packages are filtered from the systems actually published by `llm-agents`. This keeps Intel macOS from attempting unsupported builds while retaining shared module definitions.

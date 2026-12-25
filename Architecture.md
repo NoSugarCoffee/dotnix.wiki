@@ -1,24 +1,24 @@
-## Design
+## System Design
 
-dotnix builds Home Manager configurations from a flake. `flake.nix` selects the package set by system, adds overlays for packages outside the stable nixpkgs release, and passes the selected packages and account paths to [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix). Home Manager imports every directory under `apps/`, making each app module responsible for its packages, configuration, activation, and services.
-
-The flake uses nixpkgs 26.05 for Linux and a Darwin-specific 26.05 branch for macOS. `nixpkgs-unstable` supplies newer packages such as macshot and code-cursor where needed. The `llm-agents` and `nur-packages` inputs remain on their own pins so their binary caches match.
+The flake creates one Home Manager configuration for each supported system. Stable nixpkgs or its Darwin branch supplies the base package set; an overlay adds external packages and selected unstable tools. Home Manager then imports every directory in `apps/` and applies shared configuration from [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
 
 ```mermaid
 flowchart LR
-  I[Flake inputs] --> O[System overlays]
-  O --> P[Selected package set]
-  P --> H[Home Manager configuration]
-  H --> A[apps modules]
-  A --> G[Activation and user environment]
+  Inputs["Flake inputs"] --> Overlay["Platform overlay"]
+  Overlay --> Packages["Home packages"]
+  Packages --> Apps["App modules"]
+  Apps --> Home["Home Manager configuration"]
+  Home --> Target["Linux or macOS user environment"]
 ```
+
+[`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) exposes username, apps, home configurations, pull-request configurations, and development shells. The username is the single account setting; the macOS bootstrap rewrites it in a temporary checkout copy.
 
 ## Supported Systems
 
-| System | Home path | Notable behavior |
-|---|---|---|
-| `x86_64-linux` | `/home/<user>` | Linux packages and user services; selected desktop apps such as CopyQ |
-| `aarch64-darwin` | `/Users/<user>` | Native Apple Silicon apps, launchd agents, and macOS app copying |
-| `x86_64-darwin` | `/Users/<user>` | Intel-compatible subset; packages absent from upstream are skipped or built through the fallback overlay |
+| System | Behavior |
+|---|---|
+| `x86_64-linux` | Uses stable nixpkgs; Linux services and CLI packages are selected by module predicates. |
+| `aarch64-darwin` | Uses `nixpkgs-darwin`; receives the broadest macOS app and external-package set. |
+| `x86_64-darwin` | Uses `nixpkgs-darwin`; avoids unstable evaluation where it is unsupported and skips packages unavailable for Intel. |
 
-AI-agent packages are included only when `llm-agents` publishes them for the selected system. Intel macOS deliberately does not receive packages unavailable for that platform.
+On Darwin, Home Manager copies ordinary app bundles to `~/Applications/Home Manager Apps`. Bundles containing system extensions are routed to `/Applications` so macOS can activate them.

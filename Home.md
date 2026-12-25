@@ -1,16 +1,21 @@
 ## Overview
 
-[dotnix](https://github.com/NoSugarCoffee/dotnix) is a Nix flake that applies a reproducible Home Manager environment to Linux and macOS. It manages packages, application bundles, shell configuration, developer tools, and selected agent settings from version-controlled Nix modules under `apps/`.
+[dotnix](https://github.com/NoSugarCoffee/dotnix) is a reproducible Home Manager flake for Linux and macOS. It declares packages, dotfiles, shell behavior, agent settings, and platform services, targeting nixpkgs and Home Manager 26.05.
 
-The flake targets `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin`. The configured account is defined once in [flake.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix); macOS bootstrap can rewrite it for a new machine.
+Supported targets are x86_64-linux, aarch64-darwin, and x86_64-darwin. App modules under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) are imported automatically by [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
+
+The normal entry point is `just switch`; a new Apple machine can use the remote [bootstrap script](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh).
 
 ## Quick Reference
 
-- New macOS machine: `curl -fsSL https://raw.githubusercontent.com/NoSugarCoffee/dotnix/main/scripts/bootstrap-macos.sh | bash`
-- Apply the current platform: `just switch`
-- Build without activation: `just build`
-- Inspect generations: `just generations`
-- Update inputs: `just update`
-- Run tests and lint: `just test` and `just lint`
+| Task | Command |
+|---|---|
+| Apply configuration | `just switch` |
+| Build without activation | `just build` |
+| Show generations | `just generations` |
+| Update flake inputs | `just update` |
+| Inspect outputs | `just show` |
+| Run tests | `just test` |
+| Run linters | `just lint` |
 
-See [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) for recipes and [README.md](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md) for the managed-package catalog.
+The recipes are defined in [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile). Existing-Nix first switches and platform notes are in [`README.md`](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md).

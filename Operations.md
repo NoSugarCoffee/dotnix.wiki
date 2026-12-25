@@ -1,25 +1,28 @@
-## Daily Workflow
+## Routine Commands
 
-The [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives the current user and system, then selects the matching Home Manager output.
+The [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives the Home Manager target from the configured user, host architecture, and operating system.
 
-| Command | Purpose |
+| Recipe | Purpose |
 |---|---|
-| `just switch` | Build and activate the current platform configuration |
-| `just build` | Build the activation package without changing the home |
-| `just generations` | List Home Manager generations |
-| `just show` | Display flake outputs |
-| `just update` | Update all flake inputs and `flake.lock` |
-| `just test` | Run the Python test suite with CI-compatible shell tools |
-| `just lint` | Run statix, deadnix, nixfmt, ruff, and shellcheck |
+| `just switch` | Build and activate the current configuration. |
+| `just build` | Build the activation package without changing the environment. |
+| `just generations` | List Home Manager generations. |
+| `just show` | Display flake outputs. |
+| `just update` | Update flake inputs. |
+| `just test` | Run the Python test suite with CI-compatible tools. |
+| `just lint` | Run statix, deadnix, nixfmt, Ruff, and ShellCheck. |
 
-For a direct build, use `nix build .#homeConfigurations.$(nix eval --raw .#username)-x86_64-linux.activationPackage` on Linux. Home Manager retains the current and previous working generations; `just generations` shows rollback targets.
+For Linux closure checks, use the activation-package build described in [`AGENTS.md`](https://github.com/NoSugarCoffee/dotnix/blob/main/AGENTS.md). Add new app commands to [`ci/key-tools.toml`](https://github.com/NoSugarCoffee/dotnix/blob/main/ci/key-tools.toml) when smoke coverage should include them.
 
 ## Configuration Boundaries
 
-The repository manages packages and program settings declaratively, while preserving selected machine-local state. [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix) imports every app module and handles shared macOS application placement.
+The repository manages packages and program settings while leaving selected personal state writable:
 
-- zsh is managed; place machine-specific additions in an untracked `~/.zshrc-local`.
-- Git identity is local. `~/.gitconfig` is hand-written so `includeIf` can select per-checkout identities.
-- Codex and Claude Code settings remain writable. Activation seeds missing files and resets only keys declared in the managed configuration.
-- `asdf` installs the configured language runtimes during activation; Go and Node track the selected latest versions, while Java and Maven use explicit versions.
-- macOS uses launchd and copied app bundles; Linux uses user systemd where modules define services. Tailscale requires the host daemon on Linux and system-extension approval on macOS.
+- `~/.zshrc` is managed; local shell overrides belong in `~/.zshrc-local`.
+- `~/.gitconfig` and checkout-specific identity remain machine-local.
+- Codex and Claude settings merge only declared managed keys, preserving writable user settings. `claude-profile NAME` isolates account-bound Claude files.
+- asdf activation installs the pinned language runtimes and npm tools; Python is supplied by nixpkgs.
+- macOS app placement and launch services are declarative. Docker runs through Colima, and Linux Tailscale’s daemon remains host-managed.
+- Proxy values come from [`lib/proxy.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/lib/proxy.nix); local availability determines whether proxy or direct bootstrap flow is used.
+
+Activation also performs best-effort maintenance such as Pi extension setup, app copying, launch-agent registration, and weekly Nix generation cleanup.
