@@ -1,28 +1,23 @@
-## Routine Commands
+## Common commands
 
-The [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile) derives the Home Manager target from the configured user, host architecture, and operating system.
-
-| Recipe | Purpose |
-|---|---|
-| `just switch` | Build and activate the current configuration. |
-| `just build` | Build the activation package without changing the environment. |
+| Command | Effect |
+| --- | --- |
+| `just switch` | Build and activate the current target, preserving rollback generations. |
+| `just build` | Build the target without changing the active generation. |
 | `just generations` | List Home Manager generations. |
-| `just show` | Display flake outputs. |
-| `just update` | Update flake inputs. |
-| `just test` | Run the Python test suite with CI-compatible tools. |
-| `just lint` | Run statix, deadnix, nixfmt, Ruff, and ShellCheck. |
+| `just update` | Update `flake.lock`. |
+| `just show` | Print flake outputs. |
+| `just test` | Run the repository's Python tests with the CI tool set. |
+| `just lint` | Run `statix`, `deadnix`, `nixfmt`, Ruff, and ShellCheck. |
 
-For Linux closure checks, use the activation-package build described in [`AGENTS.md`](https://github.com/NoSugarCoffee/dotnix/blob/main/AGENTS.md). Add new app commands to [`ci/key-tools.toml`](https://github.com/NoSugarCoffee/dotnix/blob/main/ci/key-tools.toml) when smoke coverage should include them.
+CI builds Linux and macOS Home Manager activation packages, activates into a fresh Linux home, checks activation output for warnings, and runs the key-tool smoke test. New key commands belong in [ci/key-tools.toml](https://github.com/NoSugarCoffee/dotnix/blob/main/ci/key-tools.toml).
 
 ## Configuration Boundaries
 
-The repository manages packages and program settings while leaving selected personal state writable:
+Most program installation and configuration is declarative: app modules add packages, link config files, and define activation or service behavior. The `apps/` import convention means adding an app normally means adding a directory with `default.nix` and adjacent config.
 
-- `~/.zshrc` is managed; local shell overrides belong in `~/.zshrc-local`.
-- `~/.gitconfig` and checkout-specific identity remain machine-local.
-- Codex and Claude settings merge only declared managed keys, preserving writable user settings. `claude-profile NAME` isolates account-bound Claude files.
-- asdf activation installs the pinned language runtimes and npm tools; Python is supplied by nixpkgs.
-- macOS app placement and launch services are declarative. Docker runs through Colima, and Linux Tailscale’s daemon remains host-managed.
-- Proxy values come from [`lib/proxy.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/lib/proxy.nix); local availability determines whether proxy or direct bootstrap flow is used.
-
-Activation also performs best-effort maintenance such as Pi extension setup, app copying, launch-agent registration, and weekly Nix generation cleanup.
+- Shell setup is managed by the zsh module. Move an existing `~/.zshrc` aside before the first switch; machine-specific shell additions belong in `~/.zshrc-local`.
+- Git configuration is managed, but `~/.gitconfig-local` is included conditionally for work-specific identity and remains untracked.
+- Codex, Claude Code, and Antigravity settings use managed subsets where the programs must keep writable files. Activation updates declared keys while preserving other user and machine keys.
+- asdf installs the configured Go, Node.js, Java, and Maven versions during activation. Python is supplied by nixpkgs. The npm-based Lark CLI and pinned Pi Roam package use the shared asdf Node version.
+- macOS app placement and permissions are platform behavior, not per-app symlinks. System-extension bundles are copied to `/Applications`; ordinary bundles go to the Home Manager applications directory.

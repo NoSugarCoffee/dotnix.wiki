@@ -1,21 +1,22 @@
-## Overview
+`dotnix` is a Home Manager flake for a reproducible desktop environment on Linux and macOS. It declares packages, shell setup, application configuration, launch agents, and activation behavior in version-controlled Nix modules.
 
-[dotnix](https://github.com/NoSugarCoffee/dotnix) is a reproducible Home Manager flake for Linux and macOS. It declares packages, dotfiles, shell behavior, agent settings, and platform services, targeting nixpkgs and Home Manager 26.05.
+## Supported platforms
 
-Supported targets are x86_64-linux, aarch64-darwin, and x86_64-darwin. App modules under [`apps/`](https://github.com/NoSugarCoffee/dotnix/tree/main/apps) are imported automatically by [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
+The flake exposes `x86_64-linux`, `aarch64-darwin`, and `x86_64-darwin` configurations. Package availability is filtered per system; for example, Intel macOS omits packages that upstream does not build there.
 
-The normal entry point is `just switch`; a new Apple machine can use the remote [bootstrap script](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh).
+## Setup and daily use
+
+New macOS machines can bootstrap with the [bootstrap guide](https://github.com/NoSugarCoffee/dotnix/blob/main/scripts/bootstrap-macos.sh). Existing installations use the platform-specific `nix run .#home-manager -- switch --flake` commands documented in the [README](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md).
 
 ## Quick Reference
 
-| Task | Command |
-|---|---|
-| Apply configuration | `just switch` |
-| Build without activation | `just build` |
-| Show generations | `just generations` |
-| Update flake inputs | `just update` |
-| Inspect outputs | `just show` |
-| Run tests | `just test` |
-| Run linters | `just lint` |
+| Command | Purpose |
+| --- | --- |
+| `just switch` | Apply the Home Manager configuration and retain rollback generations. |
+| `just build` | Evaluate and build without activating. |
+| `just generations` | Inspect Home Manager generations. |
+| `just update` | Update flake inputs. |
+| `just test` | Run the Python and CI helper tests. |
+| `just lint` | Run Nix, Python, and shell linters. |
 
-The recipes are defined in [`justfile`](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile). Existing-Nix first switches and platform notes are in [`README.md`](https://github.com/NoSugarCoffee/dotnix/blob/main/README.md).
+The command recipes live in [justfile](https://github.com/NoSugarCoffee/dotnix/blob/main/justfile); automatic app placement and activation are defined in [home.nix](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).

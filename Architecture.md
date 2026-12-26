@@ -1,24 +1,23 @@
-## System Design
+The flake selects one of three systems, imports the matching nixpkgs branch, applies overlays for external packages, and builds a Home Manager configuration for the account declared by `username`.
 
-The flake creates one Home Manager configuration for each supported system. Stable nixpkgs or its Darwin branch supplies the base package set; an overlay adds external packages and selected unstable tools. Home Manager then imports every directory in `apps/` and applies shared configuration from [`home.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/home.nix).
+## Configuration flow
 
 ```mermaid
 flowchart LR
-  Inputs["Flake inputs"] --> Overlay["Platform overlay"]
-  Overlay --> Packages["Home packages"]
-  Packages --> Apps["App modules"]
-  Apps --> Home["Home Manager configuration"]
-  Home --> Target["Linux or macOS user environment"]
+  Inputs["flake inputs"] --> Packages["nixpkgs and overlays"]
+  Packages --> Modules["home.nix and apps modules"]
+  Modules --> Config["Home Manager configuration"]
+  Config --> Activation["switch, build, or CI"]
 ```
 
-[`flake.nix`](https://github.com/NoSugarCoffee/dotnix/blob/main/flake.nix) exposes username, apps, home configurations, pull-request configurations, and development shells. The username is the single account setting; the macOS bootstrap rewrites it in a temporary checkout copy.
+`nixpkgs-darwin` is used on macOS and `nixpkgs` on Linux. The overlay adds the NoSugarCoffee package namespace, selected unstable packages, and a cached `codex` fallback. `llm-agents` supplies AI-agent packages from its own pinned package set; `nur-packages` supplies packages nixpkgs lacks or ships only for Linux.
+
+`home.nix` imports every directory under [apps/](https://github.com/NoSugarCoffee/dotnix/tree/main/apps), so each app module can contribute packages, files, activation, launchd, or systemd configuration. The account and home directory are passed as special arguments, while system-specific package gaps are skipped during evaluation.
 
 ## Supported Systems
 
-| System | Behavior |
-|---|---|
-| `x86_64-linux` | Uses stable nixpkgs; Linux services and CLI packages are selected by module predicates. |
-| `aarch64-darwin` | Uses `nixpkgs-darwin`; receives the broadest macOS app and external-package set. |
-| `x86_64-darwin` | Uses `nixpkgs-darwin`; avoids unstable evaluation where it is unsupported and skips packages unavailable for Intel. |
+- `x86_64-linux`: the default Linux Home Manager configuration.
+- `aarch64-darwin`: Apple Silicon macOS, including the broadest set of cached agent and desktop packages.
+- `x86_64-darwin`: Intel macOS, using the Darwin 26.05 package set and local overlay builds where necessary; packages unavailable on Intel are omitted.
 
-On Darwin, Home Manager copies ordinary app bundles to `~/Applications/Home Manager Apps`. Bundles containing system extensions are routed to `/Applications` so macOS can activate them.
+macOS activation copies ordinary application bundles to `~/Applications/Home Manager Apps`. Bundles containing `Contents/Library/SystemExtensions` go to `/Applications` so macOS can activate network, camera, or driver extensions.

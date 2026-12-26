@@ -1,6 +1,4 @@
-## LLM Sitemap
-
-The following `llms.txt` content can be served at `yoursite.com/llms.txt` or committed to a repository to help language models discover the documentation.
+You can serve this at `yoursite.com/llms.txt` or include it in your repository to help LLMs discover your documentation.
 
 ```text
 # dotnix
@@ -13,8 +11,8 @@ The following `llms.txt` content can be served at `yoursite.com/llms.txt` or com
 - [Architecture](https://github.com/NoSugarCoffee/dotnix/wiki/Architecture): Flake and Home Manager design
 - [Getting Started](https://github.com/NoSugarCoffee/dotnix/wiki/Getting-Started): Installation and first switch
 - [Packages](https://github.com/NoSugarCoffee/dotnix/wiki/Packages): Managed package categories
-- [External Package Sources](https://github.com/NoSugarCoffee/dotnix/wiki/External-Package-Sources): External package providers and caches
-- [Operations](https://github.com/NoSugarCoffee/dotnix/wiki/Operations): Routine commands and configuration boundaries
+- [External Package Sources](https://github.com/NoSugarCoffee/dotnix/wiki/External-Package-Sources): Where packages nixpkgs lacks come from
+- [Operations](https://github.com/NoSugarCoffee/dotnix/wiki/Operations): Routine configuration commands
 - [For Agents](https://github.com/NoSugarCoffee/dotnix/wiki/For-Agents): Agent documentation indexes
 - [AGENTS.md](https://github.com/NoSugarCoffee/dotnix/wiki/AGENTS.md): Ready-to-use agent index
 - [llms.txt](https://github.com/NoSugarCoffee/dotnix/wiki/llms.txt): Plain-text documentation sitemap
